@@ -16,6 +16,7 @@ import app_owners  # noqa: E402
 import app_searches  # noqa: E402
 import logos  # noqa: E402
 import otodom_text  # noqa: E402
+import sites  # noqa: E402
 
 # консоль Windows (cp1252) не печатает кириллицу и польские буквы
 for _s in (sys.stdout, sys.stderr):
@@ -203,6 +204,23 @@ ol = app_copies.parse_olx({"data": [
      "location": {"district": {"name": "Mokotów"}}, "user": {"name": "Biuro"}, "photos": [{"link": "https://i/{width}x{height}"}]},
     {"id": 10, "external_url": "https://www.otodom.pl/pl/oferta/z-ID1"}]})
 eq("копии: из OLX без копий Otodom", [(c["id"], c["price"], c["area"], c["rooms"]) for c in ol], [("olx-9", 6000, 80, "3")])
+
+# ---------------------------------------------------------------- adresowo.pl (сокращённая копия живой страницы)
+ADR = "https://adresowo.pl/o/mieszkanie-wynajem-warszawa-marysin-wawerski-ul-korkowa-2-pokojowe-u6q5g0"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "adresowo_korkowa.html"), encoding="utf-8") as f:
+    ad = sites.parser_for(ADR)(f.read(), ADR)
+eq("adresowo: поля", {k: ad[k] for k in ("site", "id", "rooms", "area", "district", "sub", "street", "price", "rent",
+                                         "deposit", "floor", "floors", "free_from", "watermark")},
+   {"site": "adresowo", "id": "u6q5g0", "rooms": "2", "area": "38", "district": "Wawer", "sub": "Marysin Wawerski",
+    "street": "ul. Korkowa", "price": 2800, "rent": 830, "deposit": 3000, "floor": "2", "floors": "3",
+    "free_from": "2026-12-01", "watermark": None})
+eq("adresowo: фото из галереи", [im["url"].split("/")[-1][:13] for im in ad["images"]],
+   ["425e84_8372_x", "425e84_8362_x", "425e84_f59b_x", "425e84_45b8_x"])
+eq("adresowo: удобства", sorted(ad["flags"]),
+   ["balcony", "dishwasher", "furniture", "pets", "security", "washing_machine"])
+eq("adresowo: оснащение для текста Otodom", ad["equipment"], ["dishwasher", "fridge", "oven", "stove", "tv", "washing_machine"])
+eq("adresowo: район из польских escape-кодов", sites._js_str('re.geo.district = "\\u015ar\\u00f3dmie\\u015bcie";', "re.geo.district"),
+   "Śródmieście")
 
 # ---------------------------------------------------------------- переводы сервера
 for k, v in app_i18n.MSG.items():

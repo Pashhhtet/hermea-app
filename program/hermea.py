@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """HERMEA: обработка фото квартир.
-Сайты: Otodom, OLX, Gratka, Morizon, Lento, Tabelaofert, Warsawhomes (+ попытка для любых других).
+Сайты: Otodom, OLX, Adresowo, Gratka, Morizon, Lento, Tabelaofert, Warsawhomes (+ попытка для любых других).
 
 1. Вставь ссылки на объявления в «ссылки.txt» (по одной на строку).
 2. Запусти «Запустить.command».
@@ -890,7 +890,7 @@ def process_local(name, files, progress=None, no_fee=False, agency=False):
 def clean_url(u):
     u = u.strip()
     # у OLX и Otodom хвост «?search_reason=...» не нужен, у остальных сайтов параметры оставляем
-    if any(d in u for d in ("otodom.pl", "olx.pl", "gratka.pl", "morizon.pl", "tabelaofert.pl", "lento.pl")):
+    if any(d in u for d in ("otodom.pl", "olx.pl", "gratka.pl", "morizon.pl", "tabelaofert.pl", "lento.pl", "adresowo.pl")):
         u = u.split("?")[0].split("#")[0]
     return u
 

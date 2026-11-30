@@ -1,9 +1,9 @@
 {
- "version": "1.12.1",
+ "version": "1.13.0",
  "notes": {
-  "ru": "Поиск квартир собственников у агентств точнее для объявлений, собранных до обновления: при следующем сборе они проверяются заново по трём фото и этажу.",
-  "uk": "Пошук квартир власників в агентств точніший для оголошень, зібраних до оновлення: під час наступного збору вони перевіряються знову за трьома фото і поверхом.",
-  "pl": "Wyszukiwanie mieszkań właścicieli u biur jest dokładniejsze dla ogłoszeń zebranych przed aktualizacją: przy następnym zbieraniu są sprawdzane ponownie po trzech zdjęciach i piętrze."
+  "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
+  "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
+  "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
  },
  "pip": [
   "pypdf>=4",
@@ -79,7 +79,7 @@
   {
    "path": "app/i18n.js",
    "src": "program/app/i18n.js",
-   "sha256": "3747114e44d98ab1a59d6a2dd21a5dcf79d5636678a3bca0d7dd34711aa9b5e2",
+   "sha256": "cc7436b02a62d8553e27b38e8af714765fd21d86fb60cf669cb1386284888ba1",
    "exec": false
   },
   {
@@ -235,7 +235,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "8baf3353823ef21be079fe2b58177ac59da34827fbbaaa2e7e8e7379c57f367b",
+   "sha256": "786ae87e61c6c372344a06a4e3cb83ed0af38ed7dac5c327d225309cbfa83176",
    "exec": false
   },
   {
@@ -277,7 +277,7 @@
   {
    "path": "sites.py",
    "src": "program/sites.py",
-   "sha256": "8884153a2cfd6a8216e1c13e8594ad3b987378f33cf35eafc8c5efc1a6c5a4ec",
+   "sha256": "7f402f46222a2dbd5f1b8034f0161219d4bd8a62c10c299dad2d264ca5e8d0bc",
    "exec": false
   },
   {
@@ -289,7 +289,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "e92dac8fc19f99e1d817c41144da55f8c8e838ff1b90b3758b81b1b9cb6cb8b9",
+   "sha256": "86046891bf8584638bebf9e0a2a0c49fbad42b9ced750b0a10772871818adf0c",
    "exec": false
   },
   {

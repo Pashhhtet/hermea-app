@@ -168,5 +168,10 @@
   "ru": "Поиск квартир собственников у агентств точнее для объявлений, собранных до обновления: при следующем сборе они проверяются заново по трём фото и этажу.",
   "uk": "Пошук квартир власників в агентств точніший для оголошень, зібраних до оновлення: під час наступного збору вони перевіряються знову за трьома фото і поверхом.",
   "pl": "Wyszukiwanie mieszkań właścicieli u biur jest dokładniejsze dla ogłoszeń zebranych przed aktualizacją: przy następnym zbieraniu są sprawdzane ponownie po trzech zdjęciach i piętrze."
+ },
+ "1.13.0": {
+  "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
+  "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
+  "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
  }
 }

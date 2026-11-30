@@ -426,6 +426,120 @@ def parse_tabela(html, url):
     return i
 
 
+# ----------------------------------------------------------------- Adresowo
+# оснащение adresowo -> ключи Otodom (их понимает otodom_text: «kuchnia wyposażona: …», «telewizor»)
+ADRESOWO_EQ = {"kuchenka": "stove", "piekarnik": "oven", "lodówka": "fridge", "zmywarka": "dishwasher",
+               "telewizor": "tv", "internet": "internet", "pralka": "washing_machine",
+               "klimatyzacja": "air_conditioning"}
+
+
+def _js_str(html, name):
+    m = re.search(r"%s\s*=\s*([\"'])((?:\\.|(?!\1).)*)\1\s*;" % re.escape(name), html)
+    if not m:
+        return ""
+    v = m.group(2)
+    try:                                   # «\u015ar\u00f3dmie\u015bcie» -> «Śródmieście»
+        v = json.loads('"%s"' % re.sub(r'(?<!\\)"', r'\\"', v).replace("\\'", "'"))
+    except Exception:
+        pass
+    return htmlmod.unescape(v).strip()
+
+
+def _warsaw_district(name):
+    """«Marysin Wawerski» -> («Wawer», «Marysin Wawerski»); «Wola» -> («Wola», «»)."""
+    try:
+        import app_market
+        import app_match
+        found = app_match.districts_of(name)
+        if len(found) == 1:
+            d = app_market.DISTRICTS[found.pop()]
+            return d, ("" if app_match.norm(d) == app_match.norm(name) else name)
+    except Exception:
+        pass
+    return name, ""
+
+
+def parse_adresowo(html, url):
+    i = base_info("adresowo", url)
+    block = re.search(r"re\.offerImages\s*=\s*\{(.*?)\}\s*;", html, re.S)
+    imgs = []
+    if block:
+        for row in re.findall(r"\d+\s*:\s*\[(.*?)\]", block.group(1), re.S):
+            u = re.search(r"['\"](https?://[^'\"]+)['\"]", row)
+            if u:
+                imgs.append(u.group(1))
+    if not imgs:
+        raise RuntimeError("не нашёл фото объявления adresowo")
+    place = {}
+    for ld in ld_json(html):
+        for g in (ld.get("@graph") or []) if isinstance(ld, dict) else []:
+            if isinstance(g, dict) and g.get("@type") == "Place":
+                place = g
+    desc = (place.get("description") or "").strip()
+    # список параметров под описанием (до блока «Dodaj ogłoszenie» и похожих объявлений ниже)
+    a = html.find('id="showMore"')
+    b = html.find("similar-offers", a if a >= 0 else 0)
+    c = html.find("Dodaj ogłoszenie za darmo", a if a >= 0 else 0)
+    ends = [x for x in (b, c) if x > a]
+    lines = page_text(html[a:min(ends)] if a >= 0 and ends else html)
+    first = next((l for l in lines if "powierzchni" in l), "")
+    kv = " ".join(lines)
+    title = re.search(r'<meta property="og:title" content="([^"]+)"', html) \
+        or re.search(r"<title>(.*?)</title>", html, re.S)
+    title = htmlmod.unescape(title.group(1)).strip() if title else ""
+    price = re.search(r"(\d[\d\s\xa0]*)\s*zł\s*/\s*miesi", htmlmod.unescape(title or "")) \
+        or re.search(r"(\d[\d\s\xa0]*)\s*(?:<[^>]+>\s*)*zł\s*/\s*miesi", htmlmod.unescape(html))
+    floor_line = next((l for l in lines if re.search(r"piętr|parter", l, re.I)), "")
+    fm = re.search(r"(\d+)\s*piętro", floor_line)
+    fn = re.search(r"w\s+(\d+)-piętrow", floor_line)
+    floor = "ground_floor" if floor_line.lower().startswith("parter") else (fm.group(1) if fm else "")
+    rooms = re.search(r"(\d+)-pokojow", first) or re.search(r"(\d+)\s*pok", place.get("name") or "")
+    area = re.search(r"powierzchni\s+([\d,\.]+)", first.replace("\xa0", " ")) \
+        or re.search(r"([\d,\.]+)\s*m²", place.get("name") or "")
+    free = re.search(r"od\s+(\d{4}-\d{2}-\d{2})", label_value(lines, "Dostępne do wynajęcia") or "")
+    eq_line = (label_value(lines, "Wyposażenie") or "").lower()
+    equipment = sorted({v for k, v in ADRESOWO_EQ.items() if k in eq_line})
+    furn = (label_value(lines, "Umeblowanie") or "").lower()
+    flags = flags_from_text(" ".join([first, kv, desc]))
+    # балкон, терраса и сад — только из параметров объявления: в описании «domy z ogródkami» — это соседи
+    flags -= {"balcony", "terrace", "garden"}
+    flags |= flags_from_text(kv) & {"balcony", "terrace", "garden"}
+    flags |= {k for k in ("dishwasher", "washing_machine", "air_conditioning") if k in equipment}
+    if furn and furn not in ("brak", "nie", "bez mebli"):
+        flags.add("furniture")
+    low = kv.lower()
+    if re.search(r"z windą|\bwinda\b", low):
+        flags.add("lift")
+    if re.search(r"bez windy|brak windy", low):
+        flags.discard("lift")
+    if "przyjazne zwierzętom" in low:
+        flags.add("pets")
+    district, sub = _warsaw_district(_js_str(html, "re.geo.district"))
+    by = re.search(r"rok budowy\D{0,5}(\d{4})", kv + " " + desc, re.I)
+    i.update({
+        "id": _js_str(html, "re.publicCode") or i["id"],
+        "title": title,
+        "rooms": rooms_str(rooms.group(1)) if rooms else "",
+        "area": area_str(area.group(1)) if area else "",
+        "district": district,
+        "sub": sub,
+        "city": _js_str(html, "re.geo.city") or "Warszawa",
+        "street": _js_str(html, "re.geo.street"),
+        "price": num(price.group(1)) if price else None,
+        "rent": num(label_value(lines, "Opłaty")) or rent_from_text(desc),
+        "deposit": num(label_value(lines, "Kaucja")) or deposit_from_text(desc),
+        "build_year": int(by.group(1)) if by else None,
+        "flags": flags,
+        "images": [{"url": u, "plan": False} for u in uniq(imgs)],
+        "floor": floor,
+        "floors": fn.group(1) if fn else "",
+        "free_from": free.group(1) if free else "",
+        "equipment": equipment,
+        "desc": re.sub(r"\s+", " ", desc)[:4000],
+    })
+    return i
+
+
 # ----------------------------------------------------------------- warsawhomes.pl и любые WordPress-сайты
 def parse_wordpress(html, url, site):
     host = urlparse(url).netloc
@@ -507,6 +621,7 @@ PARSERS = [
     ("morizon.pl", lambda h, u: parse_gratka(h, u, "morizon")),
     ("lento.pl", parse_lento),
     ("tabelaofert.pl", parse_tabela),
+    ("adresowo.pl", parse_adresowo),
     ("warsawhomes.pl", lambda h, u: parse_wordpress(h, u, "warsawhomes")),
 ]
 

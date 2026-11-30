@@ -1,6 +1,6 @@
 # Hermea
 
-Программа агента Hermea для Mac: обработка фото квартир (Otodom, OLX, Morizon, Gratka), отправка в Telegram,
+Программа агента Hermea для Mac: обработка фото квартир (Otodom, OLX, Adresowo, Morizon, Gratka), отправка в Telegram,
 слежение за поиском Otodom и ежедневная СВК.
 
 Этот репозиторий — канал обновлений. Установленная программа читает `manifest.json`,
