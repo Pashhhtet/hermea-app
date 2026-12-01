@@ -213,5 +213,10 @@
     "ru": "Логотип другого агентства теперь стирается всегда, галочка «Другое агентство» больше не нужна и убрана. Раньше без неё наш логотип ложился поверх чужого. Знак убирается целиком, даже если фон под ним того же цвета, и на вертикальных фото среди горизонтальных тоже.",
     "uk": "Логотип іншої агенції тепер стирається завжди, галочка «Інша агенція» більше не потрібна і прибрана. Раніше без неї наш логотип лягав поверх чужого. Знак прибирається повністю, навіть якщо фон під ним того ж кольору, і на вертикальних фото серед горизонтальних теж.",
     "pl": "Logo innej agencji jest teraz usuwane zawsze, przełącznik «Inna agencja» nie jest już potrzebny i zniknął. Wcześniej bez niego nasze logo trafiało na cudze. Znak znika w całości, nawet gdy tło pod nim ma ten sam kolor, także na pionowych zdjęciach wśród poziomych."
+  },
+  "1.17.3": {
+    "ru": "В настройках можно выбрать профиль Chrome, в котором открываются объявления Otodom и OLX. Раньше Chrome сам выбирал профиль, и ссылка открывалась не в том Google-аккаунте.",
+    "uk": "У налаштуваннях можна вибрати профіль Chrome, у якому відкриваються оголошення Otodom і OLX. Раніше Chrome сам вибирав профіль, і посилання відкривалось не в тому Google-акаунті.",
+    "pl": "W ustawieniach można wybrać profil Chrome, w którym otwierają się ogłoszenia Otodom i OLX. Wcześniej Chrome sam wybierał profil i link otwierał się na innym koncie Google."
   }
 }

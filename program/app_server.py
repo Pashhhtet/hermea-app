@@ -53,6 +53,7 @@ import app_calls
 import app_match
 import app_update
 import app_flats
+import app_browser
 import app_store
 from app_flats import (safe_join, natural_key, flat_photos, read_meta, write_meta, read_opis, tail_value,  # noqa: F401
                        parse_facts, list_flats, flat_detail, find_flat_by_url, today_stats, thumb_bytes, small_jpg)
@@ -923,6 +924,7 @@ GET_ROUTES = {
     "/api/owners": lambda r: (200, app_owners.public()),
     "/api/calls": lambda r: (200, app_calls.public()),
     "/api/today": lambda r: (200, today_view()),
+    "/api/chrome_profiles": lambda r: (200, {"items": app_browser.profiles()}),
     "/img": get_img,
     "/live": get_live,
 }
@@ -1002,7 +1004,7 @@ def post_open(r):
     if what == "url":
         url = r.body.get("url") or flat_detail(r.body.get("f", "")).get("url")
         if url and url.startswith("http"):
-            subprocess.Popen(["open", url]) if sys.platform == "darwin" else __import__("webbrowser").open(url)
+            app_browser.open_url(url, SETTINGS.get("chrome_profile", ""))
             return _ok()
         return _err(404, "no_url")
     fp = safe_join(KV, r.body.get("f", ""))
@@ -1157,6 +1159,10 @@ def post_settings(r):
         SETTINGS["agent_name"] = str(b["agent_name"] or "")[:60]
     if b.get("agent_level") in (30, 40, 45, 50):
         SETTINGS["agent_level"] = b["agent_level"]
+    if "chrome_profile" in b:
+        v = str(b["chrome_profile"] or "")
+        if v == "" or v in {p["dir"] for p in app_browser.profiles()}:
+            SETTINGS["chrome_profile"] = v
     save_settings()
     return 200, SETTINGS
 

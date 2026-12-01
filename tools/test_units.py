@@ -3,6 +3,7 @@
     python3 tools/test_units.py   -> «UNITS OK» или список ошибок, код выхода 1
 """
 import datetime as dt
+import json
 import os
 import shutil
 import sys
@@ -18,6 +19,7 @@ import app_i18n  # noqa: E402
 import app_match  # noqa: E402
 import app_owners  # noqa: E402
 import app_store  # noqa: E402
+import app_browser  # noqa: E402
 import app_update  # noqa: E402
 import app_searches  # noqa: E402
 import logos  # noqa: E402
@@ -334,6 +336,17 @@ for k, v in app_i18n.MSG.items():
     if set(v) != {"ru", "uk", "pl"} or not all(v.values()):
         FAILS.append("перевод " + k)
         print("FAIL перевод", k, sorted(v))
+
+# ---- профиль Chrome для ссылок: список из «Local State» и команда открытия
+_ls = os.path.join(tempfile.mkdtemp(), "Local State")
+with open(_ls, "w", encoding="utf-8") as _f:
+    json.dump({"profile": {"info_cache": {"Default": {"name": "Павел", "user_name": "toto@gmail.com"},
+                                          "Profile 2": {"name": "Pavel", "user_name": "zavidnyipavel@gmail.com"}}}}, _f)
+eq("chrome: профили читаются", [p["dir"] for p in app_browser.profiles(_ls)], ["Profile 2", "Default"])
+eq("chrome: битый файл — пустой список", app_browser.profiles(_ls + "-нет"), [])
+if sys.platform == "darwin":
+    eq("chrome: ссылка в нужный профиль", app_browser.command("https://x.pl", "Profile 2"),
+       ["open", "-na", "Google Chrome", "--args", "--profile-directory=Profile 2", "https://x.pl"])
 
 print("UNITS OK" if not FAILS else f"UNITS: ошибок {len(FAILS)}")
 sys.exit(1 if FAILS else 0)

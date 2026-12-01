@@ -1,9 +1,9 @@
 {
- "version": "1.17.2",
+ "version": "1.17.3",
  "notes": {
-  "ru": "Логотип другого агентства теперь стирается всегда, галочка «Другое агентство» больше не нужна и убрана. Раньше без неё наш логотип ложился поверх чужого. Знак убирается целиком, даже если фон под ним того же цвета, и на вертикальных фото среди горизонтальных тоже.",
-  "uk": "Логотип іншої агенції тепер стирається завжди, галочка «Інша агенція» більше не потрібна і прибрана. Раніше без неї наш логотип лягав поверх чужого. Знак прибирається повністю, навіть якщо фон під ним того ж кольору, і на вертикальних фото серед горизонтальних теж.",
-  "pl": "Logo innej agencji jest teraz usuwane zawsze, przełącznik «Inna agencja» nie jest już potrzebny i zniknął. Wcześniej bez niego nasze logo trafiało na cudze. Znak znika w całości, nawet gdy tło pod nim ma ten sam kolor, także na pionowych zdjęciach wśród poziomych."
+  "ru": "В настройках можно выбрать профиль Chrome, в котором открываются объявления Otodom и OLX. Раньше Chrome сам выбирал профиль, и ссылка открывалась не в том Google-аккаунте.",
+  "uk": "У налаштуваннях можна вибрати профіль Chrome, у якому відкриваються оголошення Otodom і OLX. Раніше Chrome сам вибирав профіль, і посилання відкривалось не в тому Google-акаунті.",
+  "pl": "W ustawieniach można wybrać profil Chrome, w którym otwierają się ogłoszenia Otodom i OLX. Wcześniej Chrome sam wybierał profil i link otwierał się na innym koncie Google."
  },
  "pip": [
   "pypdf>=4",
@@ -55,7 +55,7 @@
   {
    "path": "app/clients.js",
    "src": "program/app/clients.js",
-   "sha256": "8642dd8ed758465beb7b2535bd06c3e97851e1adcaa385a6ff47b778b5e3c980",
+   "sha256": "e6945813ea9d365556b9b69091d347e0c98c5de2e6fdce70f7c5b5bbead729c5",
    "exec": false
   },
   {
@@ -161,6 +161,12 @@
    "exec": false
   },
   {
+   "path": "app_browser.py",
+   "src": "program/app_browser.py",
+   "sha256": "83beb25cccad5c1712370191e61098c875c9b10925e85344f5a788fc6484cc30",
+   "exec": false
+  },
+  {
    "path": "app_calls.py",
    "src": "program/app_calls.py",
    "sha256": "d9ef448af379e2623b1b9092685493679d37b996cc1a48ef33aa242fa15dca58",
@@ -223,7 +229,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "efcf7b26b4bbf26da7f9234b22a88f2df9e4074ec954199658c3edfa5f754c93",
+   "sha256": "52b0f34c271961bd03a0c51880693b35f0b44c6d9937da97932847448539d99f",
    "exec": false
   },
   {
@@ -337,7 +343,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "2349662db373aeb59cc07fa0bcb0263831e951256ebcc27750ad788b04133064",
+   "sha256": "e842524adb43ef7fa114d2c8b55c4179f2c37e4ac9dca9bcbba9908e82b82ebd",
    "exec": false
   },
   {
