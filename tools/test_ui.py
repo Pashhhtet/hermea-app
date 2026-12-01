@@ -87,6 +87,10 @@ def main():
             pg.screenshot(path=f"{OUT}/5b_owner_agencies.png")
             if len(pg.query_selector_all(".ow-ag-list li")) != 2:
                 errors.append("копии у агентств не показались")
+            if not pg.query_selector(".ow-loss") or "zł" not in (pg.inner_text(".ow-loss") or ""):
+                errors.append("цифры простоя для разговора не показались")
+            if "Od jak dawna" not in (pg.inner_text("#owTxt") or ""):
+                errors.append("в скрипте нет вопроса «как давно сдаёте»")
             pg.keyboard.press("Control+2")
             pg.wait_for_timeout(500)
             if "СВК" not in pg.title():

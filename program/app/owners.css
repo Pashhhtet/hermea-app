@@ -168,3 +168,12 @@
 .ow-ag-note { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
 .ow-ag .btn { height: 32px; font-size: 13px; padding: 0 12px; }
 .ow-ours { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); }
+
+/* цифры простоя для разговора и перезвоны после звонка */
+.ow-loss { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 13.5px; }
+.ow-loss h4 { margin: 0 0 4px; }
+.ow-loss p { margin: 3px 0; }
+.ow-loss .hint { font-size: 12.5px; }
+.ow-fu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ow-fu label { display: inline-flex; align-items: center; gap: 6px; }
+.ow-fu input { width: auto; padding: 4px 8px; }

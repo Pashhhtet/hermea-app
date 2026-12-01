@@ -24,6 +24,11 @@ ru: {
   ow_hot: "горячий", ow_warm: "тёплый", ow_cold: "холодный",
   ow_saved: "Сохранено", ow_copy: "Копировать скрипт", ow_copied: "Скрипт скопирован",
   ow_obj: "Если возражает",
+  ls_title: "Цифры для разговора", ls_days: "На сайте ~{n} дн.: если квартира пустует, это ≈ {x} zł потерянной аренды. Уточни у собственника.", ls_ask: "Срок неизвестен: первым делом спроси, как давно сдаёт.",
+  ls_day: "Простой стоит ≈ {d} zł в день и {w} zł в неделю, плюс коммуналка (зимой ~1 000 zł в месяц).", ls_fee: "Комиссия 50% = {f} zł + VAT: это всего {k} дн. простоя.",
+  ls_more: "В конце спроси про другие квартиры: когда освобождаются, фото. Позвони за месяц до освобождения, пока их нет на сайтах.",
+  ow_fu_week: "Перезвонить через неделю", ow_fu_week_note: "Спросить, сдали ли. Напомнить, сколько уже потеряно, и снова предложить 50%.",
+  ow_fu_rented: "Сдал сам, договор до:", ow_fu_rented_note: "Договор заканчивается {d}: предложить клиентов до публикации.", ow_fu_ok: "Напомню в «Перезвонах» {d}",
   w_days: "{n} дн. на сайте", w_old: "объявлению {n} мес., выставлено снова", w_drop: "цену снизили на {n} zł", w_relisted: "перевыставлено",
   w_pushed: "платит за поднятие", w_promoted: "платная реклама", w_above: "дороже рынка на {n}%", w_photos: "всего {n} фото",
   w_agency: "у агентств: {n}", w_agency_maybe: "похоже, у агентств: {n}", ag_maybe: "Похоже, эта квартира есть у агентств: та же улица, этаж и площадь, но фото другие. Сверь по ссылке", ag_title: "Агентства", ag_yes: "С агентствами работает: эта квартира уже есть у агентств", ag_no: "Агентства не хочет: пишет «без посредников»",
@@ -54,6 +59,11 @@ uk: {
   ow_hot: "гарячий", ow_warm: "теплий", ow_cold: "холодний",
   ow_saved: "Збережено", ow_copy: "Копіювати скрипт", ow_copied: "Скрипт скопійовано",
   ow_obj: "Якщо заперечує",
+  ls_title: "Цифри для розмови", ls_days: "На сайті ~{n} дн.: якщо квартира порожня, це ≈ {x} zł втраченої оренди. Уточни у власника.", ls_ask: "Термін невідомий: спершу спитай, як давно здає.",
+  ls_day: "Простій коштує ≈ {d} zł на день і {w} zł на тиждень, плюс комуналка (взимку ~1 000 zł на місяць).", ls_fee: "Комісія 50% = {f} zł + VAT: це лише {k} дн. простою.",
+  ls_more: "Наприкінці спитай про інші квартири: коли звільняються, фото. Подзвони за місяць до звільнення, поки їх немає на сайтах.",
+  ow_fu_week: "Передзвонити через тиждень", ow_fu_week_note: "Спитати, чи здали. Нагадати, скільки вже втрачено, і знову запропонувати 50%.",
+  ow_fu_rented: "Здав сам, договір до:", ow_fu_rented_note: "Договір закінчується {d}: запропонувати клієнтів до публікації.", ow_fu_ok: "Нагадаю в «Передзвонах» {d}",
   w_days: "{n} дн. на сайті", w_old: "оголошенню {n} міс., виставлено знову", w_drop: "ціну знизили на {n} zł", w_relisted: "перевиставлено",
   w_pushed: "платить за підняття", w_promoted: "платна реклама", w_above: "дорожче ринку на {n}%", w_photos: "лише {n} фото",
   w_agency: "в агентств: {n}", w_agency_maybe: "схоже, в агентств: {n}", ag_maybe: "Схоже, ця квартира є в агентств: та сама вулиця, поверх і площа, але фото інші. Звір за посиланням", ag_title: "Агентства", ag_yes: "З агентствами працює: ця квартира вже є в агентств", ag_no: "Агентств не хоче: пише «без посередників»",
@@ -84,6 +94,11 @@ pl: {
   ow_hot: "gorący", ow_warm: "ciepły", ow_cold: "zimny",
   ow_saved: "Zapisano", ow_copy: "Kopiuj skrypt", ow_copied: "Skrypt skopiowany",
   ow_obj: "Jeśli ma obiekcje",
+  ls_title: "Liczby do rozmowy", ls_days: "Na portalu ~{n} dni: jeśli mieszkanie stoi puste, to ≈ {x} zł utraconego czynszu. Dopytaj właściciela.", ls_ask: "Nie wiadomo, od kiedy: najpierw zapytaj, od jak dawna wynajmuje.",
+  ls_day: "Przestój kosztuje ≈ {d} zł dziennie i {w} zł tygodniowo, plus opłaty (zimą ~1 000 zł miesięcznie).", ls_fee: "Prowizja 50% = {f} zł + VAT: to tylko {k} dni przestoju.",
+  ls_more: "Na koniec zapytaj o inne mieszkania: kiedy się zwalniają, zdjęcia. Zadzwoń miesiąc przed zwolnieniem, zanim trafią na portale.",
+  ow_fu_week: "Oddzwonić za tydzień", ow_fu_week_note: "Zapytać, czy wynajęte. Przypomnieć, ile już stracił, i znów zaproponować 50%.",
+  ow_fu_rented: "Wynajął sam, umowa do:", ow_fu_rented_note: "Umowa kończy się {d}: zaproponować klientów przed publikacją.", ow_fu_ok: "Przypomnę w „Oddzwonić” {d}",
   w_days: "{n} dni na portalu", w_old: "ogłoszenie ma {n} mies., wystawione ponownie", w_drop: "cena obniżona o {n} zł", w_relisted: "wystawione ponownie",
   w_pushed: "płaci za podbicie", w_promoted: "płatna promocja", w_above: "{n}% drożej niż rynek", w_photos: "tylko {n} zdjęć",
   w_agency: "u biur: {n}", w_agency_maybe: "chyba u biur: {n}", ag_maybe: "Chyba to mieszkanie mają biura: ta sama ulica, piętro i metraż, ale inne zdjęcia. Porównaj przez link", ag_title: "Biura", ag_yes: "Współpracuje z biurami: to mieszkanie mają już biura", ag_no: "Nie chce biur: pisze „bez pośredników”",
@@ -132,23 +147,56 @@ function owPriceLabel(p) {
 }
 function owHeat(s) { return s >= 70 ? "hot" : s >= 50 ? "warm" : "cold"; }
 
+// Потери собственника от простоя (логика семинара): месяц аренды / 30 в день, комиссия 50% одного месяца
+function owLoss(a) {
+  const month = Math.round(a.total || a.price || 0);
+  if (!month) return null;
+  const why = Object.fromEntries((a.why || []).map((w) => [w[0], w[1]]));
+  const days = why.days || 0;
+  const perDay = Math.round(month / 30);
+  const fee = Math.round(month / 2);
+  return { month, days, perDay, week: perDay * 7, lost: days ? perDay * days : 0, fee, feeDays: Math.max(1, Math.round(fee / perDay)) };
+}
+function owLossBox(a) {
+  const L = owLoss(a);
+  if (!L) return "";
+  return `<div class="ow-loss"><h4>${t("ls_title")}</h4>
+    <p>${L.days ? t("ls_days", { n: L.days, x: zl(L.lost) }) : t("ls_ask")}</p>
+    <p>${t("ls_day", { d: zl(L.perDay), w: zl(L.week) })}</p>
+    <p><b>${t("ls_fee", { f: zl(L.fee), k: L.feeDays })}</b></p>
+    <p class="hint">${t("ls_more")}</p></div>`;
+}
+
 function owScript(a) {
   const nm = owName();
   const where = a.street ? `przy ul. ${a.street}` : a.district ? `w dzielnicy ${a.district}` : "w Warszawie";
   const why = Object.fromEntries((a.why || []).map((w) => [w[0], w[1]]));
-  let hook = `Mamy sprawdzonych klientów, którzy szukają mieszkania właśnie w tej okolicy.`;
-  if (why.empty) hook = `Rozumiem, że mieszkanie już stoi wolne, a każdy miesiąc bez najemcy to strata. Dlatego dzwonię z konkretną propozycją: mamy klientów, którzy szukają w tej okolicy.`;
-  else if (why.drop) hook = `Widzę, że cena była już obniżana. Zanim zejdzie Pan/Pani jeszcze niżej, warto spróbować z nami: mamy aktywnych klientów w tej okolicy.`;
-  else if (why.days >= 14) hook = `Widzę, że ogłoszenie jest już od około ${why.days} dni. Mamy klientów, którzy szukają właśnie w tej okolicy, więc możemy pomóc znaleźć najemcę szybciej.`;
-  else if (why.above) hook = `Mamy klientów z budżetem na tę okolicę. Pomożemy też tak przygotować ofertę, żeby mieszkanie szybko się wynajęło.`;
-  const photos = why.photos || why.short ? "\nW ramach współpracy robimy też profesjonalne zdjęcia i opis mieszkania, bez dodatkowych kosztów." : "";
-  return `Dzień dobry, nazywam się ${nm}, dzwonię z agencji nieruchomości Hermea. Dzwonię w sprawie ogłoszenia mieszkania na wynajem ${where}. Czy jest jeszcze aktualne?
+  const L = owLoss(a);
+  const ask = why.days >= 7
+    ? `Widzę, że ogłoszenie jest już od około ${why.days} dni. Od jak dawna szuka Pan/Pani najemcy?`
+    : `Od jak dawna szuka Pan/Pani najemcy?`;
+  const lost = L && L.days >= 7 ? ` Jeśli mieszkanie stoi puste, przez ${L.days} dni to już około ${zl(L.lost)} zł, których nie da się odzyskać.` : "";
+  const money = L ? `Każdy dzień bez najemcy to około ${zl(L.perDay)} zł utraconego czynszu, tydzień to ${zl(L.week)} zł, do tego opłaty, które płaci Pan/Pani sam(a).${lost}` : `Każdy miesiąc bez najemcy to cały czynsz plus opłaty, które płaci Pan/Pani sam(a).`;
+  let hook = "";
+  if (why.empty) hook = "\nRozumiem, że mieszkanie już stoi wolne, więc liczy się każdy dzień.";
+  else if (why.drop) hook = "\nWidzę, że cena była już obniżana. Zanim zejdzie Pan/Pani jeszcze niżej, warto spróbować z nami.";
+  else if (why.above) hook = "\nPomożemy też tak przygotować ofertę, żeby mieszkanie szybko się wynajęło.";
+  const fee = L ? ` (${zl(L.fee)} zł)` : "";
+  return `Dzień dobry, nazywam się ${nm}, agencja nieruchomości Hermea. Dzwonię w sprawie mieszkania na wynajem ${where}. Czy jest jeszcze aktualne?
 
-${hook}${photos}
+${ask}
 
-Pracujemy tak: robimy prezentacje, sprawdzamy najemców i ich dokumenty, przygotowujemy umowę, także najem okazjonalny. Nasze wynagrodzenie to 50% jednego czynszu najmu plus 23% VAT, płatne dopiero po podpisaniu umowy z najemcą. Jeśli nie znajdziemy najemcy, nic Pan/Pani nie płaci.
+Powiem szczerze, jak wygląda rynek: w ostatnich miesiącach mieszkań jest dużo więcej niż najemców, a najemcy nie chcą już płacić prowizji. ${money}${hook}
 
-Czy mogę zaprosić naszych klientów na prezentację? Kiedy byłoby wygodnie pokazać mieszkanie?`;
+Mamy klientów, którzy szukają właśnie takiego mieszkania i mogą wprowadzić się szybko.
+
+Pracujemy tak: robimy zdjęcia i wideo, publikujemy ofertę na wszystkich portalach jako „bez prowizji dla najemcy”, sprawdzamy najemców i dokumenty, przygotowujemy umowę, także najem okazjonalny. Nasze wynagrodzenie to 50% jednego czynszu${fee} plus 23% VAT. VAT to podatek dla państwa, nie nasz zarobek. Płatne dopiero po podpisaniu umowy z najemcą, teraz nic Pan/Pani nie płaci.
+
+Jeśli się zgadza: A gdyby trafił się dobry najemca, który w ogóle nie płaci prowizji, czy byłby Pan/Pani gotów na 70–100%?
+
+Kiedy mogę pokazać mieszkanie naszym klientom: jutro czy w czwartek? Zaraz wyślę SMS z warunkami.
+
+Czy ma Pan/Pani jeszcze inne mieszkania, wynajęte albo takie, które wkrótce się zwolnią? Odezwę się miesiąc wcześniej z kandydatami, zanim trafią na portale.`;
 }
 // SMS собственнику: не дозвонился / после разговора / попросить фото
 const SMS_KINDS = ["miss", "after", "photo"];
@@ -189,12 +237,18 @@ document.addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(owSms(x, OW.smsKind || "miss")); toast(t("ow_copied")); } catch (err) { toast(err.message, true); }
   }
 });
-function owObjections() {
+function owObjections(a) {
+  const L = a ? owLoss(a) : null;
+  const day = L ? `${zl(L.perDay)} zł` : "cały czynsz";
+  const week = L ? `około ${zl(L.week)} zł` : "kolejne pieniądze";
   return [
-    ["Mam dużo telefonów", "Rozumiem. My przyprowadzamy już sprawdzonych najemców z dokumentami, więc oszczędza Pan/Pani czas na niepotrzebnych prezentacjach."],
-    ["Nie chcę płacić prowizji", "Rozumiem. Płaci Pan/Pani tylko po podpisaniu umowy i to połowę jednego czynszu plus VAT, a jeden pusty miesiąc kosztuje cały czynsz."],
-    ["Sam/sama sobie poradzę", "Oczywiście. Proponuję tylko dodatkowy kanał: jeśli nasz klient będzie pierwszy, wynajmie Pan/Pani szybciej, a jeśli nie, nic Pan/Pani nie traci."],
-    ["Proszę zadzwonić później", "Jasne. Kiedy będzie wygodnie? Zapiszę i zadzwonię dokładnie wtedy."],
+    ["Nie płacę prowizji, niech płaci najemca", `Rozumiem, kiedyś tak było. Dziś najemcy mają setki ofert bez prowizji, dlatego mieszkania stoją. Ile jeszcze chce Pan/Pani czekać? Każdy tydzień to ${week}.`],
+    ["Stracę więcej, jeśli Panu zapłacę", `A na czym dokładnie Pan/Pani traci? Teraz nic mi Pan/Pani nie płaci. Płaci Pan/Pani raz, po podpisaniu umowy z najemcą za Pana/Pani cenę, a każdy pusty dzień kosztuje ${day}.`],
+    ["50%, ale z VAT w środku", "50% to nasze wynagrodzenie. 23% VAT to podatek, który idzie do państwa, nie do nas. Tak pracują wszystkie polskie agencje."],
+    ["Sam/sama sobie poradzę", "Oczywiście, rozmowa do niczego nie zobowiązuje. Ale mam klientów już teraz. Pokażę jednego: jeśli pasuje, oszczędza Pan/Pani czas, jeśli nie, nic Pan/Pani nie traci."],
+    ["Dzwoni do mnie mnóstwo agentów", "Dlatego proponuję pracę z jednym: jedna osoba do kontaktu, sprawdzeni kandydaci i spokój w telefonie."],
+    ["Wynajmuję tylko Polakom", "Decyzja zawsze należy do Pana/Pani, my tylko przyprowadzamy kandydatów. Ale polskich najemców jest dziś bardzo mało. Porównajmy z tym, ile już kosztował przestój."],
+    ["Muszę się zastanowić", "Jasne. Co dokładnie chce Pan/Pani przemyśleć: kwotę czy warunki? Zadzwonię za tydzień i zapytam, jak sytuacja."],
   ];
 }
 
@@ -332,11 +386,14 @@ function owRow(a) {
         ${smsBox(a, a.id)}</div>
       <div class="ow-side">
         ${a.detail && a.detail.snippet ? `<p class="ow-snip">${esc(a.detail.snippet.replace(/[.\s…]+$/, ""))}…</p>` : ""}
+        ${owLossBox(a)}
         ${owAgency(a)}
         <h4>${t("ow_obj")}</h4>
-        <dl class="ow-obj">${owObjections().map(([q2, r]) => `<dt>${esc(q2)}</dt><dd>${esc(r)}</dd>`).join("")}</dl>
+        <dl class="ow-obj">${owObjections(a).map(([q2, r]) => `<dt>${esc(q2)}</dt><dd>${esc(r)}</dd>`).join("")}</dl>
         <textarea class="pop-in ow-note" data-note="${esc(a.id)}" rows="2" placeholder="${esc(t("ow_note"))}">${esc(a.note || "")}</textarea>
         <div class="ow-btns">${btns.map(btn).join("")}<button class="text-btn" type="button" data-act="tocall">${t("cl_to_calls")}</button></div>
+        <div class="ow-fu"><button class="btn sm" type="button" data-act="fuweek">${t("ow_fu_week")}</button>
+          <label>${t("ow_fu_rented")} <input class="pop-in" type="date" data-fu="rented"></label></div>
       </div></div>` : ""}
   </li>`;
 }
@@ -365,6 +422,7 @@ async function owClick(e) {
       try { await navigator.clipboard.writeText(owScript(a)); toast(t("ow_copied")); } catch (err) { toast(err.message, true); }
       return;
     }
+    if (k === "fuweek") return owFollow(id, "za tydzień", t("ow_fu_week_note"));
     if (k === "tocall") {
       try { OW.calls = await api("/api/calls", { op: "from_owner", id }); OW.filter = "calls"; OW.callOpen = ""; drawOwners(true); toast(t("cl_added")); }
       catch (err) { toast(err.message, true); }
@@ -392,7 +450,28 @@ async function owClick(e) {
   if (!e.target.closest("textarea, input, a, button")) { OW.open = OW.open === id ? "" : id; drawOwners(); }
 }
 
+// Перезвон из карточки: через неделю после отказа, или за месяц до конца договора, если сдал сам
+async function owFollow(id, when, note) {
+  try {
+    OW.calls = await api("/api/calls", { op: "from_owner", id, when, note });
+    const it = OW.calls.items.find((c) => c.status === "open" && c.url === (OW.data.items.find((x) => x.id === id) || {}).url);
+    toast(t("ow_fu_ok", { d: it && it.remind ? clDay(it.remind) : "" }));
+  } catch (err) { toast(err.message, true); }
+}
+function owFuDate(iso) {
+  const end = new Date(iso + "T12:00:00");
+  const call = new Date(end.getTime() - 30 * 864e5);
+  const p = (n) => String(n).padStart(2, "0");
+  return { when: `${p(call.getDate())}.${p(call.getMonth() + 1)}.${call.getFullYear()}`, end: end.toLocaleDateString(LOCALE[LANG], { day: "numeric", month: "long", year: "numeric" }) };
+}
+
 async function owNote(e) {
+  const fu = e.target.closest("[data-fu=rented]");
+  if (fu) {
+    if (!fu.value) return;
+    const id = fu.closest(".ow-row").dataset.id, d = owFuDate(fu.value);
+    return owFollow(id, d.when, t("ow_fu_rented_note", { d: d.end }));
+  }
   const ta = e.target.closest("[data-note]"); if (!ta) return;
   try {
     await api("/api/owners", { op: "status", id: ta.dataset.note, note: ta.value });

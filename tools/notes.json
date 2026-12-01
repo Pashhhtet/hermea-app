@@ -173,5 +173,10 @@
   "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
   "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
   "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
+ },
+ "1.14.0": {
+  "ru": "Собственники: скрипт звонка по семинару. В карточке цифры простоя (сколько потеряно, цена дня и недели, сколько дней простоя равны комиссии), новый скрипт с вопросом «как давно сдаёте», VAT и 70–100%, возражения с семинара, кнопки «перезвонить через неделю» и «сдал сам, договор до…» (напомнит за месяц).",
+  "uk": "Власники: скрипт дзвінка за семінаром. У картці цифри простою (скільки втрачено, ціна дня й тижня, скільки днів простою дорівнюють комісії), новий скрипт із питанням «як давно здаєте», VAT і 70–100%, заперечення з семінару, кнопки «передзвонити через тиждень» і «здав сам, договір до…» (нагадає за місяць).",
+  "pl": "Właściciele: skrypt rozmowy według szkolenia. W karcie liczby przestoju (ile stracone, koszt dnia i tygodnia, ile dni przestoju to prowizja), nowy skrypt z pytaniem „od jak dawna wynajmuje”, VAT i 70–100%, obiekcje ze szkolenia, przyciski „oddzwonić za tydzień” i „wynajął sam, umowa do…” (przypomni miesiąc wcześniej)."
  }
 }

@@ -4,7 +4,9 @@
 """
 import datetime as dt
 import os
+import shutil
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "program"))
 
@@ -48,6 +50,18 @@ eq("телефон красиво", app_calls.pretty_phone("0048535016721"), "53
 url, phone, _, note = app_calls.split_text("https://www.otodom.pl/pl/oferta/x-ID4D1uR 535 016 721 хочет 50%")
 eq("вставка: ссылка", url, "https://www.otodom.pl/pl/oferta/x-ID4D1uR")
 eq("вставка: телефон", app_calls.norm_phone(phone), "535016721")
+eq("дата: za tydzień", app_calls.parse_date("za tydzień", WED), dt.date(2026, 12, 2))
+eq("дата: за месяц до конца договора", app_calls.parse_date("15.02.2027", WED), dt.date(2027, 2, 15))
+# перезвон из карточки собственника: повторный «через неделю» обновляет дату и дописывает заметку
+_tmp_calls = tempfile.mkdtemp()
+app_calls.FILE = os.path.join(_tmp_calls, "app_calls.json")
+_ad = {"url": "https://www.otodom.pl/pl/oferta/x-IDtest", "street": "Korkowa"}
+_c1 = app_calls.add_from(_ad, "хочет подумать")
+_c2 = app_calls.add_from(_ad, "спросить, сдали ли", WED + dt.timedelta(days=7))
+eq("перезвон: одна запись на квартиру", _c1["id"], _c2["id"])
+eq("перезвон: дата и заметка", (_c2["remind"], _c2["note"]), ("2026-12-02", "хочет подумать\nспросить, сдали ли"))
+app_calls.DATA["items"] = [x for x in app_calls.DATA["items"] if x is not _c2]
+shutil.rmtree(_tmp_calls, ignore_errors=True)
 
 # ---------------------------------------------------------------- подбор квартир
 eq("районы ru", app_match.districts_of("Мокотув, Вола"), {"mokotow", "wola"})

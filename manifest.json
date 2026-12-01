@@ -1,9 +1,9 @@
 {
- "version": "1.13.0",
+ "version": "1.14.0",
  "notes": {
-  "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
-  "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
-  "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
+  "ru": "Собственники: скрипт звонка по семинару. В карточке цифры простоя (сколько потеряно, цена дня и недели, сколько дней простоя равны комиссии), новый скрипт с вопросом «как давно сдаёте», VAT и 70–100%, возражения с семинара, кнопки «перезвонить через неделю» и «сдал сам, договор до…» (напомнит за месяц).",
+  "uk": "Власники: скрипт дзвінка за семінаром. У картці цифри простою (скільки втрачено, ціна дня й тижня, скільки днів простою дорівнюють комісії), новий скрипт із питанням «як давно здаєте», VAT і 70–100%, заперечення з семінару, кнопки «передзвонити через тиждень» і «здав сам, договір до…» (нагадає за місяць).",
+  "pl": "Właściciele: skrypt rozmowy według szkolenia. W karcie liczby przestoju (ile stracone, koszt dnia i tygodnia, ile dni przestoju to prowizja), nowy skrypt z pytaniem „od jak dawna wynajmuje”, VAT i 70–100%, obiekcje ze szkolenia, przyciski „oddzwonić za tydzień” i „wynajął sam, umowa do…” (przypomni miesiąc wcześniej)."
  },
  "pip": [
   "pypdf>=4",
@@ -103,13 +103,13 @@
   {
    "path": "app/owners.css",
    "src": "program/app/owners.css",
-   "sha256": "e6a4a36f1c9721cb4a0dd7f57de50755ac9912c34aa3995a694a70622720d6c2",
+   "sha256": "ea3ad9f0a87820203f3a6f4d09cdccfc92ab8b89517f6399dcc2e68ab93571aa",
    "exec": false
   },
   {
    "path": "app/owners.js",
    "src": "program/app/owners.js",
-   "sha256": "5b2d04c7b237c4cc0c2d58871a26a8c9dcb73be88e68c426a89ef6c5ad645a65",
+   "sha256": "1d876346ef0a7904c075c2386d04f2896c2320334801e280aae9ab18d1f2cd3d",
    "exec": false
   },
   {
@@ -145,7 +145,7 @@
   {
    "path": "app_calls.py",
    "src": "program/app_calls.py",
-   "sha256": "8acd9fda35c4edd399a97989df4ce01a9115fc0df34504b39a6a637e3646649c",
+   "sha256": "7ab449489b26d8d7e5a1917b575401751c76e894bf7bceb2fdbf407acb1cf8a7",
    "exec": false
   },
   {
@@ -289,7 +289,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "86046891bf8584638bebf9e0a2a0c49fbad42b9ced750b0a10772871818adf0c",
+   "sha256": "2adfe9f9a962eff388f6c93aa5bf213f3631b204225cded01609a5ff4d3caf1d",
    "exec": false
   },
   {

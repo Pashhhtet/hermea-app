@@ -160,6 +160,16 @@ def add_from(item, note="", when=None):
     with LOCK:
         for it in DATA["items"]:
             if it.get("url") == item.get("url") and it.get("status") != "done":
+                # уже в перезвонах: новая дата и заметка (например «через неделю» после отказа) дописываются
+                changed = False
+                if when:
+                    it["remind"] = when.isoformat()
+                    changed = True
+                if note and note not in (it.get("note") or ""):
+                    it["note"] = ((it.get("note") or "") + "\n" + note).strip()
+                    changed = True
+                if changed:
+                    _save()
                 return it
         it = {"id": secrets.token_hex(4), "url": item.get("url", ""), "phone": "", "note": note,
               "remind": when.isoformat() if when else "", "status": "open", "created": time.time(),
