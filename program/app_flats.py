@@ -1,10 +1,11 @@
 """Папка «Квартиры»: готовые квартиры, их фото, описание (opis.txt) и пометки (.hermea.json),
 плюс уменьшенные картинки для окна. Чистые операции с файлами, без сети. Совместимо с Python 3.9.
 """
-import json
 import os
 import re
 import sys
+
+import app_store
 import threading
 import time
 from collections import OrderedDict
@@ -52,7 +53,7 @@ def flat_photos(path):
 
 def read_meta(path):
     try:
-        return json.load(open(os.path.join(path, META), encoding="utf-8"))
+        return app_store.load_json(os.path.join(path, META), dict, lambda d: isinstance(d, dict))
     except Exception:
         return {}
 
@@ -61,7 +62,7 @@ def write_meta(path, **upd):
     m = read_meta(path)
     m.update(upd)
     try:
-        json.dump(m, open(os.path.join(path, META), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        app_store.save_json(os.path.join(path, META), m, indent=1)
     except Exception as e:
         log("meta:", e)
 

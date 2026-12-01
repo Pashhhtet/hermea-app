@@ -52,6 +52,7 @@ import app_calls
 import app_match
 import app_update
 import app_flats
+import app_store
 from app_flats import (safe_join, natural_key, flat_photos, read_meta, write_meta, read_opis, tail_value,  # noqa: F401
                        parse_facts, list_flats, flat_detail, find_flat_by_url, today_stats, thumb_bytes, small_jpg)
 from app_i18n import tr
@@ -125,10 +126,7 @@ class Tee(io.TextIOBase):
 
 # ======================================================================= настройки
 def load_settings():
-    try:
-        SETTINGS.update(json.load(open(SETTINGS_FILE, encoding="utf-8")))
-    except Exception:
-        pass
+    SETTINGS.update(app_store.load_json(SETTINGS_FILE, dict, lambda d: isinstance(d, dict)))
     apply_lang()
 
 
@@ -140,7 +138,7 @@ def apply_lang():
 
 def save_settings():
     try:
-        json.dump(SETTINGS, open(SETTINGS_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        app_store.save_json(SETTINGS_FILE, SETTINGS)
     except Exception as e:
         log("settings:", e)
 
@@ -539,16 +537,14 @@ def create_jobs(text, force, telegram, no_fee=False, agency=False, lang=""):
     added, dups = [], []
     for u in urls:
         cu = hermea.clean_url(u)
-        active = [j for j in JOBS if j.kind == "url" and hermea.clean_url(j.url) == cu
-                  and j.status in ("queued", "running")]
-        if active:
-            dups.append({"url": u, "f": None, "active": True})
-            continue
         if not force and cu in done:
             dups.append({"url": u, "f": find_flat_by_url(u), "active": False})
             continue
-        j = Job(u, telegram, no_fee=no_fee, agency=agency, lang=lang)
-        with LOCK:
+        with LOCK:              # проверка «уже в работе» и добавление — одним шагом, иначе два клика = два задания
+            if any(j.kind == "url" and hermea.clean_url(j.url) == cu and j.status in ("queued", "running") for j in JOBS):
+                dups.append({"url": u, "f": None, "active": True})
+                continue
+            j = Job(u, telegram, no_fee=no_fee, agency=agency, lang=lang)
             JOBS.append(j)
         Q.put(j)
         added.append(j.public())
@@ -665,15 +661,15 @@ def morning_digest():
         if n:
             parts.append(tr("dg_search", n=n))
             target = target or {"mode": "photo"}
-    except Exception:
-        pass
+    except Exception as e:
+        app_store.skipped("сводка: поиски", e)
     try:
         strong = app_owners.new_strong()
         if strong:
             parts.append(tr("dg_owners", n=strong))
             target = target or {"mode": "owners"}
-    except Exception:
-        pass
+    except Exception as e:
+        app_store.skipped("сводка: собственники", e)
     m = match_new_counts()
     if m:
         names = {c["id"]: (c.get("name") or "").split()[0] for c in app_clients.all_clients()}
@@ -800,7 +796,8 @@ def state():
     return {"busy": busy(), "jobs": jobs, "tg": tg_public(), "settings": SETTINGS, "pending": pending_list(),
             "today": today_stats(flats), "flats_version": app_flats.STATE["version"], "warm": WARM["state"],
             "searches": app_searches.summary(), "update": update_public(), "version": app_update.local_version(),
-            "svk_touched": app_svk.today_touched(), "notes": NOTES[-10:], "calls_due": app_calls.due_count()}
+            "svk_touched": app_svk.today_touched(), "notes": NOTES[-10:], "calls_due": app_calls.due_count(),
+            "broken": list(app_store.BROKEN)}
 
 
 def open_path(path, reveal=False):

@@ -9,11 +9,12 @@
 Совместимо с Python 3.9.
 """
 import datetime as dt
-import json
 import os
 import secrets
 import threading
 import time
+
+import app_store
 
 PATH = None
 LOCK = threading.RLock()
@@ -36,24 +37,15 @@ def init(prog_dir):
 
 
 def _load():
-    try:
-        with open(PATH, encoding="utf-8") as f:
-            d = json.load(f)
-        if isinstance(d, dict):
-            d.setdefault("days", {})
-            d.setdefault("defaults", {})
-            d.setdefault("agent", "")
-            return d
-    except Exception:
-        pass
-    return {"agent": "", "defaults": {}, "days": {}}
+    d = app_store.load_json(PATH, lambda: {"agent": "", "defaults": {}, "days": {}}, lambda d: isinstance(d, dict))
+    d.setdefault("days", {})
+    d.setdefault("defaults", {})
+    d.setdefault("agent", "")
+    return d
 
 
 def _save(d):
-    tmp = PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, PATH)
+    app_store.save_json(PATH, d, indent=1)
 
 
 def _day_ok(s):

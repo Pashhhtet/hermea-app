@@ -13,6 +13,8 @@ import threading
 import time
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+import app_store
+
 FILE = None            # задаётся из app_server (папка _program)
 LOCK = threading.RLock()
 DATA = {"searches": []}
@@ -29,18 +31,12 @@ COMPARE = {"fn": None}          # сравнение с рынком (app_market
 def init(prog_dir):
     global FILE
     FILE = os.path.join(prog_dir, "app_searches.json")
-    try:
-        DATA.update(json.load(open(FILE, encoding="utf-8")))
-    except Exception:
-        pass
+    DATA.update(app_store.load_json(FILE, dict, lambda d: isinstance(d, dict)))
 
 
 def save():
     with LOCK:
-        tmp = FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(DATA, f, ensure_ascii=False)
-        os.replace(tmp, FILE)
+        app_store.save_json(FILE, DATA)
 
 
 def is_search_url(u):
@@ -69,8 +65,8 @@ def parse(html):
     for x in sa.get("items") or []:
         try:
             items.append(item(x))
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("поиск: объявление", e)
     title = (pp.get("pageHeading") or pp.get("pageTitle") or "Otodom").split("|")[0].strip()
     total = ((sa.get("pagination") or {}).get("totalItems"))
     return title, items, total

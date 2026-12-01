@@ -4,12 +4,13 @@
 Хранится в _program/app_calls.json. Python 3.9.
 """
 import datetime as dt
-import json
 import os
 import re
 import secrets
 import threading
 import time
+
+import app_store
 
 FILE = None
 LOCK = threading.RLock()
@@ -33,18 +34,12 @@ WEEKDAYS = [
 def init(prog_dir):
     global FILE
     FILE = os.path.join(prog_dir, "app_calls.json")
-    try:
-        DATA.update(json.load(open(FILE, encoding="utf-8")))
-    except Exception:
-        pass
+    DATA.update(app_store.load_json(FILE, dict, lambda d: isinstance(d, dict)))
 
 
 def _save():
     with LOCK:
-        tmp = FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(DATA, f, ensure_ascii=False)
-        os.replace(tmp, FILE)
+        app_store.save_json(FILE, DATA)
 
 
 def today():

@@ -75,6 +75,8 @@ def make_root():
         {"src": "olx", "url": "https://www.olx.pl/d/oferta/d-ID4.html", "agency": "Biuro Test", "price": 4000, "how": "place", "dist": 95, "ours": False}]}
     json.dump({"ads": {"1": dict(ad, id="1", copies=copies), "olx-2": olx}, "last_scan": today},
               open(os.path.join(prog, "app_owners.json"), "w", encoding="utf-8"))
+    # оборванный файл перезвонов: программа должна отложить его, а не стереть молча
+    open(os.path.join(prog, "app_calls.json"), "w", encoding="utf-8").write('{"items": [{"id": "x"')
     return root, prog
 
 
@@ -128,6 +130,8 @@ def main():
             check("файл " + ref, req(ref, raw=True)[0] == 200)
         # общие экраны
         s, st = req("/api/state")
+        check("битый файл виден окну", [b["file"] for b in st.get("broken", [])] == ["app_calls.json"])
+        check("битый файл отложен", any(n.startswith("app_calls.broken-") for n in os.listdir(os.path.join(root, "_program"))))
         check("state", s == 200 and "jobs" in st, str(s))
         s, fl = req("/api/flats")
         check("flats", s == 200 and len(fl.get("flats", [])) == 1, str(fl)[:200])

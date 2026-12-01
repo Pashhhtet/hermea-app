@@ -14,6 +14,8 @@
 """
 import json, os, re, sys, time, traceback
 from collections import OrderedDict
+
+import app_store
 try:
     sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 except Exception:
@@ -792,10 +794,9 @@ def process_listing(sess, url, progress=None, no_fee=False, agency=False, lang="
     try:   # какое готовое фото из какого оригинала — для сравнения «до/после» в приложении
         meta = {"url": url, "site": info["site"], "id": info["id"], "created": time.strftime("%Y-%m-%d %H:%M"),
                 "photos": {f"p{i}_hermea.jpg": d["src"] for i, d in enumerate(done, 1)}}
-        with open(os.path.join(out, ".hermea.json"), "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=1)
-    except Exception:
-        pass
+        app_store.save_json(os.path.join(out, ".hermea.json"), meta, indent=1)
+    except Exception as e:                    # без пометок пропадёт только сравнение «до/после»
+        print("  ✗ пометки квартиры:", e, flush=True)
     if no_fee:                     # длинный текст для Otodom/OLX — отдельным файлом (по умолчанию на польском)
         try:
             import otodom_text
@@ -904,10 +905,9 @@ def process_local(name, files, progress=None, no_fee=False, agency=False, lang="
     try:
         meta = {"kind": "local", "created": time.strftime("%Y-%m-%d %H:%M"),
                 "photos": {f"p{i}_hermea.jpg": d["src"] for i, d in enumerate(done, 1)}}
-        with open(os.path.join(out, ".hermea.json"), "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=1)
-    except Exception:
-        pass
+        app_store.save_json(os.path.join(out, ".hermea.json"), meta, indent=1)
+    except Exception as e:                    # без пометок пропадёт только сравнение «до/после»
+        print("  ✗ пометки квартиры:", e, flush=True)
     return out, len(done)
 
 

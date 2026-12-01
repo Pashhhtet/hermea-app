@@ -110,7 +110,7 @@ def _missing_pip(specs):
         return list(specs)
     miss = []
     for spec in specs:
-        name = re.split(r"[<>=!~\[ ]", spec, 1)[0]
+        name = re.split(r"[<>=!~\[ ]", spec, maxsplit=1)[0]
         try:
             have = metadata.version(name)
         except Exception:
@@ -132,6 +132,19 @@ def prune_backups(keep=3):
         return
     for d in dirs[:-keep]:
         shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+
+
+def _rollback(done, backup, log):
+    """Вернуть файлы из _backup после неудачной записи обновления."""
+    for dst, existed in reversed(done):
+        try:
+            if existed:
+                shutil.copy2(os.path.join(backup, os.path.relpath(dst, ROOT)), dst)
+            else:
+                os.remove(dst)
+        except Exception as e:
+            log("не смог вернуть", dst, e)
+    log("обновление отменено, файлы возвращены:", len(done))
 
 
 def apply(log=print):
@@ -157,15 +170,24 @@ def apply(log=print):
                 rel = os.path.relpath(dst, ROOT)
                 os.makedirs(os.path.dirname(os.path.join(backup, rel)), exist_ok=True)
                 shutil.copy2(dst, os.path.join(backup, rel))
-        for f, dst, data in new:
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            tmp = dst + ".new"
-            with open(tmp, "wb") as fh:
-                fh.write(data)
-            if f.get("exec"):
-                os.chmod(tmp, 0o755)
-            os.replace(tmp, dst)
-            log("обновлён файл:", f["path"])
+        # все файлы уже скачаны и проверены; если запись оборвётся (диск, права), возвращаем старые —
+        # иначе программа останется наполовину новой и может не запуститься
+        done = []
+        try:
+            for f, dst, data in new:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                tmp = dst + ".new"
+                with open(tmp, "wb") as fh:
+                    fh.write(data)
+                if f.get("exec"):
+                    os.chmod(tmp, 0o755)  # noqa: S103 — запускаемые файлы обёртки Mac
+                existed = os.path.exists(dst)
+                os.replace(tmp, dst)
+                done.append((dst, existed))
+                log("обновлён файл:", f["path"])
+        except Exception:
+            _rollback(done, backup, log)
+            raise
         miss = _missing_pip(m.get("pip") or [])
         if miss:
             log("ставлю библиотеки:", miss)

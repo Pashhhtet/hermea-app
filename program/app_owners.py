@@ -15,6 +15,8 @@ import re
 import threading
 import time
 
+import app_store
+
 import app_copies
 import app_market
 import app_searches
@@ -51,10 +53,7 @@ POS = [r"biura\s+mile\s+widziane", r"agencj\w*\s+mile\s+widzian", r"wsp[oó][lł
 def init(prog_dir):
     global FILE
     FILE = os.path.join(prog_dir, "app_owners.json")
-    try:
-        DATA.update(json.load(open(FILE, encoding="utf-8")))
-    except Exception:
-        pass
+    DATA.update(app_store.load_json(FILE, dict, lambda d: isinstance(d, dict)))
     # пересчёт при запуске: свежие медианы рынка и новые веса оценки
     with LOCK:
         for a in DATA["ads"].values():
@@ -67,10 +66,7 @@ def init(prog_dir):
 
 def _save():
     with LOCK:
-        tmp = FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(DATA, f, ensure_ascii=False)
-        os.replace(tmp, FILE)
+        app_store.save_json(FILE, DATA)
 
 
 def _today():
@@ -114,8 +110,8 @@ def parse_list(html):
                 imgs=[im.get("url") for im in (x.get("images") or []) if isinstance(im, dict) and im.get("url")][:3],
             )
             out.append(i)
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("собственники: Otodom", e)
     pages = ((sa.get("pagination") or {}).get("totalPages")) or 1
     return out, pages
 
@@ -173,8 +169,8 @@ def parse_olx(data, today=None):
                 "imgs": [p.get("link") for p in photos if p.get("link")][:3],
                 "_user": str((ad.get("user") or {}).get("id") or ""), "_desc": desc,
             })
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("собственники: OLX", e)
     return out
 
 

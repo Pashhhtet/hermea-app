@@ -18,6 +18,7 @@ import unicodedata
 from urllib.parse import quote
 
 import app_market
+import app_store
 
 PHOTO_MAX = 60           # из 256 бит; разные квартиры начинаются примерно с 80
 AREA_TOL = 1.0           # для поиска
@@ -88,8 +89,8 @@ def _hashes(sess, urls):
     for u in (urls or [])[:3]:
         try:
             out.append(_hash_url(sess, u))
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("копии: фото", e)
     return out
 
 
@@ -173,8 +174,8 @@ def parse_otodom(page_props):
                 "agency": i.get("agency") or ((x.get("advertOwner") or {}).get("name") or "").strip(),
                 "imgs": [im.get("url") for im in (x.get("images") or []) if isinstance(im, dict) and im.get("url")][:3],
             })
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("копии: Otodom", e)
     return out
 
 
@@ -196,8 +197,8 @@ def parse_olx(data):
                 "agency": (((ad.get("user") or {}).get("company_name") or (ad.get("user") or {}).get("name")) or "").strip(),
                 "imgs": [p.get("link") for p in (ad.get("photos") or []) if p.get("link")][:3],
             })
-        except Exception:
-            pass
+        except Exception as e:
+            app_store.skipped("копии: OLX", e)
     return out
 
 

@@ -1,9 +1,9 @@
 {
- "version": "1.15.0",
+ "version": "1.15.1",
  "notes": {
-  "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
-  "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
-  "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
+  "ru": "Надёжность: если файл с клиентами, перезвонами, СВК или собственниками испортится, программа больше не сотрёт его молча, а сохранит копию рядом и покажет предупреждение. Настройки сохраняются безопасно. Если обновление оборвётся, старые файлы вернутся сами.",
+  "uk": "Надійність: якщо файл із клієнтами, передзвонами, СВК чи власниками зіпсується, програма більше не зітре його мовчки, а збереже копію поруч і покаже попередження. Налаштування зберігаються безпечно. Якщо оновлення обірветься, старі файли повернуться самі.",
+  "pl": "Niezawodność: jeśli plik z klientami, oddzwonieniami, SVK lub właścicielami się uszkodzi, program nie usunie go po cichu, tylko zapisze kopię obok i pokaże ostrzeżenie. Ustawienia zapisują się bezpiecznie. Jeśli aktualizacja się przerwie, stare pliki wrócą same."
  },
  "pip": [
   "pypdf>=4",
@@ -61,7 +61,7 @@
   {
    "path": "app/core.js",
    "src": "program/app/core.js",
-   "sha256": "85ae66a7fc1b237762cbfd75457ed8040a58d731cb40107a05623e7a21789409",
+   "sha256": "ef759a02684c6cb39e6c4aae1157d8f91935a22eabd2c35ed8d0688ceb086a25",
    "exec": false
   },
   {
@@ -79,7 +79,7 @@
   {
    "path": "app/i18n.js",
    "src": "program/app/i18n.js",
-   "sha256": "0c67605849011c730e208f95a1c1c811bd282c29c4e4a79912dd010400e270c6",
+   "sha256": "7b6a8648f4c8018baf3b65e9d4df5005f93a70a16c5b2e797be85b6b41abed2e",
    "exec": false
   },
   {
@@ -145,13 +145,13 @@
   {
    "path": "app_calls.py",
    "src": "program/app_calls.py",
-   "sha256": "7ab449489b26d8d7e5a1917b575401751c76e894bf7bceb2fdbf407acb1cf8a7",
+   "sha256": "d9ef448af379e2623b1b9092685493679d37b996cc1a48ef33aa242fa15dca58",
    "exec": false
   },
   {
    "path": "app_clients.py",
    "src": "program/app_clients.py",
-   "sha256": "2a318f0ab495a289b39a3a03ef20a85a3afa61c23b81a9b952c9445098636b2b",
+   "sha256": "e7882402665c7d9b8cf1ab70ac649095b9547a2ae60765477fa6d9ccc9ada33a",
    "exec": false
   },
   {
@@ -163,13 +163,13 @@
   {
    "path": "app_copies.py",
    "src": "program/app_copies.py",
-   "sha256": "cb0362025aa370516792736216a1ac6db33686d5e24ba8942e88c8216ad07962",
+   "sha256": "6792bf0154bc9156bf198ce3f058b307ce423c191356843b852d86a0c4acea85",
    "exec": false
   },
   {
    "path": "app_flats.py",
    "src": "program/app_flats.py",
-   "sha256": "a5bf4e824f076f9c1224eca0076a8be031e794365d6676253a50b1c12dd29ec3",
+   "sha256": "011f1e634453e1583725ff0cccc8966305a251ca442a6d708f4964c1e628c5a8",
    "exec": false
   },
   {
@@ -181,7 +181,7 @@
   {
    "path": "app_market.py",
    "src": "program/app_market.py",
-   "sha256": "519f2df1af975dbc3a84ecb7774c721aa94d6e0fd59e85df6e1181c45dfc2628",
+   "sha256": "c93c7d721696755a87ec6a36f42b4957b878a2c473e6c80a0ed2aa2f9b9bf182",
    "exec": false
   },
   {
@@ -193,31 +193,37 @@
   {
    "path": "app_owners.py",
    "src": "program/app_owners.py",
-   "sha256": "1a901acdf678b06b7df2657d5af8ef443ca41225944b0010b11067c9dd37f939",
+   "sha256": "808d15989fcad8db03bfa3e2bf46060be8413105b840e191dcd8f035eda6e787",
    "exec": false
   },
   {
    "path": "app_searches.py",
    "src": "program/app_searches.py",
-   "sha256": "c5555d495b6de8e4726e6a235c903ff9914ef41e184fc734d2f06b9cf4109b46",
+   "sha256": "c3686ea2c3def129fbde1314c24ab6cdc8bac4bfc36ee081211bcf0c926096e5",
    "exec": false
   },
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "ac33179df392284e5601d6971c445be88c798c83b7c09043ea77ea3b946696db",
+   "sha256": "e1f633149b9bee710b46290820db7512bc254343455490410d68cb8b1960e5f5",
+   "exec": false
+  },
+  {
+   "path": "app_store.py",
+   "src": "program/app_store.py",
+   "sha256": "afbe720d076dabcf7bcc88c06f802cb4593f96797df4ff11817ee959de4e3d6f",
    "exec": false
   },
   {
    "path": "app_svk.py",
    "src": "program/app_svk.py",
-   "sha256": "fcddc97b0e7eff739a53681e466c89a68ae32abbfaa0af226432d01e2d76a636",
+   "sha256": "ec45cad59e42cec27408cf9920edb5ce9bd7ad7bd305bd13ebe38cbdbe637a8a",
    "exec": false
   },
   {
    "path": "app_update.py",
    "src": "program/app_update.py",
-   "sha256": "cf1ceb51ee70e735f0a2f7163ac059934fefe9fa2df9db0ce1ea895ca0031bdd",
+   "sha256": "be0ce4fb09818cb11c8cce7263ba92322126f974f7dc0fdea31338bb289cf0fd",
    "exec": false
   },
   {
@@ -235,7 +241,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "356cd19bb397782e559dc9f78729e7b6c71583abdfacca3777f93c47cec28ac2",
+   "sha256": "cb01aba25fe53bdaa39b333ad2e4e0437ea07b49eaae8b3139be00c815dd42aa",
    "exec": false
   },
   {
@@ -289,7 +295,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "50158c55dad72cc61e66629524ef6a70360ee8e366fd5a4f24558dc1ca185550",
+   "sha256": "5caf62add4cadc40f335d8825017c4f2bba80bb039a60d91a65e4bba73a35e25",
    "exec": false
   },
   {

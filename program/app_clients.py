@@ -4,11 +4,12 @@
 никогда не уходят в репозиторий обновлений). Совместимо с Python 3.9.
 """
 import datetime as dt
-import json
 import os
 import secrets
 import threading
 import time
+
+import app_store
 
 FILE = None
 LOCK = threading.RLock()
@@ -24,20 +25,12 @@ def init(prog_dir):
 
 
 def _load():
-    try:
-        d = json.load(open(FILE, encoding="utf-8"))
-        if isinstance(d, dict) and isinstance(d.get("clients"), list):
-            return d
-    except Exception:
-        pass
-    return {"clients": []}
+    return app_store.load_json(FILE, lambda: {"clients": []},
+                               lambda d: isinstance(d, dict) and isinstance(d.get("clients"), list))
 
 
 def _save(d):
-    tmp = FILE + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, FILE)
+    app_store.save_json(FILE, d, indent=1)
 
 
 def _clean(body):

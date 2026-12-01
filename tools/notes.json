@@ -188,5 +188,10 @@
   "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
   "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
   "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
+ },
+ "1.15.1": {
+  "ru": "Надёжность: если файл с клиентами, перезвонами, СВК или собственниками испортится, программа больше не сотрёт его молча, а сохранит копию рядом и покажет предупреждение. Настройки сохраняются безопасно. Если обновление оборвётся, старые файлы вернутся сами.",
+  "uk": "Надійність: якщо файл із клієнтами, передзвонами, СВК чи власниками зіпсується, програма більше не зітре його мовчки, а збереже копію поруч і покаже попередження. Налаштування зберігаються безпечно. Якщо оновлення обірветься, старі файли повернуться самі.",
+  "pl": "Niezawodność: jeśli plik z klientami, oddzwonieniami, SVK lub właścicielami się uszkodzi, program nie usunie go po cichu, tylko zapisze kopię obok i pokaże ostrzeżenie. Ustawienia zapisują się bezpiecznie. Jeśli aktualizacja się przerwie, stare pliki wrócą same."
  }
 }

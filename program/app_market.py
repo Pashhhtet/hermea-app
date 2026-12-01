@@ -6,12 +6,13 @@
 Совместимо с Python 3.9.
 """
 import datetime as dt
-import json
 import os
 import statistics
 import threading
 import time
 import unicodedata
+
+import app_store
 
 import app_searches
 
@@ -35,10 +36,7 @@ KEEP_DAYS = 400
 def init(prog_dir):
     global FILE
     FILE = os.path.join(prog_dir, "app_market.json")
-    try:
-        DATA.update(json.load(open(FILE, encoding="utf-8")))
-    except Exception:
-        pass
+    DATA.update(app_store.load_json(FILE, dict, lambda d: isinstance(d, dict)))
 
 
 def _save():
@@ -46,10 +44,7 @@ def _save():
         days = DATA.get("days") or {}
         for k in sorted(days)[:-KEEP_DAYS]:
             days.pop(k, None)
-        tmp = FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(DATA, f, ensure_ascii=False)
-        os.replace(tmp, FILE)
+        app_store.save_json(FILE, DATA)
 
 
 def slug(name):

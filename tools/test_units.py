@@ -15,6 +15,8 @@ import app_copies  # noqa: E402
 import app_i18n  # noqa: E402
 import app_match  # noqa: E402
 import app_owners  # noqa: E402
+import app_store  # noqa: E402
+import app_update  # noqa: E402
 import app_searches  # noqa: E402
 import logos  # noqa: E402
 import otodom_text  # noqa: E402
@@ -62,6 +64,34 @@ eq("перезвон: одна запись на квартиру", _c1["id"], _
 eq("перезвон: дата и заметка", (_c2["remind"], _c2["note"]), ("2026-12-02", "хочет подумать\nспросить, сдали ли"))
 app_calls.DATA["items"] = [x for x in app_calls.DATA["items"] if x is not _c2]
 shutil.rmtree(_tmp_calls, ignore_errors=True)
+
+# ---------------------------------------------------------------- данные: испорченный файл не теряется
+_td = tempfile.mkdtemp()
+_bad = os.path.join(_td, "app_clients.json")
+open(_bad, "w", encoding="utf-8").write('{"clients": [{"name": "Саша"')        # оборванная запись
+eq("битый файл: пустые данные вместо падения", app_store.load_json(_bad, lambda: {"clients": []}), {"clients": []})
+_copies = [n for n in os.listdir(_td) if n.startswith("app_clients.broken-")]
+eq("битый файл: копия отложена рядом", len(_copies), 1)
+eq("битый файл: копия = оригинал", open(os.path.join(_td, _copies[0]), encoding="utf-8").read(), '{"clients": [{"name": "Саша"')
+eq("битый файл: окно узнает", [b["file"] for b in app_store.BROKEN], ["app_clients.json"])
+app_store.save_json(_bad, {"clients": [1]})
+eq("запись атомарная, без хвостов .tmp", (app_store.load_json(_bad, dict), os.path.exists(_bad + ".tmp")), ({"clients": [1]}, False))
+eq("нет файла — это не поломка", (app_store.load_json(os.path.join(_td, "nope.json"), dict), len(app_store.BROKEN)), ({}, 1))
+eq("чужой формат — тоже отложен", app_store.load_json(_bad, dict, lambda d: isinstance(d.get("x"), int)), {})
+# обновление оборвалось на записи: старые файлы возвращаются из _backup, новые — удаляются
+_root = os.path.join(_td, "Hermea Photo")
+os.makedirs(os.path.join(_root, "_program"))
+app_update.init(os.path.join(_root, "_program"))
+_old, _added = os.path.join(_root, "_program", "a.py"), os.path.join(_root, "_program", "b.py")
+_bk = os.path.join(_td, "bk")
+os.makedirs(os.path.join(_bk, "_program"))
+open(os.path.join(_bk, "_program", "a.py"), "w").write("old")
+open(_old, "w").write("new")
+open(_added, "w").write("new")
+app_update._rollback([(_old, True), (_added, False)], _bk, lambda *a: None)
+eq("откат обновления", (open(_old).read(), os.path.exists(_added)), ("old", False))
+app_store.BROKEN.clear()
+shutil.rmtree(_td, ignore_errors=True)
 
 # ---------------------------------------------------------------- подбор квартир
 eq("районы ru", app_match.districts_of("Мокотув, Вола"), {"mokotow", "wola"})

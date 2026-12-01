@@ -138,6 +138,15 @@ function showNotes(notes) {
   }
   NOTE.last = Math.max(NOTE.last, max);
 }
+// файл данных не прочитался: программа отложила его копию и работает дальше; предупреждаем один раз
+const BROKEN_SEEN = new Set();
+function showBroken(list) {
+  for (const b of list || []) {
+    if (BROKEN_SEEN.has(b.file)) continue;
+    BROKEN_SEEN.add(b.file);
+    toast(t("broken_file", { f: b.file, c: b.copy || "—" }), true);
+  }
+}
 function goTarget(tg) {
   if (tg.mode) {
     if (tg.calls && typeof OW !== "undefined") { OW.filter = "calls"; }
@@ -155,6 +164,7 @@ async function tick1() {
   try {
     S.st = await api("/api/state" + (canNote() ? "?wn=1" : ""));
     showNotes(S.st.notes);
+    showBroken(S.st.broken);
     setOnline(true);
     if (bootVersion === null) bootVersion = S.st.version;
     else if (S.st.version !== bootVersion) {          // программа обновилась — перезагружаем окно
