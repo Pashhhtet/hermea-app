@@ -1,9 +1,9 @@
 {
- "version": "1.14.0",
+ "version": "1.14.1",
  "notes": {
-  "ru": "Собственники: скрипт звонка по семинару. В карточке цифры простоя (сколько потеряно, цена дня и недели, сколько дней простоя равны комиссии), новый скрипт с вопросом «как давно сдаёте», VAT и 70–100%, возражения с семинара, кнопки «перезвонить через неделю» и «сдал сам, договор до…» (напомнит за месяц).",
-  "uk": "Власники: скрипт дзвінка за семінаром. У картці цифри простою (скільки втрачено, ціна дня й тижня, скільки днів простою дорівнюють комісії), новий скрипт із питанням «як давно здаєте», VAT і 70–100%, заперечення з семінару, кнопки «передзвонити через тиждень» і «здав сам, договір до…» (нагадає за місяць).",
-  "pl": "Właściciele: skrypt rozmowy według szkolenia. W karcie liczby przestoju (ile stracone, koszt dnia i tygodnia, ile dni przestoju to prowizja), nowy skrypt z pytaniem „od jak dawna wynajmuje”, VAT i 70–100%, obiekcje ze szkolenia, przyciski „oddzwonić za tydzień” i „wynajął sam, umowa do…” (przypomni miesiąc wcześniej)."
+  "ru": "Собственники: список «Язык текстов» рядом с «Имя в скрипте». Скрипт звонка, SMS и ответы на возражения можно получить на польском, украинском, русском или английском. Выбор запоминается.",
+  "uk": "Власники: список «Мова текстів» поруч з «Ім'я в скрипті». Скрипт дзвінка, SMS і відповіді на заперечення можна отримати польською, українською, російською або англійською. Вибір запам'ятовується.",
+  "pl": "Właściciele: lista „Język tekstów” obok „Imię w skrypcie”. Skrypt rozmowy, SMS i odpowiedzi na obiekcje po polsku, ukraińsku, rosyjsku lub angielsku. Wybór jest zapamiętywany."
  },
  "pip": [
   "pypdf>=4",
@@ -103,13 +103,13 @@
   {
    "path": "app/owners.css",
    "src": "program/app/owners.css",
-   "sha256": "ea3ad9f0a87820203f3a6f4d09cdccfc92ab8b89517f6399dcc2e68ab93571aa",
+   "sha256": "f1ebe9072a287c218c78395e414cee2e16dd1a8ebff03248ec3aecf15e25481a",
    "exec": false
   },
   {
    "path": "app/owners.js",
    "src": "program/app/owners.js",
-   "sha256": "1d876346ef0a7904c075c2386d04f2896c2320334801e280aae9ab18d1f2cd3d",
+   "sha256": "d76b44a299876a556ee54dd052c1832e234840adf9d73d566333cb507d13bf19",
    "exec": false
   },
   {

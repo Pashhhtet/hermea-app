@@ -91,6 +91,12 @@ def main():
                 errors.append("цифры простоя для разговора не показались")
             if "Od jak dawna" not in (pg.inner_text("#owTxt") or ""):
                 errors.append("в скрипте нет вопроса «как давно сдаёте»")
+            pg.select_option("#owTl", "en")
+            pg.wait_for_timeout(400)
+            if "How long have you been looking" not in (pg.inner_text("#owTxt") or ""):
+                errors.append("язык текстов не переключился на английский")
+            pg.screenshot(path=f"{OUT}/5c_owner_en.png")
+            pg.select_option("#owTl", "pl")
             pg.keyboard.press("Control+2")
             pg.wait_for_timeout(500)
             if "СВК" not in pg.title():
