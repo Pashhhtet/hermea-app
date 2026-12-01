@@ -20,6 +20,8 @@ import app_match  # noqa: E402
 import app_owners  # noqa: E402
 import app_store  # noqa: E402
 import app_browser  # noqa: E402
+import hermea_fx  # noqa: E402
+import quality  # noqa: E402
 import app_update  # noqa: E402
 import app_searches  # noqa: E402
 import logos  # noqa: E402
@@ -347,6 +349,26 @@ eq("chrome: битый файл — пустой список", app_browser.prof
 if sys.platform == "darwin":
     eq("chrome: ссылка в нужный профиль", app_browser.command("https://x.pl", "Profile 2"),
        ["open", "-na", "Google Chrome", "--args", "--profile-directory=Profile 2", "https://x.pl"])
+
+# ---- баланс белого: белые стены не желтеют, жёлтый оттенок от ламп убирается
+def _wall_b(img):
+    lab = quality.lab_f(np.clip(img, 0, 255).astype(np.float32))
+    L = lab[..., 0]
+    m = (L >= np.percentile(L, 70)) & (L < 250)
+    return float(np.median(lab[..., 2][m] - 128))
+
+
+_rng = np.random.default_rng(7)
+_room = np.full((600, 900, 3), 120, np.float32)
+for _ in range(12):                                             # «мебель» разных цветов на левой половине
+    x, y = int(_rng.integers(0, 380)), int(_rng.integers(0, 540))
+    _room[y:y + 60, x:x + 70] = _rng.integers(30, 220, 3)
+_wall = np.zeros_like(_room); _wall[:] = (226, 226, 226)        # нейтральная белая стена на полкадра
+_room[:, 450:] = _wall[:, 450:]
+eq("баланс: белое фото не желтеет", abs(_wall_b(hermea_fx.enhance(_room)) - _wall_b(_room)) < 1.5, True)
+_lab = quality.lab_f(_room); _lab[..., 2] += 9
+_yel = np.clip(quality.bgr_f(_lab), 0, 255)
+eq("баланс: жёлтое фото становится белее", _wall_b(hermea_fx.enhance(_yel)) < _wall_b(_yel) - 4, True)
 
 print("UNITS OK" if not FAILS else f"UNITS: ошибок {len(FAILS)}")
 sys.exit(1 if FAILS else 0)
