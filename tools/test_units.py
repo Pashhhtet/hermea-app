@@ -110,6 +110,11 @@ info = {"title": "Mieszkanie", "rooms": "2", "area": "45", "district": "Mokotów
 t = otodom_text.title(info)
 eq("заголовок Otodom ≤ 70 и без провизии", (len(t) <= 70, t.endswith("bez prowizji")), (True, True))
 eq("описание Otodom: без провизии", "bez prowizji" in otodom_text.build(info).lower(), True)
+_l = {k: otodom_text.build(info, "2026-12-01", k) for k in ("pl", "uk", "ru", "en")}
+eq("описание Otodom: по умолчанию польский", otodom_text.build(info, "2026-12-01"), _l["pl"])
+eq("описание Otodom: языки", ["bez prowizji" in _l["pl"], "без комісії" in _l["uk"], "без комиссии" in _l["ru"], "no commission" in _l["en"]], [True] * 4)
+eq("описание Otodom: этаж по-нашему (3 piętro из 5 = 4-й из 6)", "4-м этаже (из 6)" in _l["ru"], True)
+eq("описание Otodom: этаж по-британски", "3rd floor (5 floors)" in _l["en"], True)
 s = {"seen": ["2"]}
 dup = [{"id": "1", "title": "Mieszkanie 2 pok", "price": 4000, "area": 45, "street": "Puławska"},
        {"id": "2", "title": "Mieszkanie 2 pok", "price": 4000, "area": 45, "street": "Puławska"}]

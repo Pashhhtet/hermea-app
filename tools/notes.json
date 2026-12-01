@@ -183,5 +183,10 @@
   "ru": "Собственники: список «Язык текстов» рядом с «Имя в скрипте». Скрипт звонка, SMS и ответы на возражения можно получить на польском, украинском, русском или английском. Выбор запоминается.",
   "uk": "Власники: список «Мова текстів» поруч з «Ім'я в скрипті». Скрипт дзвінка, SMS і відповіді на заперечення можна отримати польською, українською, російською або англійською. Вибір запам'ятовується.",
   "pl": "Właściciele: lista „Język tekstów” obok „Imię w skrypcie”. Skrypt rozmowy, SMS i odpowiedzi na obiekcje po polsku, ukraińsku, rosyjsku lub angielsku. Wybór jest zapamiętywany."
+ },
+ "1.15.0": {
+  "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
+  "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
+  "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
  }
 }

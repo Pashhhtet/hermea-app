@@ -9,7 +9,7 @@
     <Район, улица - N pok M m2>/
         hermea/     готовые фото (без знака Otodom, цветокоррекция, логотип)
         oryginal/   исходники
-        opis.txt    черновик описания на украинском
+        opis.txt    черновик описания (на украинском или на языке из «Язык описания»)
 Уже обработанные ссылки пропускаются (список в _program/готово.txt).
 """
 import json, os, re, sys, time, traceback
@@ -95,31 +95,54 @@ def pln(v):
 
 NO_FEE_LINE = "🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥"
 
+# короткое описание для Telegram: по умолчанию на украинском, по выбору «Язык описания» — pl / ru / en
+OPIS_T = {
+    "uk": {"nofee": NO_FEE_LINE, "rooms": "{n} кімн.", "m2": "м²", "balcony": "балкон", "terrace": "тераса", "garden": "сад",
+           "garage": "паркомісце в гаражі", "lift": "ліфт", "furn": "мебльована", "dishwasher": "посудомийка",
+           "washing_machine": "пральна машина", "air_conditioning": "кондиціонер", "security": "Охорона / закритий комплекс",
+           "new": "Новобудова {y}", "pets": "Можна з тваринами", "price": "Оренда", "rent": "Адмін. платіж", "total": "Разом",
+           "deposit": "Застава", "invite": "Запрошую на перегляд!"},
+    "pl": {"nofee": "🔥 BEZ PROWIZJI DLA NAJEMCY 🔥", "rooms": "{n} pok.", "m2": "m²", "balcony": "balkon", "terrace": "taras", "garden": "ogródek",
+           "garage": "miejsce w garażu", "lift": "winda", "furn": "umeblowane", "dishwasher": "zmywarka",
+           "washing_machine": "pralka", "air_conditioning": "klimatyzacja", "security": "Ochrona / osiedle zamknięte",
+           "new": "Nowe budownictwo {y}", "pets": "Zwierzęta akceptowane", "price": "Najem", "rent": "Czynsz adm.", "total": "Razem",
+           "deposit": "Kaucja", "invite": "Zapraszam na oglądanie!"},
+    "ru": {"nofee": "🔥 БЕЗ КОМИССИИ ДЛЯ АРЕНДАТОРА 🔥", "rooms": "{n} комн.", "m2": "м²", "balcony": "балкон", "terrace": "терраса", "garden": "сад",
+           "garage": "паркоместо в гараже", "lift": "лифт", "furn": "меблирована", "dishwasher": "посудомойка",
+           "washing_machine": "стиральная машина", "air_conditioning": "кондиционер", "security": "Охрана / закрытый комплекс",
+           "new": "Новостройка {y}", "pets": "Можно с животными", "price": "Аренда", "rent": "Адм. платёж", "total": "Итого",
+           "deposit": "Залог", "invite": "Приглашаю на просмотр!"},
+    "en": {"nofee": "🔥 NO COMMISSION FOR THE TENANT 🔥", "rooms": "{n} rooms", "m2": "m²", "balcony": "balcony", "terrace": "terrace", "garden": "garden",
+           "garage": "garage parking", "lift": "lift", "furn": "furnished", "dishwasher": "dishwasher",
+           "washing_machine": "washing machine", "air_conditioning": "air conditioning", "security": "Security / gated estate",
+           "new": "New build {y}", "pets": "Pets welcome", "price": "Rent", "rent": "Building fee", "total": "Total",
+           "deposit": "Deposit", "invite": "Welcome to a viewing!"},
+}
+TEXT_LANGS = ("", "uk", "pl", "ru", "en")    # "" — как обычно: Telegram на украинском, Otodom на польском
 
-def opis(i, no_fee=False):
+
+def opis(i, no_fee=False, lang=""):
+    T = OPIS_T.get(lang) or OPIS_T["uk"]
     place = ", ".join(x for x in [i["district"], i["sub"]] if x)
-    lines = ([NO_FEE_LINE, ""] if no_fee else []) + [" | ".join(x for x in [f"🏡 {i['rooms']} кімн." if i.get("rooms") else "🏡",
-                                     f"{i['area']} м²" if i.get("area") else "", place] if x),
+    lines = ([T["nofee"], ""] if no_fee else []) + [" | ".join(x for x in [f"🏡 {T['rooms'].format(n=i['rooms'])}" if i.get("rooms") else "🏡",
+                                     f"{i['area']} {T['m2']}" if i.get("area") else "", place] if x),
              f"📍 {i['street'] + ', ' if i['street'] else ''}{i['city']}"]
     feats = []
     f = set(i.get("flags") or [])
-    b = [n for k, n in [("balcony", "балкон"), ("terrace", "тераса"), ("garden", "сад"),
-                        ("garage", "паркомісце в гаражі"), ("lift", "ліфт")] if k in f]
+    b = [T[k] for k in ("balcony", "terrace", "garden", "garage", "lift") if k in f]
     if b: feats.append("✨ " + ", ".join(b).capitalize())
-    a = (["мебльована"] if "furniture" in f else []) + \
-        [n for k, n in [("dishwasher", "посудомийка"), ("washing_machine", "пральна машина"),
-                        ("air_conditioning", "кондиціонер")] if k in f]
+    a = ([T["furn"]] if "furniture" in f else []) + [T[k] for k in ("dishwasher", "washing_machine", "air_conditioning") if k in f]
     if a: feats.append("🛋 " + ", ".join(a).capitalize())
     if "security" in f:
-        feats.append("🛡 Охорона / закритий комплекс")
+        feats.append("🛡 " + T["security"])
     elif i.get("build_year") and str(i["build_year"]).isdigit() and int(i["build_year"]) >= 2018:
-        feats.append(f"🏗 Новобудова {i['build_year']}")
+        feats.append("🏗 " + T["new"].format(y=i["build_year"]))
     if "pets" in f and len(feats) < 3:
-        feats.append("🐾 Можна з тваринами")
+        feats.append("🐾 " + T["pets"])
     lines += feats[:3]
     total = (i["price"] or 0) + (i["rent"] or 0) if i["price"] else None
-    lines += ["", f"💰 Оренда: {pln(i['price'])}", f"🏢 Адмін. платіж: {pln(i['rent'])}",
-              f"📌 Разом: {pln(total)}", f"🔐 Застава: {pln(i['deposit'])}", "", "📩 Запрошую на перегляд!"]
+    lines += ["", f"💰 {T['price']}: {pln(i['price'])}", f"🏢 {T['rent']}: {pln(i['rent'])}",
+              f"📌 {T['total']}: {pln(total)}", f"🔐 {T['deposit']}: {pln(i['deposit'])}", "", f"📩 {T['invite']}"]
     return "\n".join(lines) + "\n"
 
 # ======================================================================= watermark
@@ -701,7 +724,7 @@ def _agency_masks(imgs, plans):
     return masks
 
 
-def process_listing(sess, url, progress=None, no_fee=False, agency=False):
+def process_listing(sess, url, progress=None, no_fee=False, agency=False, lang=""):
     """progress(событие, **данные) — для окна приложения (Hermea.app); в консоли не нужен.
     agency=True — объявление другого агентства: найти и стереть их логотип на всех фото."""
     def emit(ev, **kw):
@@ -773,15 +796,15 @@ def process_listing(sess, url, progress=None, no_fee=False, agency=False):
             json.dump(meta, f, ensure_ascii=False, indent=1)
     except Exception:
         pass
-    if no_fee:                                       # длинный польский текст для Otodom/OLX — отдельным файлом
+    if no_fee:                     # длинный текст для Otodom/OLX — отдельным файлом (по умолчанию на польском)
         try:
             import otodom_text
             with open(os.path.join(out, "opis_otodom.txt"), "w", encoding="utf-8") as f:
-                f.write(otodom_text.build(info))
+                f.write(otodom_text.build(info, lang=lang or "pl"))
         except Exception as e:
             print("  ✗ текст для Otodom:", e)
     with open(os.path.join(out, "opis.txt"), "w", encoding="utf-8") as f:
-        f.write(opis(info, no_fee))
+        f.write(opis(info, no_fee, lang))
         f.write(f"\n---\nЧерновик, проверь перед публикацией.\nСайт: {info['site']}\nОригинал: {url}\nЗаголовок: {info['title']}\n")
     with open(DONE, "a", encoding="utf-8") as f:
         f.write(info["id"] + "\t" + url + "\n")
@@ -827,7 +850,7 @@ def local_folder(name):
     return path
 
 
-def process_local(name, files, progress=None, no_fee=False, agency=False):
+def process_local(name, files, progress=None, no_fee=False, agency=False, lang=""):
     """Свои фото (с телефона после показа): та же обработка, без водяного знака и без описания с сайта.
     agency=True — фото от другого агентства: найти и стереть их логотип."""
     def emit(ev, **kw):
@@ -876,7 +899,8 @@ def process_local(name, files, progress=None, no_fee=False, agency=False):
         open(os.path.join(ready, f"p{n}_hermea.jpg"), "wb").write(d["jpg"])
     title = os.path.basename(out)
     with open(os.path.join(out, "opis.txt"), "w", encoding="utf-8") as f:
-        f.write((NO_FEE_LINE + "\n\n" if no_fee else "") + f"🏡 {title}\n\n📩 Запрошую на перегляд!\n\n---\nСвои фото, описание впиши сам.\n")
+        T = OPIS_T.get(lang) or OPIS_T["uk"]
+        f.write((T["nofee"] + "\n\n" if no_fee else "") + f"🏡 {title}\n\n📩 {T['invite']}\n\n---\nСвои фото, описание впиши сам.\n")
     try:
         meta = {"kind": "local", "created": time.strftime("%Y-%m-%d %H:%M"),
                 "photos": {f"p{i}_hermea.jpg": d["src"] for i, d in enumerate(done, 1)}}

@@ -1,9 +1,9 @@
 {
- "version": "1.14.1",
+ "version": "1.15.0",
  "notes": {
-  "ru": "Собственники: список «Язык текстов» рядом с «Имя в скрипте». Скрипт звонка, SMS и ответы на возражения можно получить на польском, украинском, русском или английском. Выбор запоминается.",
-  "uk": "Власники: список «Мова текстів» поруч з «Ім'я в скрипті». Скрипт дзвінка, SMS і відповіді на заперечення можна отримати польською, українською, російською або англійською. Вибір запам'ятовується.",
-  "pl": "Właściciele: lista „Język tekstów” obok „Imię w skrypcie”. Skrypt rozmowy, SMS i odpowiedzi na obiekcje po polsku, ukraińsku, rosyjsku lub angielsku. Wybór jest zapamiętywany."
+  "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
+  "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
+  "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
  },
  "pip": [
   "pypdf>=4",
@@ -79,13 +79,13 @@
   {
    "path": "app/i18n.js",
    "src": "program/app/i18n.js",
-   "sha256": "cc7436b02a62d8553e27b38e8af714765fd21d86fb60cf669cb1386284888ba1",
+   "sha256": "0c67605849011c730e208f95a1c1c811bd282c29c4e4a79912dd010400e270c6",
    "exec": false
   },
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "c7536f70f9c4db33930d55802ca421cb66fe6fd6983caed65856d6478d8199e5",
+   "sha256": "47262e7f0dfb9dbe9554daa99c04574a13ff46d32bbe4b71309afaa092ffe2fe",
    "exec": false
   },
   {
@@ -115,13 +115,13 @@
   {
    "path": "app/photo.css",
    "src": "program/app/photo.css",
-   "sha256": "9ae8b8bfb036cfd4e6dd990a78228a829b69ca633dfaec7990a7c09c8bf87ec9",
+   "sha256": "64b702bb4323c1f87cf0cae004962018b075974bf01dba0c9cb7fb3e827cd0ff",
    "exec": false
   },
   {
    "path": "app/photo.js",
    "src": "program/app/photo.js",
-   "sha256": "30b81f32c4541528b71f1aee10c1c1d0a1e78b69135a191c4cbb2a745ae30e8f",
+   "sha256": "9313b6a37179e89cce0550c5b4c10c79461f9574a5cac79123838f9f99c335f9",
    "exec": false
   },
   {
@@ -205,7 +205,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "482b63f8993da6251bf95ab94ca5df8bc499cc83b2e59abb79586d96cb5cd5d5",
+   "sha256": "ac33179df392284e5601d6971c445be88c798c83b7c09043ea77ea3b946696db",
    "exec": false
   },
   {
@@ -235,7 +235,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "786ae87e61c6c372344a06a4e3cb83ed0af38ed7dac5c327d225309cbfa83176",
+   "sha256": "356cd19bb397782e559dc9f78729e7b6c71583abdfacca3777f93c47cec28ac2",
    "exec": false
   },
   {
@@ -259,7 +259,7 @@
   {
    "path": "otodom_text.py",
    "src": "program/otodom_text.py",
-   "sha256": "d08b1be028a41603b433e2515e3711a9cad79823dde26de47969f82d2b69a868",
+   "sha256": "83902b23647addac1ccc98bdbef54e16b141f85849acdd71dc3486b26d193ce7",
    "exec": false
   },
   {
@@ -289,7 +289,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "2adfe9f9a962eff388f6c93aa5bf213f3631b204225cded01609a5ff4d3caf1d",
+   "sha256": "50158c55dad72cc61e66629524ef6a70360ee8e366fd5a4f24558dc1ca185550",
    "exec": false
   },
   {

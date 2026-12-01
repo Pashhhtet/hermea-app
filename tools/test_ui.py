@@ -74,6 +74,8 @@ def main():
             pg.fill("input[data-f=rooms]", "2 комнаты")
             pg.wait_for_timeout(1800)
             pg.screenshot(path=f"{OUT}/3b_client_rooms.png")
+            if not pg.query_selector("#txtLang option[value=en]"):
+                errors.append("нет списка «Язык описания» во вкладке фото")
             pg.click("#modes [data-mode=market]")
             pg.wait_for_timeout(900)
             pg.screenshot(path=f"{OUT}/4_market.png")

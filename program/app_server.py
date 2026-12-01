@@ -244,8 +244,9 @@ class Cancelled(Exception):
 
 
 class Job:
-    def __init__(self, url, telegram, kind="url", files=None, title="", upload_dir=None, no_fee=False, agency=False):
+    def __init__(self, url, telegram, kind="url", files=None, title="", upload_dir=None, no_fee=False, agency=False, lang=""):
         self.id = secrets.token_hex(4)
+        self.lang = lang if lang in hermea.TEXT_LANGS else ""   # язык описания; "" — как обычно
         self.no_fee = bool(no_fee)    # «без комиссии» — строка сверху в описании
         self.agency = bool(agency)    # «другое агентство» — стереть их логотип на фото
         self.kind = kind             # url — объявление с сайта; local — свои фото
@@ -417,10 +418,10 @@ def run_job(job):
                 log("pending:", e)
         if job.kind == "local":
             out, n = hermea.process_local(job.title, job.files, progress=progress, no_fee=job.no_fee,
-                                         agency=job.agency)
+                                         agency=job.agency, lang=job.lang)
         else:
             out, n = hermea.process_listing(session(), hermea.clean_url(job.url), progress=progress,
-                                           no_fee=job.no_fee, agency=job.agency)
+                                           no_fee=job.no_fee, agency=job.agency, lang=job.lang)
         job.out, job.n, job.name = out, n, os.path.basename(out)
         if job.kind == "url":
             add_to_links(job.url)
@@ -527,7 +528,7 @@ def extract_links(text):
     return urls
 
 
-def create_jobs(text, force, telegram, no_fee=False, agency=False):
+def create_jobs(text, force, telegram, no_fee=False, agency=False, lang=""):
     urls = extract_links(text)
     if not urls:
         return {"error": tr("no_links")}
@@ -546,7 +547,7 @@ def create_jobs(text, force, telegram, no_fee=False, agency=False):
         if not force and cu in done:
             dups.append({"url": u, "f": find_flat_by_url(u), "active": False})
             continue
-        j = Job(u, telegram, no_fee=no_fee, agency=agency)
+        j = Job(u, telegram, no_fee=no_fee, agency=agency, lang=lang)
         with LOCK:
             JOBS.append(j)
         Q.put(j)
@@ -569,14 +570,14 @@ def save_upload(uid, name, data):
     return n
 
 
-def create_local(uid, title, telegram, no_fee=False, agency=False):
+def create_local(uid, title, telegram, no_fee=False, agency=False, lang=""):
     if not UPLOAD_RE.match(uid or ""):
         raise PermissionError("upload id")
     d = os.path.join(UPLOAD_ROOT, uid)
     files = sorted(os.path.join(d, n) for n in os.listdir(d)) if os.path.isdir(d) else []
     if not files:
         return {"error": tr("upload_none")}
-    j = Job("", telegram, kind="local", files=files, title=(title or "").strip()[:120], upload_dir=d, no_fee=no_fee, agency=agency)
+    j = Job("", telegram, kind="local", files=files, title=(title or "").strip()[:120], upload_dir=d, no_fee=no_fee, agency=agency, lang=lang)
     with LOCK:
         JOBS.append(j)
     Q.put(j)
@@ -1034,7 +1035,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/create":
                 tg = bool(body.get("telegram", SETTINGS.get("telegram", True)))
                 return self._send(200, create_jobs(body.get("text", ""), bool(body.get("force")), tg, bool(body.get("no_fee")),
-                                                    bool(body.get("agency"))))
+                                                    bool(body.get("agency")), str(body.get("lang") or "")))
             if path in ("/api/cancel", "/api/remove"):
                 job = next((j for j in JOBS if j.id == body.get("id")), None)
                 if not job:
@@ -1069,7 +1070,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/create_local":
                 tg = bool(body.get("telegram", SETTINGS.get("telegram", True)))
                 return self._send(200, create_local(body.get("u", ""), body.get("name", ""), tg, bool(body.get("no_fee")),
-                                                     bool(body.get("agency"))))
+                                                     bool(body.get("agency")), str(body.get("lang") or "")))
             if path == "/api/search_add":
                 url = (body.get("url") or "").strip()
                 if not app_searches.is_search_url(url):

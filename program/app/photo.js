@@ -479,7 +479,7 @@ async function create(text, force) {
   const go = $("#go");
   go.disabled = true;
   try {
-    const r = await api("/api/create", { text, force: !!force, telegram: $("#tgSend").checked, no_fee: $("#noFee").checked, agency: $("#agency").checked });
+    const r = await api("/api/create", { text, force: !!force, telegram: $("#tgSend").checked, no_fee: $("#noFee").checked, agency: $("#agency").checked, lang: $("#txtLang").value });
     if (r.error) throw new Error(r.error);
     if (r.search) { showSearchOffer(r.search); return; }
     if (r.added && r.added.length) {
@@ -551,6 +551,9 @@ document.addEventListener("paste", (e) => {
   fitLink();
   link.focus();
 });
+// язык описания: один выбор на все новые квартиры, запоминается на этом компьютере
+try { $("#txtLang").value = localStorage.getItem("hermea_txt_lang") || ""; } catch (e) {}
+$("#txtLang").addEventListener("change", (e) => { try { localStorage.setItem("hermea_txt_lang", e.target.value); } catch (err) {} });
 $("#tgSend").addEventListener("change", (e) => {
   e.target.dataset.touched = "1";
   api("/api/settings", { telegram: e.target.checked }).catch(() => {});
@@ -597,7 +600,7 @@ async function uploadOwn() {
       const r = await fetch(`/api/upload?u=${uid}&n=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "X-Hermea": T }, body: f });
       if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
     }
-    const r = await api("/api/create_local", { u: uid, name: own.name || "", telegram: $("#tgSend").checked, no_fee: $("#noFee").checked, agency: $("#agency").checked });
+    const r = await api("/api/create_local", { u: uid, name: own.name || "", telegram: $("#tgSend").checked, no_fee: $("#noFee").checked, agency: $("#agency").checked, lang: $("#txtLang").value });
     if (r.error) throw new Error(r.error);
     $("#noFee").checked = false;
     $("#agency").checked = false;

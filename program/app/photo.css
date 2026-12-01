@@ -63,6 +63,8 @@
 }
 .slot textarea::placeholder { color: var(--muted); opacity: .8; }
 .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; font-size: 14px; }
+.opts-lang { display: inline-flex; align-items: center; gap: 8px; }
+.opts-lang select { width: auto; height: 34px; padding: 0 8px; }
 
 .notice { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
 .notice .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
