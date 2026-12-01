@@ -1,0 +1,240 @@
+"""Обработка одного фото: маска водяного знака, стирание (LaMa), цвет и свет, логотип Hermea."""
+import os
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+import quality
+from hermea_paths import FONT, GOLD, LOGO_PNG
+
+# ======================================================================= watermark
+def watermark_mask(img):
+    h, w = img.shape[:2]
+    x0, x1 = 4, int(0.175 * w) + 6
+    y0, y1 = int(h - 10 - 0.034 * w) - 6, h - 3
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    roi = g[y0:y1, x0:x1]
+    bg = cv2.medianBlur(roi.astype(np.uint8), 31).astype(np.float32)
+    m = ((roi > 225) | (roi - bg > 35)).astype(np.uint8) * 255
+    mask = np.zeros((h, w), np.uint8)
+    mask[y0:y1, x0:x1] = m
+    mask = cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=max(3, w // 400))
+    if (m > 0).mean() > 0.6:
+        mask[y0:y1, x0:x1] = 255
+    return mask
+
+
+class Lama:
+    def __init__(self, path):
+        import torch
+        torch.set_num_threads(max(1, os.cpu_count() or 4))
+        self.torch = torch
+        self.model = torch.jit.load(path, map_location="cpu").eval()
+
+    def __call__(self, img, mask):
+        """Стирает всё, что отмечено в маске. Каждое пятно — отдельным кусочком с запасом вокруг,
+        чтобы не гонять нейросеть по всему фото (знак Otodom, логотипы агентств в любом месте)."""
+        if not mask.any():
+            return img
+        n, lab, stats, _ = cv2.connectedComponentsWithStats((mask > 0).astype(np.uint8), 8)
+        boxes = [stats[c][:4] for c in range(1, n)]
+        res = img.copy()
+        h, w = img.shape[:2]
+        pad = 160
+        for x, y, bw, bh in _merge_boxes(boxes, pad):
+            x0, y0 = max(0, x - pad), max(0, y - pad)
+            x1, y1 = min(w, x + bw + pad), min(h, y + bh + pad)
+            res[y0:y1, x0:x1] = self._fill(res[y0:y1, x0:x1], mask[y0:y1, x0:x1])
+        return res
+
+    def _fill(self, crop, mcrop):
+        """Большие куски дорисовываем на уменьшенной копии (до 1024 px): в 4–6 раз быстрее,
+        а на фоне (стена, небо, пол) разница не видна. Резкость остального фото не трогаем."""
+        ch, cw = crop.shape[:2]
+        s = 1024 / max(ch, cw)
+        if s < 1:
+            small = cv2.resize(crop, (int(cw * s), int(ch * s)), interpolation=cv2.INTER_AREA)
+            msmall = cv2.dilate(cv2.resize(mcrop, (small.shape[1], small.shape[0]), interpolation=cv2.INTER_AREA),
+                                np.ones((3, 3), np.uint8))
+            filled = cv2.resize(self._fill(small, msmall), (cw, ch), interpolation=cv2.INTER_CUBIC)
+            soft = cv2.GaussianBlur(mcrop.astype(np.float32) / 255, (0, 0), 2.0)[..., None]
+            return (filled * soft + crop * (1 - soft)).astype(np.uint8)
+        torch = self.torch
+        ph, pw = (8 - ch % 8) % 8, (8 - cw % 8) % 8
+        c = cv2.copyMakeBorder(crop, 0, ph, 0, pw, cv2.BORDER_REFLECT)
+        mm = cv2.copyMakeBorder(mcrop, 0, ph, 0, pw, cv2.BORDER_REFLECT)
+        t = torch.from_numpy(cv2.cvtColor(c, cv2.COLOR_BGR2RGB)).permute(2, 0, 1)[None].float() / 255
+        tm = torch.from_numpy((mm > 0).astype(np.float32))[None, None]
+        with torch.no_grad():
+            out = self.model(t, tm)[0].permute(1, 2, 0).numpy()
+        out = cv2.cvtColor(np.clip(out * 255, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)[:ch, :cw]
+        soft = cv2.GaussianBlur(mcrop.astype(np.float32) / 255, (0, 0), 1.5)[..., None]
+        return (out * soft + crop * (1 - soft)).astype(np.uint8)
+
+
+def _merge_boxes(boxes, pad):
+    """Пятна ближе 2*pad друг к другу стираем одним кусочком (буквы одного логотипа)."""
+    boxes = [list(b) for b in boxes]
+    merged = True
+    while merged and len(boxes) > 1:
+        merged = False
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                a, b = boxes[i], boxes[j]
+                if (a[0] - pad < b[0] + b[2] + pad and b[0] - pad < a[0] + a[2] + pad and
+                        a[1] - pad < b[1] + b[3] + pad and b[1] - pad < a[1] + a[3] + pad):
+                    x0, y0 = min(a[0], b[0]), min(a[1], b[1])
+                    x1, y1 = max(a[0] + a[2], b[0] + b[2]), max(a[1] + a[3], b[1] + b[3])
+                    boxes[i] = [x0, y0, x1 - x0, y1 - y0]
+                    boxes.pop(j)
+                    merged = True
+                    break
+            if merged:
+                break
+    return boxes
+
+# ======================================================================= colour
+# Белый чуть тёплый (b≈+4). Яркость поднимаем умеренно: раньше всё тянулось к одной
+# яркости (~0.74) и белое выжигалось, а шум сжатия Otodom превращался в «зерно».
+TARGET_A, TARGET_B = 1.2, 3.5      # светлые стены: чуть тёплые, как на хороших объявлениях
+
+
+def white_balance(lab):
+    L, A, B = lab[..., 0], lab[..., 1] - 128, lab[..., 2] - 128
+    ch = np.hypot(A, B)
+    lo = np.percentile(L, 45)
+    sel = (L > lo) & (L < 250) & (ch < max(np.percentile(ch, 40), 6))
+    if sel.sum() < 500:
+        sel = (L > lo) & (L < 250)
+    ma, mb = float(np.median(A[sel])), float(np.median(B[sel]))
+    da = np.clip(TARGET_A - ma, -9, 9)
+    db = np.clip(TARGET_B - mb, -14, 8)
+    # сдвиг сильнее в светлом (там видна «грязь»), слабее в тенях — дерево остаётся живым
+    wgt = np.clip((L - 40) / 120, 0.35, 1.0)
+    lab[..., 1] += da * wgt
+    lab[..., 2] += db * wgt
+    return lab
+
+
+def tame_cast(lab, k=0.9):
+    """Жёлто-розовая подсветка ламп на светлых стенах/потолке -> к «чуть тёплому белому».
+    Насыщенные вещи (дерево, подушки, картины) не трогаем."""
+    L = lab[..., 0] / 255
+    A, B = lab[..., 1] - 128, lab[..., 2] - 128
+    dA, dB = A - TARGET_A, B - TARGET_B
+    ch = np.hypot(dA, dB)
+    ang = np.degrees(np.arctan2(B, A))
+    warm = ((ang > -35) & (ang < 110)).astype(np.float32)
+    wl = np.clip((L - 0.42) / 0.2, 0, 1)
+    c0 = 12 + 22 * np.clip((L - 0.6) / 0.25, 0, 1)
+    wc = np.clip(1 - (ch - c0) / 14, 0, 1)
+    w = cv2.GaussianBlur(warm * wl * wc, (0, 0), 3) * k
+    lab[..., 1] = 128 + TARGET_A + dA * (1 - w)
+    lab[..., 2] = 128 + TARGET_B + dB * (1 - w)
+    return lab
+
+
+def tone(lab):
+    """Мягко: тени чуть светлее, середина подтягивается не больше чем на ~7 пунктов,
+    светлые стены и белая мебель сохраняют свой рисунок (без сжатия светов)."""
+    L = lab[..., 0] / 255.0
+    eps = 1e-3
+    h, w = L.shape
+    logL = np.log(L + eps)
+    r = max(8, int(max(h, w) * 0.02))
+    small = cv2.resize(logL.astype(np.float32), (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+    base = cv2.resize(cv2.bilateralFilter(small, 0, 0.35, r / 4), (w, h), interpolation=cv2.INTER_LINEAR)
+    detail = logL - base
+    mid = np.percentile(base, 60)
+    # тени поднимаем только ниже середины, светлое не трогаем
+    lift = np.where(base < mid, (mid - base) * 0.12, 0.0)
+    L2 = np.clip(np.exp(base + lift + detail) - eps, 0, 1)
+    m = float(np.median(L2))
+    target = m + float(np.clip(0.70 - m, 0, 0.12)) * 0.6
+    g = np.log(max(target, 1e-3)) / np.log(max(m, 1e-3)) if 0.02 < m < 0.98 else 1.0
+    g = float(np.clip(g, 0.82, 1.0))
+    L3 = L2 ** g
+    gain = (L3 + 0.02) / (L + 0.02)
+    lab[..., 0] = np.clip(L3 * 255, 0, 255)
+    sat = np.clip(gain, 0.85, 1.4) ** 0.3
+    lab[..., 1] = (lab[..., 1] - 128) * sat + 128
+    lab[..., 2] = (lab[..., 2] - 128) * sat + 128
+    return lab
+
+
+def vibrance(img, amt=0.12):
+    """Мягкая насыщенность: бледные цвета чуть живее, яркие не трогаем. float BGR -> float BGR."""
+    hsv = cv2.cvtColor(np.clip(img.astype(np.float32) / 255.0, 0, 1), cv2.COLOR_BGR2HSV)
+    s = hsv[..., 1]
+    hsv[..., 1] = np.clip(s + amt * s * (1 - s) * 2, 0, 1)
+    return np.clip(cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR) * 255.0, 0, 255)
+
+
+def clarity(img, amt=0.18):
+    """Локальный контраст в средних тонах. float BGR -> float BGR."""
+    lab = quality.lab_f(img)
+    L = lab[..., 0]
+    r = max(img.shape[:2]) / 80
+    blur = cv2.GaussianBlur(L, (0, 0), r)
+    mid = 1 - np.abs(L / 255 - 0.5) * 2          # меньше всего в самых светлых и тёмных
+    lab[..., 0] = np.clip(L + (L - blur) * amt * np.clip(mid, 0.2, 1), 0, 255)
+    return quality.bgr_f(lab)
+
+
+def enhance(img):
+    """Естественный светлый интерьер: чистый белый, чуть светлее тени, без пересвета и «зерна».
+    Яркость поднимаем умеренно, светлые поверхности не выжигаем, мелкий шум сжатия не усиливаем."""
+    lab = quality.lab_f(img)                             # всё в float — без «ступенек» на белом
+    med = float(np.median(lab[..., 0])) / 2.55          # уже светлое фото трогаем ещё мягче
+    soft = float(np.clip((med - 55) / 15, 0, 1))
+    lab = white_balance(lab)
+    lab = tame_cast(lab, 0.7)
+    lab = tone(lab)
+    out = quality.bgr_f(np.clip(lab, 0, 255))
+    out = clarity(out, 0.10 - 0.06 * soft)
+    out = vibrance(out, 0.08 - 0.05 * soft)
+    return out
+
+
+def is_floor_plan(img):
+    small = cv2.resize(img, (200, 200), interpolation=cv2.INTER_AREA)
+    _, counts = np.unique((small // 32).reshape(-1, 3), axis=0, return_counts=True)
+    return counts.max() / counts.sum() > 0.7
+
+# ======================================================================= logo
+def add_logo(img_bgr):
+    im = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
+    W, H = im.size
+    s = min(W, H)
+    margin = int(s * 0.035)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if os.path.exists(LOGO_PNG):
+        lg = Image.open(LOGO_PNG).convert("RGBA")
+        lh = int(s * 0.16)
+        lg = lg.resize((int(lg.width * lh / lg.height), lh), Image.LANCZOS)
+        blk_w, blk_h = lg.size
+        bx, by = W - margin - blk_w, H - margin - blk_h
+        layer.paste(lg, (bx, by), lg)
+    else:
+        fh = ImageFont.truetype(FONT, int(s * 0.085))
+        ft = ImageFont.truetype(FONT, int(s * 0.034))
+        word, spacing = "HERMEA", int(s * 0.034 * 0.32)
+        widths = [ft.getbbox(c)[2] - ft.getbbox(c)[0] for c in word]
+        tw = sum(widths) + spacing * (len(word) - 1)
+        hb = fh.getbbox("H"); hw, hh = hb[2] - hb[0], hb[3] - hb[1]
+        tb = ft.getbbox("H"); th = tb[3] - tb[1]
+        gap = int(s * 0.022)
+        blk_w, blk_h = max(tw, hw), hh + gap + th
+        bx, by = W - margin - blk_w, H - margin - blk_h
+        d = ImageDraw.Draw(layer)
+        d.text((bx + (blk_w - hw) / 2 - hb[0], by - hb[1]), "H", font=fh, fill=GOLD + (255,))
+        x = bx + (blk_w - tw) / 2
+        for c, cw in zip(word, widths):
+            d.text((x - ft.getbbox(c)[0], by + hh + gap - tb[1]), c, font=ft, fill=GOLD + (255,))
+            x += cw + spacing
+    # без тёмного пятна за знаком: только тонкая тень по контуру букв, чтобы знак читался на белом
+    glow = layer.split()[3].filter(ImageFilter.GaussianBlur(max(2, s // 500)))
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 255)); g.putalpha(glow.point(lambda v: int(v * 0.6)))
+    im = Image.alpha_composite(Image.alpha_composite(im, g), layer)
+    return cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)

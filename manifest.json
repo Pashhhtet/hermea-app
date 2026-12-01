@@ -1,9 +1,9 @@
 {
- "version": "1.15.1",
+ "version": "1.16.0",
  "notes": {
-  "ru": "Надёжность: если файл с клиентами, перезвонами, СВК или собственниками испортится, программа больше не сотрёт его молча, а сохранит копию рядом и покажет предупреждение. Настройки сохраняются безопасно. Если обновление оборвётся, старые файлы вернутся сами.",
-  "uk": "Надійність: якщо файл із клієнтами, передзвонами, СВК чи власниками зіпсується, програма більше не зітре його мовчки, а збереже копію поруч і покаже попередження. Налаштування зберігаються безпечно. Якщо оновлення обірветься, старі файли повернуться самі.",
-  "pl": "Niezawodność: jeśli plik z klientami, oddzwonieniami, SVK lub właścicielami się uszkodzi, program nie usunie go po cichu, tylko zapisze kopię obok i pokaże ostrzeżenie. Ustawienia zapisują się bezpiecznie. Jeśli aktualizacja się przerwie, stare pliki wrócą same."
+  "ru": "Внутренняя перестройка кода, чтобы его было проще читать и править: сервер окна, обработка фото, Telegram и тексты разнесены по отдельным файлам. Для работы ничего не меняется.",
+  "uk": "Внутрішня перебудова коду, щоб його було простіше читати й правити: сервер вікна, обробка фото, Telegram і тексти рознесені по окремих файлах. Для роботи нічого не змінюється.",
+  "pl": "Wewnętrzna przebudowa kodu, żeby łatwiej go czytać i poprawiać: serwer okna, obróbka zdjęć, Telegram i teksty w osobnych plikach. W pracy nic się nie zmienia."
  },
  "pip": [
   "pypdf>=4",
@@ -85,7 +85,7 @@
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "47262e7f0dfb9dbe9554daa99c04574a13ff46d32bbe4b71309afaa092ffe2fe",
+   "sha256": "7451b826b5429e4e778f16f13a788995492f49a813562e50d5814d17683d8a72",
    "exec": false
   },
   {
@@ -101,6 +101,12 @@
    "exec": false
   },
   {
+   "path": "app/owner_texts.js",
+   "src": "program/app/owner_texts.js",
+   "sha256": "08756753caffc3b712c58614a32dbca28d167c6805502bd0c4ebe93f93a7d156",
+   "exec": false
+  },
+  {
    "path": "app/owners.css",
    "src": "program/app/owners.css",
    "sha256": "f1ebe9072a287c218c78395e414cee2e16dd1a8ebff03248ec3aecf15e25481a",
@@ -109,7 +115,7 @@
   {
    "path": "app/owners.js",
    "src": "program/app/owners.js",
-   "sha256": "d76b44a299876a556ee54dd052c1832e234840adf9d73d566333cb507d13bf19",
+   "sha256": "76ced6c7aa34356f88abc774f5d8d47c69e844aa2193cd60545d796a8ace25e9",
    "exec": false
   },
   {
@@ -205,7 +211,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "e1f633149b9bee710b46290820db7512bc254343455490410d68cb8b1960e5f5",
+   "sha256": "374c895d375ef2342db8803f97a110a42310b1c424a2a508370773d30490e008",
    "exec": false
   },
   {
@@ -241,13 +247,37 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "cb01aba25fe53bdaa39b333ad2e4e0437ea07b49eaae8b3139be00c815dd42aa",
+   "sha256": "8def5d9197482378fb47e64a67ebdf4c9371533f284c4f7932b284d279253acd",
    "exec": false
   },
   {
    "path": "hermea_app.py",
    "src": "program/hermea_app.py",
    "sha256": "395c4c428d8ff7b03c419b3cdbffeecbc7ab52ab75889630cad968613fba74de",
+   "exec": false
+  },
+  {
+   "path": "hermea_fx.py",
+   "src": "program/hermea_fx.py",
+   "sha256": "852298ab5c878c2630440d04bd01083cb27c0584a57252d2e729621f5ce889ce",
+   "exec": false
+  },
+  {
+   "path": "hermea_paths.py",
+   "src": "program/hermea_paths.py",
+   "sha256": "760717676eb7fd21888a7e05438a7227dbccd698e420939b1c5de92c7f09e92a",
+   "exec": false
+  },
+  {
+   "path": "hermea_texts.py",
+   "src": "program/hermea_texts.py",
+   "sha256": "0a34359535220c3c72ea062e092bf6ba6e8e4041548f43030023779a2fc6e9a2",
+   "exec": false
+  },
+  {
+   "path": "hermea_tg.py",
+   "src": "program/hermea_tg.py",
+   "sha256": "c0c4699fbb975080d289580a293f798e74b5c9e0afeed11fd45366b433be7be7",
    "exec": false
   },
   {
@@ -295,7 +325,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "5caf62add4cadc40f335d8825017c4f2bba80bb039a60d91a65e4bba73a35e25",
+   "sha256": "e653c318c1c29ff123f7530b11e38502617ab825b966cbae7d0cf09956da388c",
    "exec": false
   },
   {

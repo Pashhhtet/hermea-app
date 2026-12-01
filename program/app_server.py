@@ -812,7 +812,409 @@ def open_path(path, reveal=False):
         subprocess.Popen(["xdg-open", os.path.dirname(path) if reveal else path])
 
 
+# ======================================================================= адреса окна (API)
+# Каждый адрес — маленькая функция: принимает запрос r и возвращает (код, тело[, тип, кэш]).
+# GET_ROUTES / POST_ROUTES ниже — оглавление: какой адрес какая функция обслуживает.
+# Ключ доступа и Host проверяет Handler до вызова; /api/hello, /api/window, /app/*, /logo.png — без ключа.
+
+def _arg(r, name, default=""):
+    return (r.q.get(name) or [default])[0]
+
+
+def _ok():
+    return 200, {"ok": True}
+
+
+def _err(code, key, **kw):
+    return code, {"error": tr(key, **kw) if kw else tr(key)}
+
+
+class Req:
+    """Запрос от окна: адрес, параметры строки (q), JSON-тело (body), сырое тело — через read()."""
+
+    def __init__(self, handler, path, q, body=None):
+        self.h, self.path, self.q, self.body = handler, path, q, body or {}
+        self.n = int(handler.headers.get("Content-Length") or 0)
+
+    def read(self):
+        return self.h.rfile.read(self.n)
+
+
+# --- GET: экраны окна
+def get_index(r):
+    html = open(os.path.join(UI_DIR, "index.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
+    html = html.replace("__BOOT__", json.dumps(SETTINGS, ensure_ascii=False))
+    return 200, html, "text/html; charset=utf-8"
+
+
+def get_state(r):
+    if _arg(r, "wn") == "1":
+        WEB_NOTIFY["at"] = time.time()
+    return 200, state()
+
+
+def get_flats(r):
+    flats = list_flats()
+    return 200, {"flats": flats, "version": app_flats.STATE["version"], "today": today_stats(flats)}
+
+
+def get_search(r):
+    d = app_searches.detail(_arg(r, "id"))
+    return (200, d) if d else _err(404, "search_not_found")
+
+
+def get_svk(r):
+    return 200, app_svk.get(_arg(r, "from"), _arg(r, "to"))
+
+
+def get_clients(r):
+    return 200, {"clients": app_clients.summary(), "template": app_contract.available(), "match_new": match_new_counts()}
+
+
+def get_match(r):
+    c = app_clients.get(_arg(r, "id"))
+    return (200, app_match.match(c, match_pools())) if c else _err(404, "client_not_found")
+
+
+def get_client(r):
+    c = app_clients.get(_arg(r, "id"))
+    return (200, {"client": c}) if c else _err(404, "client_not_found")
+
+
+def get_flat(r):
+    return 200, flat_detail(_arg(r, "f"))
+
+
+def get_img(r):
+    fp = safe_join(KV, _arg(r, "f"))
+    w = int(_arg(r, "w", "0") or 0)
+    if not os.path.isfile(fp):
+        return 404, {"error": "нет фото"}
+    if w <= 0:
+        ctype = {".png": "image/png", ".webp": "image/webp"}.get(os.path.splitext(fp)[1].lower(), "image/jpeg")
+        return 200, open(fp, "rb").read(), ctype, "max-age=600"
+    return 200, thumb_bytes(fp, min(max(w, 64), 2400)), "image/jpeg", "max-age=600"
+
+
+def get_live(r):
+    """Миниатюра фото, которое прямо сейчас обрабатывается."""
+    jid, i = _arg(r, "j"), int(_arg(r, "i", "0"))
+    job = next((j for j in JOBS if j.id == jid), None)
+    if job and 0 <= i < len(job.thumbs):
+        return 200, job.thumbs[i], "image/jpeg", "max-age=3600"
+    return 404, {"error": "нет"}
+
+
+GET_ROUTES = {
+    "/": get_index,
+    "/api/state": get_state,
+    "/api/flats": get_flats,
+    "/api/flat": get_flat,
+    "/api/search": get_search,
+    "/api/svk": get_svk,
+    "/api/clients": get_clients,
+    "/api/client": get_client,
+    "/api/match": get_match,
+    "/api/market": lambda r: (200, app_market.summary()),
+    "/api/owners": lambda r: (200, app_owners.public()),
+    "/api/calls": lambda r: (200, app_calls.public()),
+    "/img": get_img,
+    "/live": get_live,
+}
+
+
+# --- POST: сырое тело (файлы)
+def post_upload(r):
+    """Своё фото: тело запроса — сам файл."""
+    if r.n > 150 * 1024 * 1024:
+        return _err(413, "upload_big")
+    k = save_upload(_arg(r, "u"), _arg(r, "n", "photo.jpg"), r.read())
+    return 200, {"ok": True, "n": k}
+
+
+def post_contract_template(r):
+    """Тело запроса — PDF шаблона договора."""
+    if r.n > 30 * 1024 * 1024:
+        return _err(413, "upload_big")
+    try:
+        app_contract.save_template(r.read())
+    except app_contract.ContractError as e:
+        return _err(400, "contract_" + str(e))
+    return _ok()
+
+
+# --- POST: обработка фото
+def post_create(r):
+    b = r.body
+    tg = bool(b.get("telegram", SETTINGS.get("telegram", True)))
+    return 200, create_jobs(b.get("text", ""), bool(b.get("force")), tg, bool(b.get("no_fee")),
+                            bool(b.get("agency")), str(b.get("lang") or ""))
+
+
+def post_create_local(r):
+    b = r.body
+    tg = bool(b.get("telegram", SETTINGS.get("telegram", True)))
+    return 200, create_local(b.get("u", ""), b.get("name", ""), tg, bool(b.get("no_fee")),
+                             bool(b.get("agency")), str(b.get("lang") or ""))
+
+
+def post_cancel(r):
+    """И /api/cancel, и /api/remove: остановить задание (если уже идёт — после текущего фото)."""
+    job = next((j for j in JOBS if j.id == r.body.get("id")), None)
+    if not job:
+        return _err(404, "job_not_found")
+    if job.status == "queued":
+        job.status, job.step = "cancelled", "cancelled"
+        job.finished = time.time()
+    elif job.status == "running":
+        job.cancel = True
+    return _ok()
+
+
+def post_dismiss(r):
+    job = next((j for j in JOBS if j.id == r.body.get("id")), None)
+    if job and job.status not in ("queued", "running"):
+        job.hidden = True
+    return _ok()
+
+
+def post_opis(r):
+    """Сохранить отредактированное описание квартиры (служебный хвост после --- остаётся)."""
+    p = safe_join(KV, r.body.get("f", ""))
+    _, tail = read_opis(p)
+    text = (r.body.get("text") or "").replace("\r\n", "\n").strip("\n") + "\n"
+    with open(os.path.join(p, "opis.txt"), "w", encoding="utf-8") as f:
+        f.write(text + ("\n---\n" + tail if tail else ""))
+    return _ok()
+
+
+def post_open(r):
+    """Открыть в Finder/Проводнике папку квартир, папку квартиры, фото — или ссылку в браузере."""
+    what = r.body.get("what", "folder")
+    if what == "root":
+        open_path(KV if os.path.isdir(KV) else ROOT)
+        return _ok()
+    if what == "url":
+        url = r.body.get("url") or flat_detail(r.body.get("f", "")).get("url")
+        if url and url.startswith("http"):
+            subprocess.Popen(["open", url]) if sys.platform == "darwin" else __import__("webbrowser").open(url)
+            return _ok()
+        return _err(404, "no_url")
+    fp = safe_join(KV, r.body.get("f", ""))
+    if not os.path.exists(fp):
+        return _err(404, "folder_gone")
+    open_path(fp, reveal=(what == "photo"))
+    return _ok()
+
+
+# --- POST: Telegram
+def post_telegram(r):
+    p = safe_join(KV, r.body.get("f", ""))
+    token, chat = hermea.tg_config()
+    if not (token and chat):
+        return 400, {"error": tg_public()["hint"] or tr("tg_not_set")}
+    if not os.path.exists(os.path.join(p, "opis.txt")) or not os.path.isdir(os.path.join(p, "hermea")):
+        return _err(400, "no_opis")
+    try:
+        hermea.tg_send(token, chat, p)
+    except Exception as e:
+        return 502, {"error": "Telegram: " + str(e)}
+    write_meta(p, telegram={"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")})
+    return _ok()
+
+
+def post_flush(r):
+    """Отправить в Telegram то, что не ушло раньше (не было сети)."""
+    token, chat = hermea.tg_config()
+    if not (token and chat):
+        return _err(400, "tg_not_set")
+    hermea.tg_pending_flush(token, chat)
+    return 200, {"ok": True, "left": pending_list()}
+
+
+def post_tgcheck(r):
+    threading.Thread(target=tg_check, daemon=True).start()
+    return _ok()
+
+
+# --- POST: слежка за поисками Otodom
+def post_search_add(r):
+    url = (r.body.get("url") or "").strip()
+    if not app_searches.is_search_url(url):
+        return _err(400, "search_bad")
+    s = app_searches.add(url)
+    threading.Thread(target=search_check_now, args=(s["id"],), daemon=True).start()
+    return 200, {"id": s["id"]}
+
+
+def post_search_check(r):
+    s = app_searches.find(r.body.get("id"))
+    if not s:
+        return _err(404, "search_not_found")
+    try:
+        app_searches.check(s, search_session, on_search_new)
+    except Exception as e:
+        return _err(502, "search_fail", e=friendly(e))
+    return 200, app_searches.detail(s["id"])
+
+
+def post_search_seen(r):
+    app_searches.mark_seen(r.body.get("id"), r.body.get("ad"))
+    return _ok()
+
+
+def post_search_hide(r):
+    app_searches.hide(r.body.get("id"), r.body.get("ad"))
+    return _ok()
+
+
+def post_search_remove(r):
+    app_searches.remove(r.body.get("id"))
+    return _ok()
+
+
+# --- POST: клиенты, СВК, рынок
+def post_match(r):
+    try:
+        app_clients.match_mark(r.body.get("id"), seen=r.body.get("seen"), skip=r.body.get("skip"))
+    except KeyError:
+        return _err(404, "client_not_found")
+    return _ok()
+
+
+def post_market_refresh(r):
+    if app_market.STATE.get("state") != "running":
+        threading.Thread(target=app_market.snapshot, args=(search_session, log), daemon=True).start()
+    return _ok()
+
+
+# --- POST: собственники и перезвоны
+def post_calls(r):
+    b, op = r.body, r.body.get("op")
+    try:
+        if op == "add":
+            app_calls.add(b.get("text", ""), calls_fetch)
+        elif op == "from_owner":
+            a = app_owners.DATA["ads"].get(str(b.get("id")))
+            if not a:
+                return _err(404, "owner_not_found")
+            app_calls.add_from(a, b.get("note", ""), app_calls.parse_date(b.get("when", "")))
+        elif op == "update":
+            app_calls.update(b.get("id"), **{k: b[k] for k in ("phone", "note", "remind", "status") if k in b})
+        elif op == "delete":
+            app_calls.delete(b.get("id"))
+        else:
+            return 400, {"error": "op"}
+    except ValueError:
+        return _err(400, "calls_need_link")
+    except KeyError:
+        return _err(404, "owner_not_found")
+    return 200, app_calls.public()
+
+
+def post_owners(r):
+    op, oid = r.body.get("op"), r.body.get("id")
+    if op == "scan":
+        if app_owners.STATE.get("state") != "running":
+            threading.Thread(target=app_owners.scan, args=(search_session, log), daemon=True).start()
+        return _ok()
+    if op == "status":
+        try:
+            app_owners.set_status(oid, r.body.get("status"), r.body.get("note"))
+        except (KeyError, ValueError):
+            return _err(404, "owner_not_found")
+        return _ok()
+    if op == "copies":                   # та же квартира у агентств (по кнопке)
+        if os.environ.get("HERMEA_OFFLINE"):
+            return 503, {"error": "offline"}
+        try:
+            res = app_owners.check_copies(oid, search_session, log)
+        except KeyError:
+            return _err(404, "owner_not_found")
+        a = app_owners.DATA["ads"].get(str(oid)) or {}
+        return 200, {"copies": res, "score": a.get("score"), "why": a.get("why")}
+    return 400, {"error": "op"}
+
+
+# --- POST: настройки, обновление, выход
+def post_settings(r):
+    b = r.body
+    if "telegram" in b:
+        SETTINGS["telegram"] = bool(b["telegram"])
+    if b.get("theme") in ("auto", "light", "dark"):
+        SETTINGS["theme"] = b["theme"]
+    if b.get("lang") in app_i18n.LANGS:
+        SETTINGS["lang"] = b["lang"]
+        apply_lang()
+    if b.get("scale") in (80, 90, 100, 110):
+        SETTINGS["scale"] = b["scale"]
+    if "agent_name" in b:
+        SETTINGS["agent_name"] = str(b["agent_name"] or "")[:60]
+    if b.get("agent_level") in (30, 40, 45, 50):
+        SETTINGS["agent_level"] = b["agent_level"]
+    save_settings()
+    return 200, SETTINGS
+
+
+def post_update_check(r):
+    app_update.check()
+    return 200, update_public()
+
+
+def post_update_apply(r):
+    if busy():
+        return _err(409, "wait_busy")
+    if app_update.STATE.get("state") != "available":
+        app_update.check()
+    if app_update.STATE.get("state") != "available":
+        return 400, {"error": tr("upd_off") if not app_update.conf() else (update_public().get("error") or "—")}
+    threading.Thread(target=do_update, daemon=True).start()
+    return _ok()
+
+
+def post_quit(r):
+    if busy():
+        return _err(409, "wait_busy")
+    threading.Timer(0.5, shutdown).start()       # ответ окну уйдёт раньше, чем сервер закроется
+    return _ok()
+
+
+RAW_POST = {"/api/upload": post_upload, "/api/contract_template": post_contract_template}   # тело — файл, не JSON
+POST_ROUTES = {
+    "/api/create": post_create,
+    "/api/create_local": post_create_local,
+    "/api/cancel": post_cancel,
+    "/api/remove": post_cancel,
+    "/api/dismiss": post_dismiss,
+    "/api/opis": post_opis,
+    "/api/open": post_open,
+    "/api/telegram": post_telegram,
+    "/api/flush": post_flush,
+    "/api/tgcheck": post_tgcheck,
+    "/api/search_add": post_search_add,
+    "/api/search_check": post_search_check,
+    "/api/search_seen": post_search_seen,
+    "/api/search_hide": post_search_hide,
+    "/api/search_remove": post_search_remove,
+    "/api/client": lambda r: (200, client_op(r.body)),
+    "/api/svk": lambda r: (200, app_svk.apply(r.body)),
+    "/api/match": post_match,
+    "/api/market_refresh": post_market_refresh,
+    "/api/calls": post_calls,
+    "/api/owners": post_owners,
+    "/api/settings": post_settings,
+    "/api/update_check": post_update_check,
+    "/api/update_apply": post_update_apply,
+    "/api/ping": lambda r: _ok(),
+    "/api/quit": post_quit,
+}
+
+STATIC_TYPES = {".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+                ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+
+
 class Handler(BaseHTTPRequestHandler):
+    """HTTP-обработчик: проверки доступа, разбор запроса и вызов функции из GET_ROUTES / POST_ROUTES."""
     server_version = "Hermea"
     protocol_version = "HTTP/1.1"
 
@@ -844,336 +1246,99 @@ class Handler(BaseHTTPRequestHandler):
         global LAST_SEEN
         LAST_SEEN = time.time()
 
-    # --- GET
-    def do_GET(self):
+    def _run(self, fn, r):
+        """Вызвать функцию адреса и отправить ответ; ошибки — понятным текстом для окна."""
         try:
-            u = urlparse(self.path)
-            q = parse_qs(u.query)
-            if not self._host_ok():
-                return self._send(403, {"error": "host"})
-            path = u.path
-            if path == "/api/hello":
-                return self._send(200, b"hermea" if self._token_ok(q) else b"no", "text/plain")
-            if path == "/api/window":           # открыто ли окно (для повторного клика по значку); окно не «трогаем»
-                if not self._token_ok(q):
-                    return self._send(403, {"error": "token"})
-                closed = CLOSED_AT and LAST_SEEN < CLOSED_AT
-                return self._send(200, {"open": bool(not closed and time.time() - LAST_SEEN < 150)})
-            if path.startswith("/app/"):
-                name = os.path.basename(path)
-                fp = os.path.join(UI_DIR, name)
-                types = {".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon",
-                         ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
-                ext = os.path.splitext(name)[1]
-                if ext in types and os.path.isfile(fp):
-                    # скрипты и стили не кэшируем: после обновления окно должно взять новые
-                    return self._send(200, open(fp, "rb").read(), types[ext], "no-cache" if ext in (".js", ".css") else "max-age=3600")
-                return self._send(404, {"error": "нет файла"})
-            if path == "/logo.png":
-                return self._send(200, open(hermea.LOGO_PNG, "rb").read(), "image/png", "max-age=3600")
-            if not self._token_ok(q):
-                return self._send(403, {"error": tr("open_via_app")} if path.startswith("/api")
-                                  else "<h3 style='font-family:sans-serif'>" + tr("open_via_app") + "</h3>",
-                                  "application/json; charset=utf-8" if path.startswith("/api") else "text/html; charset=utf-8")
-            self._seen()
-            if path == "/":
-                html = open(os.path.join(UI_DIR, "index.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
-                html = html.replace("__BOOT__", json.dumps(SETTINGS, ensure_ascii=False))
-                return self._send(200, html, "text/html; charset=utf-8")
-            if path == "/api/state":
-                if (q.get("wn") or [""])[0] == "1":
-                    WEB_NOTIFY["at"] = time.time()
-                return self._send(200, state())
-            if path == "/api/flats":
-                flats = list_flats()
-                return self._send(200, {"flats": flats, "version": app_flats.STATE["version"], "today": today_stats(flats)})
-            if path == "/api/search":
-                d = app_searches.detail((q.get("id") or [""])[0])
-                return self._send(200, d) if d else self._send(404, {"error": tr("search_not_found")})
-            if path == "/api/svk":
-                return self._send(200, app_svk.get((q.get("from") or [""])[0], (q.get("to") or [""])[0]))
-            if path == "/api/clients":
-                return self._send(200, {"clients": app_clients.summary(), "template": app_contract.available(),
-                                        "match_new": match_new_counts()})
-            if path == "/api/match":
-                c = app_clients.get((q.get("id") or [""])[0])
-                return self._send(200, app_match.match(c, match_pools())) if c else self._send(404, {"error": tr("client_not_found")})
-            if path == "/api/client":
-                c = app_clients.get((q.get("id") or [""])[0])
-                return self._send(200, {"client": c}) if c else self._send(404, {"error": tr("client_not_found")})
-            if path == "/api/market":
-                return self._send(200, app_market.summary())
-            if path == "/api/owners":
-                return self._send(200, app_owners.public())
-            if path == "/api/calls":
-                return self._send(200, app_calls.public())
-            if path == "/api/flat":
-                return self._send(200, flat_detail((q.get("f") or [""])[0]))
-            if path == "/img":
-                fp = safe_join(KV, (q.get("f") or [""])[0])
-                w = int((q.get("w") or ["0"])[0] or 0)
-                if not os.path.isfile(fp):
-                    return self._send(404, {"error": "нет фото"})
-                if w <= 0:
-                    ext = os.path.splitext(fp)[1].lower()
-                    ctype = {".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg")
-                    return self._send(200, open(fp, "rb").read(), ctype, "max-age=600")
-                return self._send(200, thumb_bytes(fp, min(max(w, 64), 2400)), "image/jpeg", "max-age=600")
-            if path == "/live":
-                jid = (q.get("j") or [""])[0]
-                i = int((q.get("i") or ["0"])[0])
-                job = next((j for j in JOBS if j.id == jid), None)
-                if job and 0 <= i < len(job.thumbs):
-                    return self._send(200, job.thumbs[i], "image/jpeg", "max-age=3600")
-                return self._send(404, {"error": "нет"})
-            return self._send(404, {"error": "не найдено"})
+            return self._send(*fn(r))
         except PermissionError:
             return self._send(403, {"error": tr("no_access")})
         except FileNotFoundError as e:
             return self._send(404, {"error": str(e)})
         except (BrokenPipeError, ConnectionResetError):
             pass
+        except (ValueError, KeyError) as e:           # неверный запрос от окна: ответ 400, программа в порядке
+            self._safe_send(400, {"error": friendly(e)})
         except Exception as e:
             traceback.print_exc()
-            try:
-                return self._send(500, {"error": friendly(e)})
-            except Exception:
-                pass
+            self._safe_send(500, {"error": friendly(e)})
+
+    def _safe_send(self, code, body):
+        try:
+            self._send(code, body)
+        except Exception:
+            pass                                       # окно уже закрыло соединение — отвечать некому
+
+    # --- GET
+    def do_GET(self):
+        try:
+            return self._get()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:
+            traceback.print_exc()
+            self._safe_send(500, {"error": friendly(e)})
+
+    def _get(self):
+        u = urlparse(self.path)
+        q, path = parse_qs(u.query), u.path
+        if not self._host_ok():
+            return self._safe_send(403, {"error": "host"})
+        if path == "/api/hello":
+            return self._send(200, b"hermea" if self._token_ok(q) else b"no", "text/plain")
+        if path == "/api/window":           # открыто ли окно (для повторного клика по значку); окно не «трогаем»
+            if not self._token_ok(q):
+                return self._safe_send(403, {"error": "token"})
+            closed = CLOSED_AT and LAST_SEEN < CLOSED_AT
+            return self._send(200, {"open": bool(not closed and time.time() - LAST_SEEN < 150)})
+        if path.startswith("/app/"):        # файлы окна; скрипты и стили не кэшируем — после обновления окно берёт новые
+            name = os.path.basename(path)
+            fp, ext = os.path.join(UI_DIR, name), os.path.splitext(name)[1]
+            if ext in STATIC_TYPES and os.path.isfile(fp):
+                return self._send(200, open(fp, "rb").read(), STATIC_TYPES[ext], "no-cache" if ext in (".js", ".css") else "max-age=3600")
+            return self._send(404, {"error": "нет файла"})
+        if path == "/logo.png":
+            return self._send(200, open(hermea.LOGO_PNG, "rb").read(), "image/png", "max-age=3600")
+        if not self._token_ok(q):
+            if path.startswith("/api"):
+                return self._safe_send(403, {"error": tr("open_via_app")})
+            return self._send(403, "<h3 style='font-family:sans-serif'>" + tr("open_via_app") + "</h3>", "text/html; charset=utf-8")
+        self._seen()
+        fn = GET_ROUTES.get(path)
+        if not fn:
+            return self._safe_send(404, {"error": "не найдено"})
+        return self._run(fn, Req(self, path, q))
 
     # --- POST
     def do_POST(self):
         try:
-            u = urlparse(self.path)
-            if not self._host_ok() or not self._token_ok(parse_qs(u.query)):
-                return self._send(403, {"error": tr("no_access")})
-            if u.path == "/api/bye":                 # окно закрывают
-                global CLOSED_AT
-                CLOSED_AT = time.time()
-                return self._send(200, {"ok": True})
-            self._seen()
-            n = int(self.headers.get("Content-Length") or 0)
-            path = u.path
-            if path == "/api/upload":                # своё фото: тело запроса — сам файл
-                if n > 150 * 1024 * 1024:
-                    return self._send(413, {"error": tr("upload_big")})
-                q = parse_qs(u.query)
-                data = self.rfile.read(n)
-                k = save_upload((q.get("u") or [""])[0], (q.get("n") or ["photo.jpg"])[0], data)
-                return self._send(200, {"ok": True, "n": k})
-            if path == "/api/contract_template":      # тело запроса — PDF шаблона договора
-                if n > 30 * 1024 * 1024:
-                    return self._send(413, {"error": tr("upload_big")})
-                try:
-                    app_contract.save_template(self.rfile.read(n))
-                except app_contract.ContractError as e:
-                    return self._send(400, {"error": tr("contract_" + str(e))})
-                return self._send(200, {"ok": True})
-            body = json.loads(self.rfile.read(n) or b"{}") if n else {}
-            if path == "/api/client":
-                return self._send(200, client_op(body))
-            if path == "/api/market_refresh":
-                if app_market.STATE.get("state") != "running":
-                    threading.Thread(target=app_market.snapshot, args=(search_session, log), daemon=True).start()
-                return self._send(200, {"ok": True})
-            if path == "/api/svk":
-                return self._send(200, app_svk.apply(body))
-            if path == "/api/match":
-                try:
-                    app_clients.match_mark(body.get("id"), seen=body.get("seen"), skip=body.get("skip"))
-                except KeyError:
-                    return self._send(404, {"error": tr("client_not_found")})
-                return self._send(200, {"ok": True})
-            if path == "/api/calls":
-                op = body.get("op")
-                try:
-                    if op == "add":
-                        app_calls.add(body.get("text", ""), calls_fetch)
-                    elif op == "from_owner":
-                        a = app_owners.DATA["ads"].get(str(body.get("id")))
-                        if not a:
-                            return self._send(404, {"error": tr("owner_not_found")})
-                        app_calls.add_from(a, body.get("note", ""), app_calls.parse_date(body.get("when", "")))
-                    elif op == "update":
-                        kw = {k: body[k] for k in ("phone", "note", "remind", "status") if k in body}
-                        app_calls.update(body.get("id"), **kw)
-                    elif op == "delete":
-                        app_calls.delete(body.get("id"))
-                    else:
-                        return self._send(400, {"error": "op"})
-                except ValueError:
-                    return self._send(400, {"error": tr("calls_need_link")})
-                except KeyError:
-                    return self._send(404, {"error": tr("owner_not_found")})
-                return self._send(200, app_calls.public())
-            if path == "/api/owners":
-                op = body.get("op")
-                if op == "scan":
-                    if app_owners.STATE.get("state") != "running":
-                        threading.Thread(target=app_owners.scan, args=(search_session, log), daemon=True).start()
-                    return self._send(200, {"ok": True})
-                if op == "status":
-                    try:
-                        app_owners.set_status(body.get("id"), body.get("status"), body.get("note"))
-                    except (KeyError, ValueError):
-                        return self._send(404, {"error": tr("owner_not_found")})
-                    return self._send(200, {"ok": True})
-                if op == "copies":                   # та же квартира у агентств (по кнопке)
-                    if os.environ.get("HERMEA_OFFLINE"):
-                        return self._send(503, {"error": "offline"})
-                    try:
-                        res = app_owners.check_copies(body.get("id"), search_session, log)
-                    except KeyError:
-                        return self._send(404, {"error": tr("owner_not_found")})
-                    a = app_owners.DATA["ads"].get(str(body.get("id"))) or {}
-                    return self._send(200, {"copies": res, "score": a.get("score"), "why": a.get("why")})
-                return self._send(400, {"error": "op"})
-            if path == "/api/ping":
-                return self._send(200, {"ok": True})
-            if path == "/api/create":
-                tg = bool(body.get("telegram", SETTINGS.get("telegram", True)))
-                return self._send(200, create_jobs(body.get("text", ""), bool(body.get("force")), tg, bool(body.get("no_fee")),
-                                                    bool(body.get("agency")), str(body.get("lang") or "")))
-            if path in ("/api/cancel", "/api/remove"):
-                job = next((j for j in JOBS if j.id == body.get("id")), None)
-                if not job:
-                    return self._send(404, {"error": tr("job_not_found")})
-                if job.status == "queued":
-                    job.status, job.step = "cancelled", "cancelled"
-                    job.finished = time.time()
-                elif job.status == "running":
-                    job.cancel = True
-                return self._send(200, {"ok": True})
-            if path == "/api/dismiss":
-                job = next((j for j in JOBS if j.id == body.get("id")), None)
-                if job and job.status not in ("queued", "running"):
-                    job.hidden = True
-                return self._send(200, {"ok": True})
-            if path == "/api/settings":
-                if "telegram" in body:
-                    SETTINGS["telegram"] = bool(body["telegram"])
-                if body.get("theme") in ("auto", "light", "dark"):
-                    SETTINGS["theme"] = body["theme"]
-                if body.get("lang") in app_i18n.LANGS:
-                    SETTINGS["lang"] = body["lang"]
-                    apply_lang()
-                if body.get("scale") in (80, 90, 100, 110):
-                    SETTINGS["scale"] = body["scale"]
-                if "agent_name" in body:
-                    SETTINGS["agent_name"] = str(body["agent_name"] or "")[:60]
-                if body.get("agent_level") in (30, 40, 45, 50):
-                    SETTINGS["agent_level"] = body["agent_level"]
-                save_settings()
-                return self._send(200, SETTINGS)
-            if path == "/api/create_local":
-                tg = bool(body.get("telegram", SETTINGS.get("telegram", True)))
-                return self._send(200, create_local(body.get("u", ""), body.get("name", ""), tg, bool(body.get("no_fee")),
-                                                     bool(body.get("agency")), str(body.get("lang") or "")))
-            if path == "/api/search_add":
-                url = (body.get("url") or "").strip()
-                if not app_searches.is_search_url(url):
-                    return self._send(400, {"error": tr("search_bad")})
-                s = app_searches.add(url)
-                threading.Thread(target=search_check_now, args=(s["id"],), daemon=True).start()
-                return self._send(200, {"id": s["id"]})
-            if path == "/api/search_check":
-                s = app_searches.find(body.get("id"))
-                if not s:
-                    return self._send(404, {"error": tr("search_not_found")})
-                try:
-                    app_searches.check(s, search_session, on_search_new)
-                except Exception as e:
-                    return self._send(502, {"error": tr("search_fail", e=friendly(e))})
-                return self._send(200, app_searches.detail(s["id"]))
-            if path == "/api/search_seen":
-                app_searches.mark_seen(body.get("id"), body.get("ad"))
-                return self._send(200, {"ok": True})
-            if path == "/api/search_hide":
-                app_searches.hide(body.get("id"), body.get("ad"))
-                return self._send(200, {"ok": True})
-            if path == "/api/search_remove":
-                app_searches.remove(body.get("id"))
-                return self._send(200, {"ok": True})
-            if path == "/api/update_check":
-                app_update.check()
-                return self._send(200, update_public())
-            if path == "/api/update_apply":
-                if busy():
-                    return self._send(409, {"error": tr("wait_busy")})
-                if app_update.STATE.get("state") != "available":
-                    app_update.check()
-                if app_update.STATE.get("state") != "available":
-                    err = tr("upd_off") if not app_update.conf() else (update_public().get("error") or "—")
-                    return self._send(400, {"error": err})
-                threading.Thread(target=do_update, daemon=True).start()
-                return self._send(200, {"ok": True})
-            if path == "/api/open":
-                what = body.get("what", "folder")
-                if what == "root":
-                    open_path(KV if os.path.isdir(KV) else ROOT)
-                    return self._send(200, {"ok": True})
-                if what == "url":
-                    url = body.get("url") or flat_detail(body.get("f", "")).get("url")
-                    if url and url.startswith("http"):
-                        subprocess.Popen(["open", url]) if sys.platform == "darwin" else __import__("webbrowser").open(url)
-                        return self._send(200, {"ok": True})
-                    return self._send(404, {"error": tr("no_url")})
-                fp = safe_join(KV, body.get("f", ""))
-                if not os.path.exists(fp):
-                    return self._send(404, {"error": tr("folder_gone")})
-                open_path(fp, reveal=(what == "photo"))
-                return self._send(200, {"ok": True})
-            if path == "/api/opis":
-                p = safe_join(KV, body.get("f", ""))
-                fp = os.path.join(p, "opis.txt")
-                _, tail = read_opis(p)
-                text = (body.get("text") or "").replace("\r\n", "\n").strip("\n") + "\n"
-                with open(fp, "w", encoding="utf-8") as f:
-                    f.write(text + ("\n---\n" + tail if tail else ""))
-                return self._send(200, {"ok": True})
-            if path == "/api/telegram":
-                p = safe_join(KV, body.get("f", ""))
-                token, chat = hermea.tg_config()
-                if not (token and chat):
-                    return self._send(400, {"error": tg_public()["hint"] or tr("tg_not_set")})
-                if not os.path.exists(os.path.join(p, "opis.txt")) or not os.path.isdir(os.path.join(p, "hermea")):
-                    return self._send(400, {"error": tr("no_opis")})
-                try:
-                    hermea.tg_send(token, chat, p)
-                except Exception as e:
-                    return self._send(502, {"error": "Telegram: " + str(e)})
-                write_meta(p, telegram={"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")})
-                return self._send(200, {"ok": True})
-            if path == "/api/flush":
-                token, chat = hermea.tg_config()
-                if not (token and chat):
-                    return self._send(400, {"error": tr("tg_not_set")})
-                hermea.tg_pending_flush(token, chat)
-                return self._send(200, {"ok": True, "left": pending_list()})
-            if path == "/api/tgcheck":
-                threading.Thread(target=tg_check, daemon=True).start()
-                return self._send(200, {"ok": True})
-            if path == "/api/quit":
-                if busy():
-                    return self._send(409, {"error": tr("wait_busy")})
-                self._send(200, {"ok": True})
-                threading.Timer(0.5, shutdown).start()
-                return
-            return self._send(404, {"error": "не найдено"})
-        except PermissionError:
-            return self._send(403, {"error": tr("no_access")})
+            return self._post()
         except (BrokenPipeError, ConnectionResetError):
             pass
-        except (ValueError, KeyError) as e:           # неверный запрос от окна: ответ 400, программа в порядке
-            try:
-                return self._send(400, {"error": friendly(e)})
-            except Exception:
-                pass
         except Exception as e:
             traceback.print_exc()
-            try:
-                return self._send(500, {"error": friendly(e)})
-            except Exception:
-                pass
+            self._safe_send(500, {"error": friendly(e)})
+
+    def _post(self):
+        global CLOSED_AT
+        u = urlparse(self.path)
+        q, path = parse_qs(u.query), u.path
+        if not self._host_ok() or not self._token_ok(q):
+            return self._safe_send(403, {"error": tr("no_access")})
+        if path == "/api/bye":                 # окно закрывают
+            CLOSED_AT = time.time()
+            return self._send(200, {"ok": True})
+        self._seen()
+        r = Req(self, path, q)
+        if path in RAW_POST:
+            return self._run(RAW_POST[path], r)
+        fn = POST_ROUTES.get(path)
+        if not fn:
+            return self._safe_send(404, {"error": "не найдено"})
+        try:
+            r.body = json.loads(r.read() or b"{}") if r.n else {}
+        except ValueError as e:
+            return self._safe_send(400, {"error": friendly(e)})
+        return self._run(fn, r)
 
 
 # ======================================================================= закрытие, подбор, запуск
