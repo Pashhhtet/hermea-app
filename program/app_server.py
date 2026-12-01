@@ -243,11 +243,10 @@ class Cancelled(Exception):
 
 
 class Job:
-    def __init__(self, url, telegram, kind="url", files=None, title="", upload_dir=None, no_fee=False, agency=False, lang=""):
+    def __init__(self, url, telegram, kind="url", files=None, title="", upload_dir=None, no_fee=False, lang=""):
         self.id = secrets.token_hex(4)
         self.lang = lang if lang in hermea.TEXT_LANGS else ""   # язык описания; "" — как обычно
         self.no_fee = bool(no_fee)    # «без комиссии» — строка сверху в описании
-        self.agency = bool(agency)    # «другое агентство» — стереть их логотип на фото
         self.kind = kind             # url — объявление с сайта; local — свои фото
         self.files = files or []
         self.title = title
@@ -280,8 +279,7 @@ class Job:
                 "f": os.path.basename(self.out) if self.out else None,
                 "facts": self.facts, "error": self.error, "tg": self.tg, "tg_error": self.tg_error,
                 "telegram": self.telegram, "log": self.log[-6:], "started": self.started,
-                "finished": self.finished, "thumbs": len(self.thumbs), "no_fee": self.no_fee,
-                "agency": self.agency}
+                "finished": self.finished, "thumbs": len(self.thumbs), "no_fee": self.no_fee}
 
 
 def facts_from_info(i):
@@ -417,10 +415,10 @@ def run_job(job):
                 log("pending:", e)
         if job.kind == "local":
             out, n = hermea.process_local(job.title, job.files, progress=progress, no_fee=job.no_fee,
-                                         agency=job.agency, lang=job.lang)
+                                         lang=job.lang)
         else:
             out, n = hermea.process_listing(session(), hermea.clean_url(job.url), progress=progress,
-                                           no_fee=job.no_fee, agency=job.agency, lang=job.lang)
+                                           no_fee=job.no_fee, lang=job.lang)
         job.out, job.n, job.name = out, n, os.path.basename(out)
         if job.kind == "url":
             add_to_links(job.url)
@@ -527,7 +525,7 @@ def extract_links(text):
     return urls
 
 
-def create_jobs(text, force, telegram, no_fee=False, agency=False, lang=""):
+def create_jobs(text, force, telegram, no_fee=False, lang=""):
     urls = extract_links(text)
     if not urls:
         return {"error": tr("no_links")}
@@ -545,7 +543,7 @@ def create_jobs(text, force, telegram, no_fee=False, agency=False, lang=""):
             if any(j.kind == "url" and hermea.clean_url(j.url) == cu and j.status in ("queued", "running") for j in JOBS):
                 dups.append({"url": u, "f": None, "active": True})
                 continue
-            j = Job(u, telegram, no_fee=no_fee, agency=agency, lang=lang)
+            j = Job(u, telegram, no_fee=no_fee, lang=lang)
             JOBS.append(j)
         Q.put(j)
         added.append(j.public())
@@ -567,14 +565,14 @@ def save_upload(uid, name, data):
     return n
 
 
-def create_local(uid, title, telegram, no_fee=False, agency=False, lang=""):
+def create_local(uid, title, telegram, no_fee=False, lang=""):
     if not UPLOAD_RE.match(uid or ""):
         raise PermissionError("upload id")
     d = os.path.join(UPLOAD_ROOT, uid)
     files = sorted(os.path.join(d, n) for n in os.listdir(d)) if os.path.isdir(d) else []
     if not files:
         return {"error": tr("upload_none")}
-    j = Job("", telegram, kind="local", files=files, title=(title or "").strip()[:120], upload_dir=d, no_fee=no_fee, agency=agency, lang=lang)
+    j = Job("", telegram, kind="local", files=files, title=(title or "").strip()[:120], upload_dir=d, no_fee=no_fee, lang=lang)
     with LOCK:
         JOBS.append(j)
     Q.put(j)
@@ -955,14 +953,14 @@ def post_create(r):
     b = r.body
     tg = bool(b.get("telegram", SETTINGS.get("telegram", True)))
     return 200, create_jobs(b.get("text", ""), bool(b.get("force")), tg, bool(b.get("no_fee")),
-                            bool(b.get("agency")), str(b.get("lang") or ""))
+                            str(b.get("lang") or ""))
 
 
 def post_create_local(r):
     b = r.body
     tg = bool(b.get("telegram", SETTINGS.get("telegram", True)))
     return 200, create_local(b.get("u", ""), b.get("name", ""), tg, bool(b.get("no_fee")),
-                             bool(b.get("agency")), str(b.get("lang") or ""))
+                             str(b.get("lang") or ""))
 
 
 def post_cancel(r):

@@ -194,17 +194,18 @@ def _kitchen_first(done, clf):
 
 
 def _agency_masks(imgs, plans):
-    """Кнопка «Другое агентство»: где на фото логотип агентства (общий для всех фото объявления)."""
+    """Логотип другого агентства (общий для всех фото объявления) ищем всегда: галочку забывали,
+    и наш логотип ложился поверх чужого. Нет логотипа или меньше 3 фото -> маски None."""
     import logos
     masks = logos.find_masks(imgs, skip=[i for i, p in enumerate(plans) if p])
-    if not any(m is not None for m in masks):
-        print("    логотип агентства не нашёл (нужно хотя бы 3 фото с ним в одном месте)")
+    if any(m is not None for m in masks):
+        print("    нашёл логотип агентства — стираю")
     return masks
 
 
-def process_listing(sess, url, progress=None, no_fee=False, agency=False, lang=""):
+def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     """progress(событие, **данные) — для окна приложения (Hermea.app); в консоли не нужен.
-    agency=True — объявление другого агентства: найти и стереть их логотип на всех фото."""
+    Логотип другого агентства ищется по всем фото сразу, поэтому сначала скачиваем все."""
     def emit(ev, **kw):
         if progress:
             progress(ev, **kw)
@@ -234,24 +235,10 @@ def process_listing(sess, url, progress=None, no_fee=False, agency=False, lang="
         open(os.path.join(orig, f"{k:02d}.{ext}"), "wb").write(data)
         return k, im, img, bool(im.get("plan")) or is_floor_plan(img), f"{k:02d}.{ext}"
 
-    if agency:                   # логотип ищем по всем фото сразу, поэтому сначала скачиваем все
-        got = [g for g in (fetch(k, im) for k, im in enumerate(info["images"], 1)) if g]
-        masks = _agency_masks([g[2] for g in got], [g[3] for g in got])
-        queue = [(g, m) for g, m in zip(got, masks)]
-    else:
-        queue = ((k, im) for k, im in enumerate(info["images"], 1))
-    for item in queue:
-        if agency:
-            (k, im, img, plan, src), extra = item
-            emit("photo_start", k=k, total=total)
-        else:
-            k, im = item
-            emit("photo_start", k=k, total=total)
-            got = fetch(k, im)
-            if not got:
-                continue
-            _, _, img, plan, src = got
-            extra = None
+    got = [g for g in (fetch(k, im) for k, im in enumerate(info["images"], 1)) if g]
+    masks = _agency_masks([g[2] for g in got], [g[3] for g in got])
+    for (k, im, img, plan, src), extra in zip(got, masks):
+        emit("photo_start", k=k, total=total)
         label, kitchen = (None, 0.0) if plan else clf.classify(img)
         if not clf.ok and str(im.get("room") or "").upper() == "KITCHEN":   # подсказка Otodom
             label, kitchen = "kitchen", 1.0
@@ -327,9 +314,9 @@ def local_folder(name):
     return path
 
 
-def process_local(name, files, progress=None, no_fee=False, agency=False, lang=""):
-    """Свои фото (с телефона после показа): та же обработка, без водяного знака и без описания с сайта.
-    agency=True — фото от другого агентства: найти и стереть их логотип."""
+def process_local(name, files, progress=None, no_fee=False, lang=""):
+    """Свои фото (с телефона после показа или от другого агентства): та же обработка,
+    без водяного знака и без описания с сайта. Логотип агентства на всех фото стирается."""
     def emit(ev, **kw):
         if progress:
             progress(ev, **kw)
@@ -352,11 +339,11 @@ def process_local(name, files, progress=None, no_fee=False, agency=False, lang="
             img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
         return img
 
-    imgs = [load(k, p) for k, p in enumerate(files, 1)] if agency else None
-    masks = _agency_masks(imgs, [im is not None and is_floor_plan(im) for im in imgs]) if agency else None
+    imgs = [load(k, p) for k, p in enumerate(files, 1)]
+    masks = _agency_masks(imgs, [im is not None and is_floor_plan(im) for im in imgs])
     for k, path in enumerate(files, 1):
         emit("photo_start", k=k, total=total)
-        img = imgs[k - 1] if agency else load(k, path)
+        img = imgs[k - 1]
         if img is None:
             continue
         ext = os.path.splitext(path)[1].lower() or ".jpg"
@@ -364,7 +351,7 @@ def process_local(name, files, progress=None, no_fee=False, agency=False, lang="
         shutil.copyfile(path, os.path.join(orig, src))
         plan = is_floor_plan(img)
         label, kitchen = (None, 0.0) if plan else clf.classify(img)
-        jpg, tags = process_photo(img, plan, None, masks[k - 1] if agency else None)
+        jpg, tags = process_photo(img, plan, None, masks[k - 1])
         done.append({"jpg": jpg, "label": label, "kitchen": kitchen, "src": src})
         emit("photo", k=k, n=len(done), total=total, jpg=jpg, label=label)
         print(f"    фото {len(done)}/{total}", flush=True)

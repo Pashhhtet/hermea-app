@@ -1,9 +1,9 @@
 {
- "version": "1.17.1",
+ "version": "1.17.2",
  "notes": {
-  "ru": "Исправлено: журнал дня в СВК снова показывает записи. Интерфейс проще: у собственников фильтры спрятаны за кнопкой «Фильтры», а язык и имя для скрипта теперь внутри открытой карточки. В карточке клиента паспорт и PESEL свёрнуты в «Для договора» и сами открываются на статусе «Договор». Списки выбора в стиле программы, плавное раскрытие блоков, числа набегают, новая запись в журнале клиента подсвечивается.",
-  "uk": "Виправлено: журнал дня в СВК знову показує записи. Інтерфейс простіший: у власників фільтри сховані за кнопкою «Фільтри», а мова й ім'я для скрипту тепер усередині відкритої картки. У картці клієнта паспорт і PESEL згорнуті в «Для договору» і самі відкриваються на статусі «Договір». Списки вибору в стилі програми, плавне розкриття блоків, числа набігають, новий запис у журналі клієнта підсвічується.",
-  "pl": "Poprawione: dziennik dnia w SVK znowu pokazuje wpisy. Prostszy wygląd: u właścicieli filtry są pod przyciskiem «Filtry», a język i imię do skryptu w otwartej karcie. W karcie klienta paszport i PESEL są zwinięte w «Do umowy» i same się otwierają przy statusie «Umowa». Listy wyboru w stylu programu, płynne rozwijanie, liczby się odliczają, nowy wpis w dzienniku klienta jest podświetlany."
+  "ru": "Логотип другого агентства теперь стирается всегда, галочка «Другое агентство» больше не нужна и убрана. Раньше без неё наш логотип ложился поверх чужого. Знак убирается целиком, даже если фон под ним того же цвета, и на вертикальных фото среди горизонтальных тоже.",
+  "uk": "Логотип іншої агенції тепер стирається завжди, галочка «Інша агенція» більше не потрібна і прибрана. Раніше без неї наш логотип лягав поверх чужого. Знак прибирається повністю, навіть якщо фон під ним того ж кольору, і на вертикальних фото серед горизонтальних теж.",
+  "pl": "Logo innej agencji jest teraz usuwane zawsze, przełącznik «Inna agencja» nie jest już potrzebny i zniknął. Wcześniej bez niego nasze logo trafiało na cudze. Znak znika w całości, nawet gdy tło pod nim ma ten sam kolor, także na pionowych zdjęciach wśród poziomych."
  },
  "pip": [
   "pypdf>=4",
@@ -79,13 +79,13 @@
   {
    "path": "app/i18n.js",
    "src": "program/app/i18n.js",
-   "sha256": "7b6a8648f4c8018baf3b65e9d4df5005f93a70a16c5b2e797be85b6b41abed2e",
+   "sha256": "dad95baebeb116ef70beab05424b368335a4db28da2c1f3261852380a9554669",
    "exec": false
   },
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "68d4b268417d1aa2debb8b22325073deaad506d4c8848c2e4f8c40af2cc0f462",
+   "sha256": "089ec1f23f9dba319f850eb866fae30e8664593a3df389f51f22098ecf78cf38",
    "exec": false
   },
   {
@@ -127,7 +127,7 @@
   {
    "path": "app/photo.js",
    "src": "program/app/photo.js",
-   "sha256": "9313b6a37179e89cce0550c5b4c10c79461f9574a5cac79123838f9f99c335f9",
+   "sha256": "fbfe87da747f80352df81f48a06bcb64d8a07c68a0bf4fd2fb145a27a86dab5a",
    "exec": false
   },
   {
@@ -223,7 +223,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "e1c46d25bd70cc8b5c3782ab9787e4a9165710ddda1b74a9b235390bf36d7799",
+   "sha256": "efcf7b26b4bbf26da7f9234b22a88f2df9e4074ec954199658c3edfa5f754c93",
    "exec": false
   },
   {
@@ -259,7 +259,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "8def5d9197482378fb47e64a67ebdf4c9371533f284c4f7932b284d279253acd",
+   "sha256": "9d3a6bd7aceea3ea0f3a892bb30cb2f3fd14f6bede874fcdf9ef8a1c2afa5008",
    "exec": false
   },
   {
@@ -301,7 +301,7 @@
   {
    "path": "logos.py",
    "src": "program/logos.py",
-   "sha256": "60aa1f038ba3bb0842999bedbdb457c41fb761cba396cf6f1089716fefa4dce9",
+   "sha256": "9ce2c939ca53d9189fc8ad0187966b1fc251d0f025f38d20ff827caf020ed9ca",
    "exec": false
   },
   {
@@ -337,7 +337,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "61a90609f2c4b036c8c9d1d1366d2dffb23175c3130b36114c619a819798c0cb",
+   "sha256": "2349662db373aeb59cc07fa0bcb0263831e951256ebcc27750ad788b04133064",
    "exec": false
   },
   {

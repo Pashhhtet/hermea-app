@@ -221,6 +221,35 @@ eq("логотип: лишнего почти нет (< 0.5% фото)", extra <
 eq("логотип: 2 фото мало — не ищем", logos.find_masks([stamp(i) for i in clean[:2]]), [None, None])
 
 
+def disc(im):
+    """Тёмный круглый знак в правом нижнем углу (как Estate Place), размер — от ширины фото."""
+    h, w = im.shape[:2]
+    ov, r, c = im.copy(), int(0.07 * w), (int(0.9 * w), int(h - 0.11 * w))
+    cv2.circle(ov, c, r, (82, 63, 58), -1, cv2.LINE_AA)
+    for k in range(-r, r, max(3, r // 6)):
+        cv2.line(ov, (c[0] - r // 2 + k, c[1] - r // 2), (c[0] + k, c[1]), (120, 170, 200), max(2, r // 12))
+    return cv2.addWeighted(ov, 0.92, im, 0.08, 0), (c, r)
+
+
+def covered(m, cr):
+    if m is None:
+        return 0.0
+    ring = np.zeros(m.shape, np.uint8)
+    cv2.circle(ring, cr[0], cr[1] + 2, 255, -1)
+    return float((m[ring > 0] > 0).mean())
+
+
+# основные фото горизонтальные, одно вертикальное и одно с пропорциями чуть другими (0.75 и 0.76):
+# раньше на них логотип не искался, и наш знак ложился поверх чужого
+mixed = [room(s) for s in range(10, 16)] + [cv2.rotate(room(30), cv2.ROTATE_90_CLOCKWISE), room(31)[:, :1262]]
+st = [disc(i) for i in mixed]
+ms = logos.find_masks([s[0] for s in st])
+eq("логотип: круг закрыт на всех фото, и вертикальных тоже",
+   [covered(m, s[1]) >= 0.97 for m, s in zip(ms, st)], [True] * len(st))
+ms = logos.find_masks(mixed[:6] + [cv2.rotate(room(30), cv2.ROTATE_90_CLOCKWISE)])
+eq("логотип: без логотипа и на фото другого формата ничего не стираем", [m is None for m in ms], [True] * 7)
+
+
 # ---------------------------------------------------------------- та же квартира у агентств
 yy, xx = np.mgrid[0:240, 0:320]
 pic = np.zeros((240, 320, 3))
