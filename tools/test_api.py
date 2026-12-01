@@ -130,6 +130,9 @@ def main():
             check("файл " + ref, req(ref, raw=True)[0] == 200)
         # общие экраны
         s, st = req("/api/state")
+        s2, td = req("/api/today")
+        check("сегодня", s2 == 200 and {"calls", "silent", "shows", "matches", "svk_done"} <= set(td), str(td)[:200])
+        check("счётчик «Сегодня» в state", isinstance(st.get("today_n"), int))
         check("битый файл виден окну", [b["file"] for b in st.get("broken", [])] == ["app_calls.json"])
         check("битый файл отложен", any(n.startswith("app_calls.broken-") for n in os.listdir(os.path.join(root, "_program"))))
         check("state", s == 200 and "jobs" in st, str(s))

@@ -127,6 +127,29 @@ Object.assign(L.ru, {"f_rooms": "Комнаты", "l_rooms": ["Кавалерк�
 Object.assign(L.uk, {"f_rooms": "Кімнати", "l_rooms": ["Кавалерка", "1 кімната", "2 кімнати", "3 кімнати", "4+ кімнати", "1–2 кімнати", "2–3 кімнати"], "l_type": ["Квартира", "Кавалерка", "Апартаменти", "Будинок", "Кімната"], "l_term": ["12 місяців", "6 місяців", "від 1 року", "довгостроково"], "l_residents": ["1 особа", "пара", "сім'я з дитиною", "2 друзі", "3+ особи"], "l_pets": ["немає", "кіт", "маленький собака", "великий собака"], "l_children": ["немає", "1 дитина", "2 дитини"], "l_move_in": ["одразу", "з 1 числа", "через 2 тижні", "гнучко"], "l_income": ["umowa o pracę", "B2B / ФОП", "студент", "своя фірма"], "f_pick": "вибери або впиши своє", "l_location": ["Mokotów", "Wola", "Śródmieście", "Ochota", "Żoliborz", "Bielany", "Bemowo", "Ursynów", "Wilanów", "Praga-Południe", "Praga-Północ", "Targówek", "Białołęka", "Włochy", "Ursus", "Wawer", "Wesoła", "Rembertów"]});
 Object.assign(L.pl, {"f_rooms": "Pokoje", "l_rooms": ["Kawalerka", "1 pokój", "2 pokoje", "3 pokoje", "4+ pokoje", "1–2 pokoje", "2–3 pokoje"], "l_type": ["Mieszkanie", "Kawalerka", "Apartament", "Dom", "Pokój"], "l_term": ["12 miesięcy", "6 miesięcy", "od 1 roku", "długoterminowo"], "l_residents": ["1 osoba", "para", "rodzina z dzieckiem", "2 znajomych", "3+ osoby"], "l_pets": ["brak", "kot", "mały pies", "duży pies"], "l_children": ["brak", "1 dziecko", "2 dzieci"], "l_move_in": ["od zaraz", "od 1. dnia miesiąca", "za 2 tygodnie", "elastycznie"], "l_income": ["umowa o pracę", "B2B", "student", "własna firma"], "f_pick": "wybierz lub wpisz swoje", "l_location": ["Mokotów", "Wola", "Śródmieście", "Ochota", "Żoliborz", "Bielany", "Bemowo", "Ursynów", "Wilanów", "Praga-Południe", "Praga-Północ", "Targówek", "Białołęka", "Włochy", "Ursus", "Wawer", "Wesoła", "Rembertów"]});
 
+// лента контактов с клиентом
+Object.assign(L.ru, {
+  g_log: "Связь с клиентом", lg_reply: "Клиент ответил", lg_call: "Созвонились", lg_sent: "Написал ему", lg_show: "Назначить показ",
+  lg_note: "Заметка", lg_note_ph: "Что сказал, о чём договорились…", lg_when: "Когда", lg_save: "Записать",
+  lg_empty: "Пока ни одного контакта. Отмечай здесь каждый разговор: программа подскажет, с кем ты давно не на связи.",
+  lg_silent: "не на связи {n} дн.", lg_k_sent: "написал", lg_k_reply: "ответил", lg_k_call: "созвонились", lg_k_show: "показ", lg_k_note: "заметка",
+  lg_auto_match: "Отправил подборку: {n} кв.", lg_auto_tpl: "Отправил: {t}", lg_more: "Ещё {n}", lg_next: "Показ {d}", lg_need_when: "Укажи дату показа",
+});
+Object.assign(L.uk, {
+  g_log: "Зв'язок з клієнтом", lg_reply: "Клієнт відповів", lg_call: "Зідзвонились", lg_sent: "Написав йому", lg_show: "Призначити показ",
+  lg_note: "Нотатка", lg_note_ph: "Що сказав, про що домовились…", lg_when: "Коли", lg_save: "Записати",
+  lg_empty: "Поки жодного контакту. Відмічай тут кожну розмову: програма підкаже, з ким ти давно не на зв'язку.",
+  lg_silent: "не на зв'язку {n} дн.", lg_k_sent: "написав", lg_k_reply: "відповів", lg_k_call: "зідзвонились", lg_k_show: "показ", lg_k_note: "нотатка",
+  lg_auto_match: "Надіслав добірку: {n} кв.", lg_auto_tpl: "Надіслав: {t}", lg_more: "Ще {n}", lg_next: "Показ {d}", lg_need_when: "Вкажи дату показу",
+});
+Object.assign(L.pl, {
+  g_log: "Kontakt z klientem", lg_reply: "Klient odpisał", lg_call: "Rozmawialiśmy", lg_sent: "Napisałem", lg_show: "Umów oglądanie",
+  lg_note: "Notatka", lg_note_ph: "Co powiedział, co ustaliliśmy…", lg_when: "Kiedy", lg_save: "Zapisz",
+  lg_empty: "Jeszcze żadnego kontaktu. Zaznaczaj tu każdą rozmowę: program podpowie, z kim dawno nie było kontaktu.",
+  lg_silent: "bez kontaktu {n} dni", lg_k_sent: "napisałem", lg_k_reply: "odpisał", lg_k_call: "rozmowa", lg_k_show: "oglądanie", lg_k_note: "notatka",
+  lg_auto_match: "Wysłałem wybór: {n} mieszk.", lg_auto_tpl: "Wysłałem: {t}", lg_more: "Jeszcze {n}", lg_next: "Oglądanie {d}", lg_need_when: "Podaj datę oglądania",
+});
+
 // подбор квартир
 Object.assign(L.ru, {
   mt_title: "Подходящие квартиры", mt_of: "{n} из {t}", mt_refresh: "Обновить", mt_new: "новая", mt_owner: "собственник", mt_agency: "агентство",
@@ -225,7 +248,8 @@ function drawList() {
     <button class="cl-item" type="button" data-cid="${c.id}" aria-current="${c.id === CLS.id}">
       <span class="cl-av">${esc((c.name || "?").trim().slice(0, 1).toUpperCase())}</span>
       <span class="cl-txt"><b>${c.name ? esc(c.name) : `<span class="cl-noname">${esc(t("c_noname"))}</span>`}</b>
-        <span>${CLS.mnew[c.id] ? `<i class="mt-badge" title="${esc(t("mt_title"))}">+${CLS.mnew[c.id]}</i>` : ""}<i class="st st-${c.status}">${esc(statusName(c.status))}</i>${c.budget ? ` ${esc(zl(c.budget))} zł` : ""}${c.package ? ` · ${esc(c.package)}` : ""}</span></span>
+        <span>${CLS.mnew[c.id] ? `<i class="mt-badge" title="${esc(t("mt_title"))}">+${CLS.mnew[c.id]}</i>` : ""}<i class="st st-${c.status}">${esc(statusName(c.status))}</i>${c.budget ? ` ${esc(zl(c.budget))} zł` : ""}${c.package ? ` · ${esc(c.package)}` : ""}</span>
+        ${c.silent >= 2 ? `<span class="cl-silent">${esc(t("lg_silent", { n: c.silent }))}</span>` : c.next_show ? `<span class="cl-next">${esc(t("lg_next", { d: lgWhen(c.next_show.when) }))}</span>` : ""}</span>
     </button>`).join("") : `<p class="cl-empty">${t("c_empty")}</p>`;
   $("#clItems").onclick = async (e) => {
     const b = e.target.closest("[data-cid]");
@@ -233,7 +257,7 @@ function drawList() {
     await flushSave();
     CLS.id = b.dataset.cid; CLS.calcOnly = false;
     CLS.c = (await api("/api/client?id=" + CLS.id)).client;
-    CLS.vars = {};
+    CLS.vars = {}; CLS.logAll = false;
     drawList(); drawMain(true);
   };
 }
@@ -327,6 +351,7 @@ function drawCard(body) {
   const yn = [["yes", t("yes")], ["no", t("no")], ["any", t("any")]];
   body.innerHTML = `
     <div class="cl-grid">
+      <section class="cl-card w-full lg-card" id="clLog"></section>
       <section class="cl-card"><h3>${t("g_contact")}</h3><div class="flds">
         ${inp("name", t("f_name"), { cls: "w2" })}${inp("phone", t("f_phone"), { type: "tel" })}${inp("email", t("f_email"), { type: "email" })}
         ${inp("lang", t("f_lang"), { seg: [["ua", "UA"], ["ru", "RU"], ["pl", "PL"]] })}
@@ -352,6 +377,7 @@ function drawCard(body) {
       <section class="cl-card w-full"><h3>${t("g_viewed")}</h3><div id="clViewed"></div></section>
     </div>`;
   drawViewed();
+  drawLog();
   loadMatch();
   body.querySelectorAll("[data-f]").forEach((el) => {
     el.dataset.prev = el.value;
@@ -379,6 +405,62 @@ function drawCard(body) {
     CLS.id = null; CLS.c = null; clientsOpen();
   };
 }
+// ---------------------------------------------------------------- лента контактов
+const LG_KINDS = ["reply", "call", "sent", "show"];
+function lgWhen(w) {        // «2026-12-03T14:30» -> «ср, 3 дек., 14:30»
+  if (!w) return "";
+  const d = new Date(w.length > 10 ? w : w + "T12:00");
+  const day = d.toLocaleDateString(LOCALE[LANG], { weekday: "short", day: "numeric", month: "short" });
+  return w.length > 10 ? `${day}, ${w.slice(11, 16)}` : day;
+}
+async function lgAdd(kind, text, when, quiet) {
+  const c = CLS.c; if (!c) return;
+  try {
+    const r = await api("/api/client", { op: "contact", id: c.id, data: { kind, text: text || "", when: when || "" } });
+    CLS.c = r.client;
+    const i = CLS.list.findIndex((x) => x.id === c.id);
+    if (i >= 0) Object.assign(CLS.list[i], { silent: 0, status: r.client.status });
+    if ($("#clLog")) drawLog();
+    if ($("#clItems")) drawList();
+    if (!quiet) toast(t("saved"));
+  } catch (e) { toast(e.message, true); }
+}
+function drawLog() {
+  const c = CLS.c, box = $("#clLog"); if (!box || !c) return;
+  const log = c.log || [], open = CLS.logAll ? log : log.slice(0, 6);
+  const rows = open.map((e) => `<li class="lg-row lg-${e.kind}">
+      <span class="lg-k">${esc(t("lg_k_" + e.kind))}</span>
+      <span class="lg-t">${e.when ? `<b>${esc(lgWhen(e.when))}</b> ` : ""}${esc(e.text || "")}</span>
+      <time>${esc(new Date(e.at * 1000).toLocaleDateString(LOCALE[LANG], { day: "numeric", month: "short" }))}</time>
+      <button class="x" type="button" data-ldel="${e.id}" aria-label="×">×</button></li>`).join("");
+  const since = c.last_contact || c.created;
+  const sil = ["new", "search", "shows", "contract"].includes(c.status || "new") && since
+    ? Math.floor((Date.now() / 1000 - since) / 86400) : null;
+  box.innerHTML = `<h3>${t("g_log")}${sil >= 2 ? ` <span class="cl-silent">${esc(t("lg_silent", { n: sil }))}</span>` : ""}</h3>
+    <div class="lg-btns">${LG_KINDS.filter((k) => k !== "show").map((k) => `<button class="btn sm" type="button" data-lk="${k}">${t("lg_" + k)}</button>`).join("")}
+      <span class="lg-showbox"><button class="btn sm" type="button" data-lk="show">${t("lg_show")}</button>
+        <input class="pop-in" type="datetime-local" id="lgWhen" aria-label="${esc(t("lg_when"))}"></span></div>
+    <div class="lg-note"><input class="pop-in" id="lgText" placeholder="${esc(t("lg_note_ph"))}" maxlength="300">
+      <button class="btn sm" type="button" data-lk="note">${t("lg_save")}</button></div>
+    ${log.length ? `<ol class="lg-list">${rows}</ol>${!CLS.logAll && log.length > 6 ? `<button class="text-btn" type="button" id="lgMore">${t("lg_more", { n: log.length - 6 })}</button>` : ""}`
+      : `<p class="hint">${t("lg_empty")}</p>`}`;
+  box.onclick = async (e) => {
+    const b = e.target.closest("[data-lk]"), del = e.target.closest("[data-ldel]");
+    if (e.target.id === "lgMore") { CLS.logAll = true; return drawLog(); }
+    if (del) {
+      const r = await api("/api/client", { op: "contact_del", id: c.id, data: { eid: del.dataset.ldel } }).catch((err) => toast(err.message, true));
+      if (r) { CLS.c = r.client; drawLog(); }
+      return;
+    }
+    if (!b) return;
+    const k = b.dataset.lk, text = $("#lgText").value.trim(), when = $("#lgWhen").value;
+    if (k === "show" && !when) { $("#lgWhen").focus(); return toast(t("lg_need_when"), true); }
+    if (k === "note" && !text) { $("#lgText").focus(); return; }
+    await lgAdd(k, text, k === "show" ? when : "");
+  };
+  $("#lgText").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); box.querySelector("[data-lk=note]").click(); } };
+}
+
 function drawViewed() {
   const c = CLS.c, box = $("#clViewed");
   const rows = (c.viewed || []).map((o, i) => `<tr><td>${i + 1}</td><td>${esc(o.date)}</td><td>${o.link ? `<button class="link" type="button" data-vlink="${esc(o.link)}">${esc(o.address)}</button>` : esc(o.address)}</td>
@@ -509,7 +591,10 @@ function drawMessages(body) {
   body.querySelector(".msg-list").onclick = (e) => { const b = e.target.closest("[data-tpl]"); if (b) { CLS.tpl = b.dataset.tpl; drawMessages(body); } };
   $("#msgLang").onclick = (e) => { const b = e.target.closest("[data-l]"); if (b) { CLS.tplLang = b.dataset.l; drawMessages(body); } };
   body.querySelectorAll("[data-var]").forEach((el) => el.addEventListener("input", () => { CLS.vars[el.dataset.var] = el.value; paint(); }));
-  $("#msgCopy").onclick = async () => { await copyText(paint()); toast(t("msg_copied")); };
+  $("#msgCopy").onclick = async () => {
+    await copyText(paint()); toast(t("msg_copied"));
+    if (CLS.c && CLS.c.id) lgAdd("sent", t("lg_auto_tpl", { t: list[cur][0] }), "", true);
+  };
 }
 
 // ================================================================ калькулятор
@@ -775,8 +860,11 @@ function drawMatch() {
   };
   const cp = $("#mtCopy");
   if (cp) cp.onclick = async () => {
-    const txt = mtText(m.items.filter((x) => CLS.mpick.has(x.id)));
-    try { await navigator.clipboard.writeText(txt); toast(t("mt_copied")); } catch (err) { toast(err.message, true); }
+    const picked = m.items.filter((x) => CLS.mpick.has(x.id));
+    try { await navigator.clipboard.writeText(mtText(picked)); toast(t("mt_copied")); } catch (err) { return toast(err.message, true); }
+    // скопировал, чтобы отправить: в ленту контактов и в «показанные», чтобы не предлагать их снова
+    lgAdd("sent", t("lg_auto_match", { n: picked.length }) + ": " + picked.map((x) => [x.district, x.street].filter(Boolean).join(", ")).join("; "), "", true);
+    api("/api/match", { id: CLS.c.id, seen: picked.map((x) => x.id) }).catch(() => {});
   };
 }
 function mtText(list) {

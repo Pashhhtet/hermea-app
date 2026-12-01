@@ -62,6 +62,15 @@ def main():
             pg.click(".cl-item")
             pg.wait_for_timeout(1200)
             pg.screenshot(path=f"{OUT}/3_client.png")
+            if not pg.query_selector("#clLog [data-lk=reply]"):
+                errors.append("нет блока «Связь с клиентом»")
+            else:
+                pg.fill("#lgText", "всё в силе, ждёт варианты")
+                pg.click("#clLog [data-lk=reply]")
+                pg.wait_for_timeout(600)
+                if "всё в силе" not in (pg.inner_text("#clLog") or ""):
+                    errors.append("запись «Клиент ответил» не появилась в ленте")
+                pg.screenshot(path=f"{OUT}/3c_client_log.png")
             if not pg.query_selector("#clMatch .mt-row"):
                 errors.append("подбор не показал квартиры")
             # поле «Комнаты» со списком: выбор «3 комнаты» убирает двушки из подбора
@@ -99,6 +108,11 @@ def main():
                 errors.append("язык текстов не переключился на английский")
             pg.screenshot(path=f"{OUT}/5c_owner_en.png")
             pg.select_option("#owTl", "pl")
+            pg.click("#modes [data-mode=today]")
+            pg.wait_for_timeout(1200)
+            pg.screenshot(path=f"{OUT}/7_today.png")
+            if not pg.query_selector("#todayTab .td-wrap"):
+                errors.append("экран «Сегодня» не открылся")
             pg.keyboard.press("Control+2")
             pg.wait_for_timeout(500)
             if "СВК" not in pg.title():

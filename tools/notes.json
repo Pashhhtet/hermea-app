@@ -1,202 +1,207 @@
 {
- "1.2.0": {
-  "ru": "Новая вкладка «СВК»: счётчики за день, журнал, отчёт в один клик и таблица недели и месяца. Плавные анимации, приближение фото.",
-  "uk": "Нова вкладка «СВК»: лічильники за день, журнал, звіт в один клік і таблиця тижня та місяця. Плавні анімації, наближення фото.",
-  "pl": "Nowa karta „Raport”: liczniki dnia, dziennik, raport jednym kliknięciem oraz tabela tygodnia i miesiąca. Płynne animacje, przybliżanie zdjęć."
- },
- "1.3.0": {
-  "ru": "Новая обработка фото: стены строго вертикальные даже со снимков с телефона, светлый чистый белый без желтизны, тени подняты, окна не выбиты. Тень под логотипом меньше. В настройках можно уменьшить или увеличить интерфейс.",
-  "uk": "Нова обробка фото: стіни строго вертикальні навіть зі знімків з телефона, світлий чистий білий без жовтизни, тіні підняті, вікна не вибиті. Тінь під логотипом менша. У налаштуваннях можна зменшити або збільшити інтерфейс.",
-  "pl": "Nowa obróbka zdjęć: ściany idealnie pionowe nawet ze zdjęć z telefonu, jasna czysta biel bez żółci, rozjaśnione cienie, okna nieprzepalone. Mniejszy cień pod logo. W ustawieniach można zmniejszyć lub powiększyć interfejs."
- },
- "1.3.1": {
-  "ru": "Выравнивание стало бережным: фото больше не приближается, мебель не растягивается, чёткость как в оригинале. Свет и цвет как в 1.3.",
-  "uk": "Вирівнювання стало дбайливим: фото більше не наближається, меблі не розтягуються, чіткість як в оригіналі. Світло й колір як у 1.3.",
-  "pl": "Prostowanie jest teraz delikatne: zdjęcie się nie przybliża, meble się nie rozciągają, ostrość jak w oryginale. Światło i kolor jak w 1.3."
- },
- "1.4.0": {
-  "ru": "Новые вкладки «Клиенты» и «Рынок»: карточка клиента, договор о сотрудничестве в PDF одной кнопкой, сообщения по скриптам Hermea, калькулятор заселения, цены аренды по районам Варшавы. В поисках видно «дороже рынка» и снижение цены.",
-  "uk": "Нові вкладки «Клієнти» і «Ринок»: картка клієнта, договір про співпрацю в PDF однією кнопкою, повідомлення за скриптами Hermea, калькулятор заселення, ціни оренди по районах Варшави. У пошуках видно «дорожче ринку» і зниження ціни.",
-  "pl": "Nowe karty „Klienci” i „Rynek”: karta klienta, umowa współpracy w PDF jednym kliknięciem, wiadomości według skryptów Hermea, kalkulator wprowadzenia, ceny najmu w dzielnicach Warszawy. W wyszukiwaniach widać „drożej niż rynek” i obniżki cen."
- },
- "1.4.1": {
-  "ru": "Hermea больше не открывается через Терминал: папка «Hermea Photo» один раз переезжает в домашнюю папку, на рабочем столе остаётся ссылка на неё. Всё внутри остаётся как было.",
-  "uk": "Hermea більше не відкривається через Термінал: папка «Hermea Photo» один раз переїжджає в домашню папку, на робочому столі лишається посилання на неї. Усе всередині лишається як було.",
-  "pl": "Hermea nie otwiera się już przez Terminal: folder „Hermea Photo” jednorazowo przenosi się do folderu domowego, a na biurku zostaje do niego skrót. Zawartość się nie zmienia."
- },
- "1.4.2": {
-  "ru": "Hermea открывается без Терминала и на Mac с чипом M.",
-  "uk": "Hermea відкривається без Термінала і на Mac з чипом M.",
-  "pl": "Hermea otwiera się bez Terminala także na Macu z procesorem M."
- },
- "1.4.3": {
-  "ru": "Повторный клик по значку Hermea больше не выдаёт «программа не отвечает».",
-  "uk": "Повторний клік по значку Hermea більше не видає «програма не відповідає».",
-  "pl": "Ponowne kliknięcie ikony Hermea nie pokazuje już „program nie odpowiada”."
- },
- "1.4.4": {
-  "ru": "Обработка фото стала естественнее: без пересвета и «выжженного» белого, без зерна, меньше обрезки по краям — качество как у оригинала.",
-  "uk": "Обробка фото природніша: без пересвіту й «випаленого» білого, без зерна, менше обрізки по краях — якість як в оригіналу.",
-  "pl": "Naturalniejsza obróbka zdjęć: bez prześwietlenia i „wypalonej” bieli, bez ziarna, mniej przycinania krawędzi — jakość jak w oryginale."
- },
- "1.4.5": {
-  "ru": "Чистые стены и потолок: убраны «квадратики» и пятна сжатия на ровном белом фоне, фактура дерева и ткани сохраняется.",
-  "uk": "Чисті стіни й стеля: прибрано «квадратики» та плями стиснення на рівному білому фоні, фактура дерева й тканини зберігається.",
-  "pl": "Czyste ściany i sufit: usunięte „kwadraty” i plamy kompresji na gładkim białym tle, faktura drewna i tkanin zostaje."
- },
- "1.5.0": {
-  "ru": "Новая вкладка «Собственники»: частные объявления Otodom по всей Варшаве с оценкой, кому агент нужнее всего (долго висит, снижали цену, дороже рынка, слабое объявление). Скрипт звонка на польском, ответы на возражения, статусы и заметки.",
-  "uk": "Нова вкладка «Власники»: приватні оголошення Otodom по всій Варшаві з оцінкою, кому агент потрібен найбільше (довго висить, знижували ціну, дорожче ринку, слабке оголошення). Скрипт дзвінка польською, відповіді на заперечення, статуси й нотатки.",
-  "pl": "Nowa karta „Właściciele”: prywatne ogłoszenia z Otodom w całej Warszawie z oceną, komu agent jest najbardziej potrzebny (długo wisi, obniżana cena, drożej niż rynek, słabe ogłoszenie). Skrypt rozmowy, odpowiedzi na obiekcje, statusy i notatki."
- },
- "1.5.1": {
-  "ru": "Собственники: добавлены Praga-Południe и Praga-Północ, точнее оценка (сравнение с рынком по числу комнат, «давно пустует», компании с десятками объявлений). Рынок теперь тоже собирает обе Праги.",
-  "uk": "Власники: додано Praga-Południe і Praga-Północ, точніша оцінка (порівняння з ринком за кількістю кімнат, «давно пустує», компанії з десятками оголошень). Ринок тепер теж збирає обидві Праги.",
-  "pl": "Właściciele: dodane Praga-Południe i Praga-Północ, dokładniejsza ocena (porównanie z rynkiem wg liczby pokoi, „długo puste”, firmy z dziesiątkami ogłoszeń). Rynek też zbiera teraz obie Pragi."
- },
- "1.5.2": {
-  "ru": "Собственники: фильтр по цене (до 4 000 / 6 000 / 8 000 zł или дороже).",
-  "uk": "Власники: фільтр за ціною (до 4 000 / 6 000 / 8 000 zł або дорожче).",
-  "pl": "Właściciele: filtr ceny (do 4 000 / 6 000 / 8 000 zł lub drożej)."
- },
- "1.5.3": {
-  "ru": "Telegram подключается сам: достаточно вставить токен и написать боту /start, программа сама найдёт чат за 10 секунд (без «Проверить Telegram.command»).",
-  "uk": "Telegram підключається сам: достатньо вставити токен і написати боту /start, програма сама знайде чат за 10 секунд.",
-  "pl": "Telegram łączy się sam: wystarczy wkleić token i napisać do bota /start, program sam znajdzie czat w 10 sekund."
- },
- "1.5.4": {
-  "ru": "Скрипт звонка собственнику: в условиях указано 50% одного czynszu + 23% VAT.",
-  "uk": "Скрипт дзвінка власнику: в умовах вказано 50% одного czynszu + 23% VAT.",
-  "pl": "Skrypt rozmowy z właścicielem: w warunkach 50% jednego czynszu + 23% VAT."
- },
- "1.5.5": {
-  "ru": "Переключатель «Без комиссии» рядом со ссылкой: в описании сверху появится строка «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (и в Telegram). Действует только на ссылки, которые добавляешь сейчас. Квартиры согласившихся собственников отмечаются так автоматически.",
-  "uk": "Перемикач «Без комісії» біля посилання: в описі зверху з'явиться рядок «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (і в Telegram). Діє лише на посилання, які додаєш зараз. Квартири власників, що погодилися, позначаються так автоматично.",
-  "pl": "Przełącznik „Bez prowizji” przy linku: na górze opisu pojawi się linia «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (także w Telegramie). Działa tylko dla linków dodawanych teraz. Mieszkania właścicieli, którzy się zgodzili, są oznaczane automatycznie."
- },
- "1.5.6": {
-  "ru": "Белые стены и потолок без цветных пятен и «островов»: цветокоррекция теперь считается без промежуточного округления, плавные переходы остаются плавными.",
-  "uk": "Білі стіни й стеля без кольорових плям і «островів»: кольорокорекція тепер рахується без проміжного округлення, плавні переходи лишаються плавними.",
-  "pl": "Białe ściany i sufit bez kolorowych plam i „wysp”: korekcja kolorów liczona bez pośredniego zaokrąglania, płynne przejścia zostają płynne."
- },
- "1.5.7": {
-  "ru": "Исправлено: метка снижения цены («−200 zł») в «Слежу за поиском» разрасталась в зелёный экран на всё окно.",
-  "uk": "Виправлено: мітка зниження ціни («−200 zł») у «Стежу за пошуком» розросталася в зелений екран на все вікно.",
-  "pl": "Poprawka: znacznik obniżki ceny („−200 zł”) w obserwowanych wyszukiwaniach rozrastał się w zielony ekran na całe okno."
- },
- "1.5.8": {
-  "ru": "Логотип без тёмной тени-пятна за знаком, осталась только тонкая тень по контуру букв.",
-  "uk": "Логотип без темної тіні-плями за знаком, лишилася тільки тонка тінь по контуру літер.",
-  "pl": "Logo bez ciemnej plamy cienia za znakiem, został tylko cienki cień wokół liter."
- },
- "1.5.9": {
-  "ru": "Для квартир «Без комиссии» программа сама пишет длинное объявление на польском для Otodom/OLX (заголовок, описание, оснащение, условия). Оно лежит в карточке квартиры в блоке «Текст для Otodom» с кнопкой копирования и в файле opis_otodom.txt. В Telegram не уходит.",
-  "uk": "Для квартир «Без комісії» програма сама пише довге оголошення польською для Otodom/OLX. Воно в картці квартири, блок «Текст для Otodom», з кнопкою копіювання, і у файлі opis_otodom.txt. У Telegram не надсилається.",
-  "pl": "Dla mieszkań „Bez prowizji” program sam pisze długie ogłoszenie po polsku na Otodom/OLX. Jest w karcie mieszkania w bloku „Tekst na Otodom” z przyciskiem kopiowania i w pliku opis_otodom.txt. Nie trafia do Telegrama."
- },
- "1.6.0": {
-  "ru": "Уведомления теперь показывает само окно Hermea: клик по уведомлению открывает новую квартиру в поиске (или готовую квартиру), а не «Редактор скриптов». При первом клике в окне Chrome спросит разрешение на уведомления — нажми «Разрешить».",
-  "uk": "Сповіщення тепер показує саме вікно Hermea: клік відкриває нову квартиру в пошуку (або готову квартиру), а не «Редактор скриптів». При першому кліку у вікні Chrome спитає дозвіл на сповіщення — натисни «Дозволити».",
-  "pl": "Powiadomienia pokazuje teraz samo okno Hermea: kliknięcie otwiera nowe mieszkanie w wyszukiwaniu (albo gotowe mieszkanie), a nie „Edytor skryptów”. Przy pierwszym kliknięciu Chrome zapyta o zgodę na powiadomienia — kliknij „Zezwól”."
- },
- "1.6.1": {
-  "ru": "«Слежу за поиском»: новые квартиры всегда первыми и в золотой рамке. Если новая от агентства и её прячет фильтр «Только собственники», над карточками это написано и есть кнопка «Показать все».",
-  "uk": "«Стежу за пошуком»: нові квартири завжди першими й у золотій рамці. Якщо нова від агентства і її ховає фільтр «Тільки власники», над картками це написано і є кнопка «Показати всі».",
-  "pl": "Obserwowane wyszukiwania: nowe mieszkania zawsze na początku i w złotej ramce. Jeśli nowe jest od agencji i ukrywa je filtr „Tylko właściciele”, pojawia się informacja i przycisk „Pokaż wszystkie”."
- },
- "1.6.2": {
-  "ru": "«Слежу за поиском»: дубли одного объявления схлопываются, перевыставленная квартира больше не считается «новой»; метки на фото переносятся и не наезжают друг на друга; кнопки в карточке не обрезаются; вместо пустого фото — логотип.",
-  "uk": "«Стежу за пошуком»: дублі одного оголошення об'єднуються, перевиставлена квартира більше не вважається «новою»; мітки на фото переносяться й не налазять одна на одну; кнопки в картці не обрізаються.",
-  "pl": "Obserwowane wyszukiwania: duplikaty ogłoszenia są łączone, ponownie wystawione mieszkanie nie jest już „nowe”; etykiety na zdjęciu się zawijają i nie nachodzą na siebie; przyciski w karcie nie są ucinane."
- },
- "1.6.3": {
-  "ru": "«Слежу за поиском»: новые квартиры в отдельном блоке «Новые» в самом верху, ниже — «Уже просмотренные».",
-  "uk": "«Стежу за пошуком»: нові квартири в окремому блоці «Нові» на самому верху, нижче — «Вже переглянуті».",
-  "pl": "Obserwowane wyszukiwania: nowe mieszkania w osobnym bloku „Nowe” na samej górze, niżej „Już przejrzane”."
- },
- "1.7.0": {
-  "ru": "«Собственники» → «Перезвоны»: вставь ссылку (можно сразу с телефоном и «в пятницу перезвонить») — квартира, телефон и дата сохраняются. В нужный день в 9:30 приходит напоминание, на вкладке видно, скольким перезвонить сегодня. Поиск по номеру: когда звонят, набери цифры и увидишь, что за квартира.",
-  "uk": "«Власники» → «Передзвони»: встав посилання (можна одразу з телефоном і «в п'ятницю передзвонити») — квартира, телефон і дата зберігаються. У потрібний день о 9:30 приходить нагадування. Пошук за номером: коли дзвонять, набери цифри й побачиш, що за квартира.",
-  "pl": "„Właściciele” → „Oddzwonić”: wklej link (od razu z telefonem i np. „w piątek oddzwonić”) — mieszkanie, telefon i data się zapisują. W dany dzień o 9:30 przychodzi przypomnienie. Szukanie po numerze: gdy ktoś dzwoni, wpisz cyfry i zobaczysz, które to mieszkanie."
- },
- "1.7.1": {
-  "ru": "Исправлена вёрстка: кнопки лидов и публикаций в СВК больше не обрезаны, экран «Клиенты» снова ровный. Мелочи: приветствие в СВК, ⌘1…⌘5 (Ctrl+1…5) для вкладок, в заголовке окна видно вкладку и сколько перезвонов на сегодня, понятный пустой экран «Перезвонов», тонкие полосы прокрутки.",
-  "uk": "Виправлено верстку: кнопки лідів і публікацій у СВК більше не обрізані, екран «Клієнти» знову рівний. Дрібниці: привітання в СВК, ⌘1…⌘5 (Ctrl+1…5) для вкладок, у заголовку вікна видно вкладку і скільки передзвонів на сьогодні, зрозумілий порожній екран «Передзвонів», тонкі смуги прокрутки.",
-  "pl": "Poprawiony układ: przyciski leadów i publikacji w raporcie nie są już ucięte, ekran «Klienci» znów równy. Drobiazgi: powitanie w raporcie, ⌘1…⌘5 (Ctrl+1…5) do zakładek, w tytule okna widać zakładkę i liczbę oddzwonień na dziś, czytelny pusty ekran oddzwonień, cienkie paski przewijania."
- },
- "1.7.2": {
-  "ru": "Список клиентов слева теперь на всю высоту окна при любом масштабе интерфейса. Шапка СВК снова в одну строку. Заголовок окна больше не сбрасывается.",
-  "uk": "Список клієнтів ліворуч тепер на всю висоту вікна за будь-якого масштабу інтерфейсу. Шапка СВК знову в один рядок. Заголовок вікна більше не скидається.",
-  "pl": "Lista klientów po lewej sięga teraz do dołu okna przy każdej skali interfejsu. Nagłówek raportu znów w jednym wierszu. Tytuł okna już się nie resetuje."
- },
- "1.8.0": {
-  "ru": "Подбор квартир: в карточке клиента появился блок «Подходящие квартиры» по его бюджету, районам и комнатам, с отметкой новых и готовым текстом подборки на языке клиента. «Собственники» теперь и с OLX, есть статистика звонков за неделю и готовые SMS собственнику на польском. Утром одно уведомление: перезвоны, новые квартиры, сильные собственники и подбор для клиентов.",
-  "uk": "Добірка квартир: у картці клієнта з'явився блок «Підходящі квартири» за його бюджетом, районами і кімнатами, з позначкою нових і готовим текстом добірки мовою клієнта. «Власники» тепер і з OLX, є статистика дзвінків за тиждень і готові SMS власнику польською. Зранку одне сповіщення: передзвони, нові квартири, сильні власники і добірка для клієнтів.",
-  "pl": "Dobór mieszkań: w karcie klienta jest blok «Pasujące mieszkania» według budżetu, dzielnic i liczby pokoi, z oznaczeniem nowych i gotowym tekstem w języku klienta. «Właściciele» także z OLX, statystyka telefonów z tygodnia i gotowe SMS do właściciela. Rano jedno powiadomienie: oddzwonienia, nowe mieszkania, mocni właściciele i dobór dla klientów."
- },
- "1.8.1": {
-  "ru": "OLX: «платит за поднятие» теперь только при платном поднятии. Статистика звонков не мигает во время обновления списка.",
-  "uk": "OLX: «платить за підняття» тепер лише при платному піднятті. Статистика дзвінків не блимає під час оновлення списку.",
-  "pl": "OLX: «płaci za podbicie» tylko przy płatnym podbiciu. Statystyka telefonów nie miga podczas odświeżania listy."
- },
- "1.9.0": {
-  "ru": "Порядок в коде и защита от ошибок: Hermea больше не закрывается сама после сна Мака, старые копии обновлений не копятся, неверный запрос не роняет программу. Окно разложено по понятным файлам, перед каждым обновлением программа сама проверяет все вкладки и переводы. Кнопки «Откуда лид» больше не вылезают за край.",
-  "uk": "Лад у коді й захист від помилок: Hermea більше не закривається сама після сну Mac, старі копії оновлень не накопичуються, неправильний запит не валить програму. Вікно розкладено по зрозумілих файлах, перед кожним оновленням програма сама перевіряє всі вкладки й переклади. Кнопки «Звідки лід» більше не вилазять за край.",
-  "pl": "Porządek w kodzie i ochrona przed błędami: Hermea nie zamyka się już sama po uśpieniu Maca, stare kopie aktualizacji się nie gromadzą, błędne zapytanie nie zawiesza programu. Okno podzielone na czytelne pliki, przed każdą aktualizacją program sam sprawdza wszystkie zakładki i tłumaczenia. Przyciski «Skąd lead» nie wychodzą już poza ramkę."
- },
- "1.10.0": {
-  "ru": "Новый переключатель «Другое агентство» рядом с «Без комиссии»: программа сама находит логотип агентства, который стоит на всех фото объявления, и стирает его. Работает и для ссылок, и для своих фото, нужно хотя бы 3 фото.",
-  "uk": "Новий перемикач «Інша агенція» поруч із «Без комісії»: програма сама знаходить логотип агенції, який стоїть на всіх фото оголошення, і стирає його. Працює і для посилань, і для своїх фото, потрібно хоча б 3 фото.",
-  "pl": "Nowy przełącznik «Inna agencja» obok «Bez prowizji»: program sam znajduje logo agencji, które jest na wszystkich zdjęciach ogłoszenia, i je usuwa. Działa dla linków i własnych zdjęć, potrzebne co najmniej 3 zdjęcia."
- },
- "1.10.1": {
-  "ru": "Повторный клик по значку Hermea больше не открывает новое окно: уже открытое окно разворачивается и выходит на передний план. На Маке при первом разе система может спросить разрешение управлять Chrome — нажми «Разрешить».",
-  "uk": "Повторний клік по значку Hermea більше не відкриває нове вікно: уже відкрите вікно розгортається й виходить на передній план. На Mac першого разу система може спитати дозвіл керувати Chrome — натисни «Дозволити».",
-  "pl": "Ponowne kliknięcie ikony Hermea nie otwiera już nowego okna: otwarte okno rozwija się i wychodzi na wierzch. Na Macu za pierwszym razem system może zapytać o zgodę na sterowanie Chrome — kliknij «Zezwól»."
- },
- "1.11.0": {
-  "ru": "В запросе клиента новое поле «Комнаты». У полей запроса есть выпадающие списки (комнаты, тип, районы, кто будет жить, животные, срок и другие), но можно вписать и своё. Районы из списка добавляются через запятую. Подбор квартир учитывает комнаты в первую очередь.",
-  "uk": "У запиті клієнта нове поле «Кімнати». У полів запиту є випадні списки (кімнати, тип, райони, хто житиме, тварини, термін та інші), але можна вписати й своє. Райони зі списку додаються через кому. Добірка квартир враховує кімнати в першу чергу.",
-  "pl": "W zapytaniu klienta nowe pole «Pokoje». Pola zapytania mają listy rozwijane (pokoje, rodzaj, dzielnice, kto zamieszka, zwierzęta, okres i inne), ale można wpisać własne. Dzielnice z listy dodają się po przecinku. Dobór mieszkań uwzględnia liczbę pokoi w pierwszej kolejności."
- },
- "1.12.0": {
-  "ru": "Собственники: программа ищет ту же квартиру у агентств на Otodom и OLX. В карточке видно, работает ли собственник с агентствами, у каких агентств уже есть квартира (со ссылками) и не выставили ли её уже мы. «Те же фото» значит точно та же квартира; «улица, этаж и площадь те же» стоит сверить по ссылке. Лучшие кандидаты проверяются сами раз в день, любого можно проверить кнопкой «Найти у агентств».",
-  "uk": "Власники: програма шукає ту саму квартиру в агентств на Otodom і OLX. У картці видно, чи працює власник з агентствами, в яких агентств уже є квартира (з посиланнями) і чи не виставили її вже ми. «Ті самі фото» означає точно ту саму квартиру; «вулиця, поверх і площа ті самі» варто звірити за посиланням. Найкращі кандидати перевіряються самі раз на день, будь-кого можна перевірити кнопкою «Знайти в агентств».",
-  "pl": "Właściciele: program szuka tego samego mieszkania u biur na Otodom i OLX. W karcie widać, czy właściciel współpracuje z biurami, które biura już mają to mieszkanie (z linkami) i czy nie wystawiliśmy go już my. „Te same zdjęcia” oznacza na pewno to samo mieszkanie; „ta sama ulica, piętro i metraż” warto porównać przez link. Najlepsi kandydaci są sprawdzani sami raz dziennie, każdego można sprawdzić przyciskiem „Znajdź u biur”."
- },
- "1.12.1": {
-  "ru": "Поиск квартир собственников у агентств точнее для объявлений, собранных до обновления: при следующем сборе они проверяются заново по трём фото и этажу.",
-  "uk": "Пошук квартир власників в агентств точніший для оголошень, зібраних до оновлення: під час наступного збору вони перевіряються знову за трьома фото і поверхом.",
-  "pl": "Wyszukiwanie mieszkań właścicieli u biur jest dokładniejsze dla ogłoszeń zebranych przed aktualizacją: przy następnym zbieraniu są sprawdzane ponownie po trzech zdjęciach i piętrze."
- },
- "1.13.0": {
-  "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
-  "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
-  "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
- },
- "1.14.0": {
-  "ru": "Собственники: скрипт звонка по семинару. В карточке цифры простоя (сколько потеряно, цена дня и недели, сколько дней простоя равны комиссии), новый скрипт с вопросом «как давно сдаёте», VAT и 70–100%, возражения с семинара, кнопки «перезвонить через неделю» и «сдал сам, договор до…» (напомнит за месяц).",
-  "uk": "Власники: скрипт дзвінка за семінаром. У картці цифри простою (скільки втрачено, ціна дня й тижня, скільки днів простою дорівнюють комісії), новий скрипт із питанням «як давно здаєте», VAT і 70–100%, заперечення з семінару, кнопки «передзвонити через тиждень» і «здав сам, договір до…» (нагадає за місяць).",
-  "pl": "Właściciele: skrypt rozmowy według szkolenia. W karcie liczby przestoju (ile stracone, koszt dnia i tygodnia, ile dni przestoju to prowizja), nowy skrypt z pytaniem „od jak dawna wynajmuje”, VAT i 70–100%, obiekcje ze szkolenia, przyciski „oddzwonić za tydzień” i „wynajął sam, umowa do…” (przypomni miesiąc wcześniej)."
- },
- "1.14.1": {
-  "ru": "Собственники: список «Язык текстов» рядом с «Имя в скрипте». Скрипт звонка, SMS и ответы на возражения можно получить на польском, украинском, русском или английском. Выбор запоминается.",
-  "uk": "Власники: список «Мова текстів» поруч з «Ім'я в скрипті». Скрипт дзвінка, SMS і відповіді на заперечення можна отримати польською, українською, російською або англійською. Вибір запам'ятовується.",
-  "pl": "Właściciele: lista „Język tekstów” obok „Imię w skrypcie”. Skrypt rozmowy, SMS i odpowiedzi na obiekcje po polsku, ukraińsku, rosyjsku lub angielsku. Wybór jest zapamiętywany."
- },
- "1.15.0": {
-  "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
-  "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
-  "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
- },
- "1.15.1": {
-  "ru": "Надёжность: если файл с клиентами, перезвонами, СВК или собственниками испортится, программа больше не сотрёт его молча, а сохранит копию рядом и покажет предупреждение. Настройки сохраняются безопасно. Если обновление оборвётся, старые файлы вернутся сами.",
-  "uk": "Надійність: якщо файл із клієнтами, передзвонами, СВК чи власниками зіпсується, програма більше не зітре його мовчки, а збереже копію поруч і покаже попередження. Налаштування зберігаються безпечно. Якщо оновлення обірветься, старі файли повернуться самі.",
-  "pl": "Niezawodność: jeśli plik z klientami, oddzwonieniami, SVK lub właścicielami się uszkodzi, program nie usunie go po cichu, tylko zapisze kopię obok i pokaże ostrzeżenie. Ustawienia zapisują się bezpiecznie. Jeśli aktualizacja się przerwie, stare pliki wrócą same."
- },
- "1.16.0": {
-  "ru": "Внутренняя перестройка кода, чтобы его было проще читать и править: сервер окна, обработка фото, Telegram и тексты разнесены по отдельным файлам. Для работы ничего не меняется.",
-  "uk": "Внутрішня перебудова коду, щоб його було простіше читати й правити: сервер вікна, обробка фото, Telegram і тексти рознесені по окремих файлах. Для роботи нічого не змінюється.",
-  "pl": "Wewnętrzna przebudowa kodu, żeby łatwiej go czytać i poprawiać: serwer okna, obróbka zdjęć, Telegram i teksty w osobnych plikach. W pracy nic się nie zmienia."
- }
+  "1.2.0": {
+    "ru": "Новая вкладка «СВК»: счётчики за день, журнал, отчёт в один клик и таблица недели и месяца. Плавные анимации, приближение фото.",
+    "uk": "Нова вкладка «СВК»: лічильники за день, журнал, звіт в один клік і таблиця тижня та місяця. Плавні анімації, наближення фото.",
+    "pl": "Nowa karta „Raport”: liczniki dnia, dziennik, raport jednym kliknięciem oraz tabela tygodnia i miesiąca. Płynne animacje, przybliżanie zdjęć."
+  },
+  "1.3.0": {
+    "ru": "Новая обработка фото: стены строго вертикальные даже со снимков с телефона, светлый чистый белый без желтизны, тени подняты, окна не выбиты. Тень под логотипом меньше. В настройках можно уменьшить или увеличить интерфейс.",
+    "uk": "Нова обробка фото: стіни строго вертикальні навіть зі знімків з телефона, світлий чистий білий без жовтизни, тіні підняті, вікна не вибиті. Тінь під логотипом менша. У налаштуваннях можна зменшити або збільшити інтерфейс.",
+    "pl": "Nowa obróbka zdjęć: ściany idealnie pionowe nawet ze zdjęć z telefonu, jasna czysta biel bez żółci, rozjaśnione cienie, okna nieprzepalone. Mniejszy cień pod logo. W ustawieniach można zmniejszyć lub powiększyć interfejs."
+  },
+  "1.3.1": {
+    "ru": "Выравнивание стало бережным: фото больше не приближается, мебель не растягивается, чёткость как в оригинале. Свет и цвет как в 1.3.",
+    "uk": "Вирівнювання стало дбайливим: фото більше не наближається, меблі не розтягуються, чіткість як в оригіналі. Світло й колір як у 1.3.",
+    "pl": "Prostowanie jest teraz delikatne: zdjęcie się nie przybliża, meble się nie rozciągają, ostrość jak w oryginale. Światło i kolor jak w 1.3."
+  },
+  "1.4.0": {
+    "ru": "Новые вкладки «Клиенты» и «Рынок»: карточка клиента, договор о сотрудничестве в PDF одной кнопкой, сообщения по скриптам Hermea, калькулятор заселения, цены аренды по районам Варшавы. В поисках видно «дороже рынка» и снижение цены.",
+    "uk": "Нові вкладки «Клієнти» і «Ринок»: картка клієнта, договір про співпрацю в PDF однією кнопкою, повідомлення за скриптами Hermea, калькулятор заселення, ціни оренди по районах Варшави. У пошуках видно «дорожче ринку» і зниження ціни.",
+    "pl": "Nowe karty „Klienci” i „Rynek”: karta klienta, umowa współpracy w PDF jednym kliknięciem, wiadomości według skryptów Hermea, kalkulator wprowadzenia, ceny najmu w dzielnicach Warszawy. W wyszukiwaniach widać „drożej niż rynek” i obniżki cen."
+  },
+  "1.4.1": {
+    "ru": "Hermea больше не открывается через Терминал: папка «Hermea Photo» один раз переезжает в домашнюю папку, на рабочем столе остаётся ссылка на неё. Всё внутри остаётся как было.",
+    "uk": "Hermea більше не відкривається через Термінал: папка «Hermea Photo» один раз переїжджає в домашню папку, на робочому столі лишається посилання на неї. Усе всередині лишається як було.",
+    "pl": "Hermea nie otwiera się już przez Terminal: folder „Hermea Photo” jednorazowo przenosi się do folderu domowego, a na biurku zostaje do niego skrót. Zawartość się nie zmienia."
+  },
+  "1.4.2": {
+    "ru": "Hermea открывается без Терминала и на Mac с чипом M.",
+    "uk": "Hermea відкривається без Термінала і на Mac з чипом M.",
+    "pl": "Hermea otwiera się bez Terminala także na Macu z procesorem M."
+  },
+  "1.4.3": {
+    "ru": "Повторный клик по значку Hermea больше не выдаёт «программа не отвечает».",
+    "uk": "Повторний клік по значку Hermea більше не видає «програма не відповідає».",
+    "pl": "Ponowne kliknięcie ikony Hermea nie pokazuje już „program nie odpowiada”."
+  },
+  "1.4.4": {
+    "ru": "Обработка фото стала естественнее: без пересвета и «выжженного» белого, без зерна, меньше обрезки по краям — качество как у оригинала.",
+    "uk": "Обробка фото природніша: без пересвіту й «випаленого» білого, без зерна, менше обрізки по краях — якість як в оригіналу.",
+    "pl": "Naturalniejsza obróbka zdjęć: bez prześwietlenia i „wypalonej” bieli, bez ziarna, mniej przycinania krawędzi — jakość jak w oryginale."
+  },
+  "1.4.5": {
+    "ru": "Чистые стены и потолок: убраны «квадратики» и пятна сжатия на ровном белом фоне, фактура дерева и ткани сохраняется.",
+    "uk": "Чисті стіни й стеля: прибрано «квадратики» та плями стиснення на рівному білому фоні, фактура дерева й тканини зберігається.",
+    "pl": "Czyste ściany i sufit: usunięte „kwadraty” i plamy kompresji na gładkim białym tle, faktura drewna i tkanin zostaje."
+  },
+  "1.5.0": {
+    "ru": "Новая вкладка «Собственники»: частные объявления Otodom по всей Варшаве с оценкой, кому агент нужнее всего (долго висит, снижали цену, дороже рынка, слабое объявление). Скрипт звонка на польском, ответы на возражения, статусы и заметки.",
+    "uk": "Нова вкладка «Власники»: приватні оголошення Otodom по всій Варшаві з оцінкою, кому агент потрібен найбільше (довго висить, знижували ціну, дорожче ринку, слабке оголошення). Скрипт дзвінка польською, відповіді на заперечення, статуси й нотатки.",
+    "pl": "Nowa karta „Właściciele”: prywatne ogłoszenia z Otodom w całej Warszawie z oceną, komu agent jest najbardziej potrzebny (długo wisi, obniżana cena, drożej niż rynek, słabe ogłoszenie). Skrypt rozmowy, odpowiedzi na obiekcje, statusy i notatki."
+  },
+  "1.5.1": {
+    "ru": "Собственники: добавлены Praga-Południe и Praga-Północ, точнее оценка (сравнение с рынком по числу комнат, «давно пустует», компании с десятками объявлений). Рынок теперь тоже собирает обе Праги.",
+    "uk": "Власники: додано Praga-Południe і Praga-Północ, точніша оцінка (порівняння з ринком за кількістю кімнат, «давно пустує», компанії з десятками оголошень). Ринок тепер теж збирає обидві Праги.",
+    "pl": "Właściciele: dodane Praga-Południe i Praga-Północ, dokładniejsza ocena (porównanie z rynkiem wg liczby pokoi, „długo puste”, firmy z dziesiątkami ogłoszeń). Rynek też zbiera teraz obie Pragi."
+  },
+  "1.5.2": {
+    "ru": "Собственники: фильтр по цене (до 4 000 / 6 000 / 8 000 zł или дороже).",
+    "uk": "Власники: фільтр за ціною (до 4 000 / 6 000 / 8 000 zł або дорожче).",
+    "pl": "Właściciele: filtr ceny (do 4 000 / 6 000 / 8 000 zł lub drożej)."
+  },
+  "1.5.3": {
+    "ru": "Telegram подключается сам: достаточно вставить токен и написать боту /start, программа сама найдёт чат за 10 секунд (без «Проверить Telegram.command»).",
+    "uk": "Telegram підключається сам: достатньо вставити токен і написати боту /start, програма сама знайде чат за 10 секунд.",
+    "pl": "Telegram łączy się sam: wystarczy wkleić token i napisać do bota /start, program sam znajdzie czat w 10 sekund."
+  },
+  "1.5.4": {
+    "ru": "Скрипт звонка собственнику: в условиях указано 50% одного czynszu + 23% VAT.",
+    "uk": "Скрипт дзвінка власнику: в умовах вказано 50% одного czynszu + 23% VAT.",
+    "pl": "Skrypt rozmowy z właścicielem: w warunkach 50% jednego czynszu + 23% VAT."
+  },
+  "1.5.5": {
+    "ru": "Переключатель «Без комиссии» рядом со ссылкой: в описании сверху появится строка «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (и в Telegram). Действует только на ссылки, которые добавляешь сейчас. Квартиры согласившихся собственников отмечаются так автоматически.",
+    "uk": "Перемикач «Без комісії» біля посилання: в описі зверху з'явиться рядок «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (і в Telegram). Діє лише на посилання, які додаєш зараз. Квартири власників, що погодилися, позначаються так автоматично.",
+    "pl": "Przełącznik „Bez prowizji” przy linku: na górze opisu pojawi się linia «🔥 БЕЗ КОМІСІЇ ДЛЯ ОРЕНДАРЯ 🔥» (także w Telegramie). Działa tylko dla linków dodawanych teraz. Mieszkania właścicieli, którzy się zgodzili, są oznaczane automatycznie."
+  },
+  "1.5.6": {
+    "ru": "Белые стены и потолок без цветных пятен и «островов»: цветокоррекция теперь считается без промежуточного округления, плавные переходы остаются плавными.",
+    "uk": "Білі стіни й стеля без кольорових плям і «островів»: кольорокорекція тепер рахується без проміжного округлення, плавні переходи лишаються плавними.",
+    "pl": "Białe ściany i sufit bez kolorowych plam i „wysp”: korekcja kolorów liczona bez pośredniego zaokrąglania, płynne przejścia zostają płynne."
+  },
+  "1.5.7": {
+    "ru": "Исправлено: метка снижения цены («−200 zł») в «Слежу за поиском» разрасталась в зелёный экран на всё окно.",
+    "uk": "Виправлено: мітка зниження ціни («−200 zł») у «Стежу за пошуком» розросталася в зелений екран на все вікно.",
+    "pl": "Poprawka: znacznik obniżki ceny („−200 zł”) w obserwowanych wyszukiwaniach rozrastał się w zielony ekran na całe okno."
+  },
+  "1.5.8": {
+    "ru": "Логотип без тёмной тени-пятна за знаком, осталась только тонкая тень по контуру букв.",
+    "uk": "Логотип без темної тіні-плями за знаком, лишилася тільки тонка тінь по контуру літер.",
+    "pl": "Logo bez ciemnej plamy cienia za znakiem, został tylko cienki cień wokół liter."
+  },
+  "1.5.9": {
+    "ru": "Для квартир «Без комиссии» программа сама пишет длинное объявление на польском для Otodom/OLX (заголовок, описание, оснащение, условия). Оно лежит в карточке квартиры в блоке «Текст для Otodom» с кнопкой копирования и в файле opis_otodom.txt. В Telegram не уходит.",
+    "uk": "Для квартир «Без комісії» програма сама пише довге оголошення польською для Otodom/OLX. Воно в картці квартири, блок «Текст для Otodom», з кнопкою копіювання, і у файлі opis_otodom.txt. У Telegram не надсилається.",
+    "pl": "Dla mieszkań „Bez prowizji” program sam pisze długie ogłoszenie po polsku na Otodom/OLX. Jest w karcie mieszkania w bloku „Tekst na Otodom” z przyciskiem kopiowania i w pliku opis_otodom.txt. Nie trafia do Telegrama."
+  },
+  "1.6.0": {
+    "ru": "Уведомления теперь показывает само окно Hermea: клик по уведомлению открывает новую квартиру в поиске (или готовую квартиру), а не «Редактор скриптов». При первом клике в окне Chrome спросит разрешение на уведомления — нажми «Разрешить».",
+    "uk": "Сповіщення тепер показує саме вікно Hermea: клік відкриває нову квартиру в пошуку (або готову квартиру), а не «Редактор скриптів». При першому кліку у вікні Chrome спитає дозвіл на сповіщення — натисни «Дозволити».",
+    "pl": "Powiadomienia pokazuje teraz samo okno Hermea: kliknięcie otwiera nowe mieszkanie w wyszukiwaniu (albo gotowe mieszkanie), a nie „Edytor skryptów”. Przy pierwszym kliknięciu Chrome zapyta o zgodę na powiadomienia — kliknij „Zezwól”."
+  },
+  "1.6.1": {
+    "ru": "«Слежу за поиском»: новые квартиры всегда первыми и в золотой рамке. Если новая от агентства и её прячет фильтр «Только собственники», над карточками это написано и есть кнопка «Показать все».",
+    "uk": "«Стежу за пошуком»: нові квартири завжди першими й у золотій рамці. Якщо нова від агентства і її ховає фільтр «Тільки власники», над картками це написано і є кнопка «Показати всі».",
+    "pl": "Obserwowane wyszukiwania: nowe mieszkania zawsze na początku i w złotej ramce. Jeśli nowe jest od agencji i ukrywa je filtr „Tylko właściciele”, pojawia się informacja i przycisk „Pokaż wszystkie”."
+  },
+  "1.6.2": {
+    "ru": "«Слежу за поиском»: дубли одного объявления схлопываются, перевыставленная квартира больше не считается «новой»; метки на фото переносятся и не наезжают друг на друга; кнопки в карточке не обрезаются; вместо пустого фото — логотип.",
+    "uk": "«Стежу за пошуком»: дублі одного оголошення об'єднуються, перевиставлена квартира більше не вважається «новою»; мітки на фото переносяться й не налазять одна на одну; кнопки в картці не обрізаються.",
+    "pl": "Obserwowane wyszukiwania: duplikaty ogłoszenia są łączone, ponownie wystawione mieszkanie nie jest już „nowe”; etykiety na zdjęciu się zawijają i nie nachodzą na siebie; przyciski w karcie nie są ucinane."
+  },
+  "1.6.3": {
+    "ru": "«Слежу за поиском»: новые квартиры в отдельном блоке «Новые» в самом верху, ниже — «Уже просмотренные».",
+    "uk": "«Стежу за пошуком»: нові квартири в окремому блоці «Нові» на самому верху, нижче — «Вже переглянуті».",
+    "pl": "Obserwowane wyszukiwania: nowe mieszkania w osobnym bloku „Nowe” na samej górze, niżej „Już przejrzane”."
+  },
+  "1.7.0": {
+    "ru": "«Собственники» → «Перезвоны»: вставь ссылку (можно сразу с телефоном и «в пятницу перезвонить») — квартира, телефон и дата сохраняются. В нужный день в 9:30 приходит напоминание, на вкладке видно, скольким перезвонить сегодня. Поиск по номеру: когда звонят, набери цифры и увидишь, что за квартира.",
+    "uk": "«Власники» → «Передзвони»: встав посилання (можна одразу з телефоном і «в п'ятницю передзвонити») — квартира, телефон і дата зберігаються. У потрібний день о 9:30 приходить нагадування. Пошук за номером: коли дзвонять, набери цифри й побачиш, що за квартира.",
+    "pl": "„Właściciele” → „Oddzwonić”: wklej link (od razu z telefonem i np. „w piątek oddzwonić”) — mieszkanie, telefon i data się zapisują. W dany dzień o 9:30 przychodzi przypomnienie. Szukanie po numerze: gdy ktoś dzwoni, wpisz cyfry i zobaczysz, które to mieszkanie."
+  },
+  "1.7.1": {
+    "ru": "Исправлена вёрстка: кнопки лидов и публикаций в СВК больше не обрезаны, экран «Клиенты» снова ровный. Мелочи: приветствие в СВК, ⌘1…⌘5 (Ctrl+1…5) для вкладок, в заголовке окна видно вкладку и сколько перезвонов на сегодня, понятный пустой экран «Перезвонов», тонкие полосы прокрутки.",
+    "uk": "Виправлено верстку: кнопки лідів і публікацій у СВК більше не обрізані, екран «Клієнти» знову рівний. Дрібниці: привітання в СВК, ⌘1…⌘5 (Ctrl+1…5) для вкладок, у заголовку вікна видно вкладку і скільки передзвонів на сьогодні, зрозумілий порожній екран «Передзвонів», тонкі смуги прокрутки.",
+    "pl": "Poprawiony układ: przyciski leadów i publikacji w raporcie nie są już ucięte, ekran «Klienci» znów równy. Drobiazgi: powitanie w raporcie, ⌘1…⌘5 (Ctrl+1…5) do zakładek, w tytule okna widać zakładkę i liczbę oddzwonień na dziś, czytelny pusty ekran oddzwonień, cienkie paski przewijania."
+  },
+  "1.7.2": {
+    "ru": "Список клиентов слева теперь на всю высоту окна при любом масштабе интерфейса. Шапка СВК снова в одну строку. Заголовок окна больше не сбрасывается.",
+    "uk": "Список клієнтів ліворуч тепер на всю висоту вікна за будь-якого масштабу інтерфейсу. Шапка СВК знову в один рядок. Заголовок вікна більше не скидається.",
+    "pl": "Lista klientów po lewej sięga teraz do dołu okna przy każdej skali interfejsu. Nagłówek raportu znów w jednym wierszu. Tytuł okna już się nie resetuje."
+  },
+  "1.8.0": {
+    "ru": "Подбор квартир: в карточке клиента появился блок «Подходящие квартиры» по его бюджету, районам и комнатам, с отметкой новых и готовым текстом подборки на языке клиента. «Собственники» теперь и с OLX, есть статистика звонков за неделю и готовые SMS собственнику на польском. Утром одно уведомление: перезвоны, новые квартиры, сильные собственники и подбор для клиентов.",
+    "uk": "Добірка квартир: у картці клієнта з'явився блок «Підходящі квартири» за його бюджетом, районами і кімнатами, з позначкою нових і готовим текстом добірки мовою клієнта. «Власники» тепер і з OLX, є статистика дзвінків за тиждень і готові SMS власнику польською. Зранку одне сповіщення: передзвони, нові квартири, сильні власники і добірка для клієнтів.",
+    "pl": "Dobór mieszkań: w karcie klienta jest blok «Pasujące mieszkania» według budżetu, dzielnic i liczby pokoi, z oznaczeniem nowych i gotowym tekstem w języku klienta. «Właściciele» także z OLX, statystyka telefonów z tygodnia i gotowe SMS do właściciela. Rano jedno powiadomienie: oddzwonienia, nowe mieszkania, mocni właściciele i dobór dla klientów."
+  },
+  "1.8.1": {
+    "ru": "OLX: «платит за поднятие» теперь только при платном поднятии. Статистика звонков не мигает во время обновления списка.",
+    "uk": "OLX: «платить за підняття» тепер лише при платному піднятті. Статистика дзвінків не блимає під час оновлення списку.",
+    "pl": "OLX: «płaci za podbicie» tylko przy płatnym podbiciu. Statystyka telefonów nie miga podczas odświeżania listy."
+  },
+  "1.9.0": {
+    "ru": "Порядок в коде и защита от ошибок: Hermea больше не закрывается сама после сна Мака, старые копии обновлений не копятся, неверный запрос не роняет программу. Окно разложено по понятным файлам, перед каждым обновлением программа сама проверяет все вкладки и переводы. Кнопки «Откуда лид» больше не вылезают за край.",
+    "uk": "Лад у коді й захист від помилок: Hermea більше не закривається сама після сну Mac, старі копії оновлень не накопичуються, неправильний запит не валить програму. Вікно розкладено по зрозумілих файлах, перед кожним оновленням програма сама перевіряє всі вкладки й переклади. Кнопки «Звідки лід» більше не вилазять за край.",
+    "pl": "Porządek w kodzie i ochrona przed błędami: Hermea nie zamyka się już sama po uśpieniu Maca, stare kopie aktualizacji się nie gromadzą, błędne zapytanie nie zawiesza programu. Okno podzielone na czytelne pliki, przed każdą aktualizacją program sam sprawdza wszystkie zakładki i tłumaczenia. Przyciski «Skąd lead» nie wychodzą już poza ramkę."
+  },
+  "1.10.0": {
+    "ru": "Новый переключатель «Другое агентство» рядом с «Без комиссии»: программа сама находит логотип агентства, который стоит на всех фото объявления, и стирает его. Работает и для ссылок, и для своих фото, нужно хотя бы 3 фото.",
+    "uk": "Новий перемикач «Інша агенція» поруч із «Без комісії»: програма сама знаходить логотип агенції, який стоїть на всіх фото оголошення, і стирає його. Працює і для посилань, і для своїх фото, потрібно хоча б 3 фото.",
+    "pl": "Nowy przełącznik «Inna agencja» obok «Bez prowizji»: program sam znajduje logo agencji, które jest na wszystkich zdjęciach ogłoszenia, i je usuwa. Działa dla linków i własnych zdjęć, potrzebne co najmniej 3 zdjęcia."
+  },
+  "1.10.1": {
+    "ru": "Повторный клик по значку Hermea больше не открывает новое окно: уже открытое окно разворачивается и выходит на передний план. На Маке при первом разе система может спросить разрешение управлять Chrome — нажми «Разрешить».",
+    "uk": "Повторний клік по значку Hermea більше не відкриває нове вікно: уже відкрите вікно розгортається й виходить на передній план. На Mac першого разу система може спитати дозвіл керувати Chrome — натисни «Дозволити».",
+    "pl": "Ponowne kliknięcie ikony Hermea nie otwiera już nowego okna: otwarte okno rozwija się i wychodzi na wierzch. Na Macu za pierwszym razem system może zapytać o zgodę na sterowanie Chrome — kliknij «Zezwól»."
+  },
+  "1.11.0": {
+    "ru": "В запросе клиента новое поле «Комнаты». У полей запроса есть выпадающие списки (комнаты, тип, районы, кто будет жить, животные, срок и другие), но можно вписать и своё. Районы из списка добавляются через запятую. Подбор квартир учитывает комнаты в первую очередь.",
+    "uk": "У запиті клієнта нове поле «Кімнати». У полів запиту є випадні списки (кімнати, тип, райони, хто житиме, тварини, термін та інші), але можна вписати й своє. Райони зі списку додаються через кому. Добірка квартир враховує кімнати в першу чергу.",
+    "pl": "W zapytaniu klienta nowe pole «Pokoje». Pola zapytania mają listy rozwijane (pokoje, rodzaj, dzielnice, kto zamieszka, zwierzęta, okres i inne), ale można wpisać własne. Dzielnice z listy dodają się po przecinku. Dobór mieszkań uwzględnia liczbę pokoi w pierwszej kolejności."
+  },
+  "1.12.0": {
+    "ru": "Собственники: программа ищет ту же квартиру у агентств на Otodom и OLX. В карточке видно, работает ли собственник с агентствами, у каких агентств уже есть квартира (со ссылками) и не выставили ли её уже мы. «Те же фото» значит точно та же квартира; «улица, этаж и площадь те же» стоит сверить по ссылке. Лучшие кандидаты проверяются сами раз в день, любого можно проверить кнопкой «Найти у агентств».",
+    "uk": "Власники: програма шукає ту саму квартиру в агентств на Otodom і OLX. У картці видно, чи працює власник з агентствами, в яких агентств уже є квартира (з посиланнями) і чи не виставили її вже ми. «Ті самі фото» означає точно ту саму квартиру; «вулиця, поверх і площа ті самі» варто звірити за посиланням. Найкращі кандидати перевіряються самі раз на день, будь-кого можна перевірити кнопкою «Знайти в агентств».",
+    "pl": "Właściciele: program szuka tego samego mieszkania u biur na Otodom i OLX. W karcie widać, czy właściciel współpracuje z biurami, które biura już mają to mieszkanie (z linkami) i czy nie wystawiliśmy go już my. „Te same zdjęcia” oznacza na pewno to samo mieszkanie; „ta sama ulica, piętro i metraż” warto porównać przez link. Najlepsi kandydaci są sprawdzani sami raz dziennie, każdego można sprawdzić przyciskiem „Znajdź u biur”."
+  },
+  "1.12.1": {
+    "ru": "Поиск квартир собственников у агентств точнее для объявлений, собранных до обновления: при следующем сборе они проверяются заново по трём фото и этажу.",
+    "uk": "Пошук квартир власників в агентств точніший для оголошень, зібраних до оновлення: під час наступного збору вони перевіряються знову за трьома фото і поверхом.",
+    "pl": "Wyszukiwanie mieszkań właścicieli u biur jest dokładniejsze dla ogłoszeń zebranych przed aktualizacją: przy następnym zbieraniu są sprawdzane ponownie po trzech zdjęciach i piętrze."
+  },
+  "1.13.0": {
+    "ru": "Обработка фото по ссылке с adresowo.pl: все фото объявления, район, улица, цена, платежи, залог, этаж, мебель и животные подставляются сами, как с Otodom.",
+    "uk": "Обробка фото за посиланням з adresowo.pl: усі фото оголошення, район, вулиця, ціна, платежі, застава, поверх, меблі й тварини підставляються самі, як з Otodom.",
+    "pl": "Obróbka zdjęć z linku adresowo.pl: wszystkie zdjęcia ogłoszenia, dzielnica, ulica, cena, opłaty, kaucja, piętro, umeblowanie i zwierzęta uzupełniają się same, jak z Otodom."
+  },
+  "1.14.0": {
+    "ru": "Собственники: скрипт звонка по семинару. В карточке цифры простоя (сколько потеряно, цена дня и недели, сколько дней простоя равны комиссии), новый скрипт с вопросом «как давно сдаёте», VAT и 70–100%, возражения с семинара, кнопки «перезвонить через неделю» и «сдал сам, договор до…» (напомнит за месяц).",
+    "uk": "Власники: скрипт дзвінка за семінаром. У картці цифри простою (скільки втрачено, ціна дня й тижня, скільки днів простою дорівнюють комісії), новий скрипт із питанням «як давно здаєте», VAT і 70–100%, заперечення з семінару, кнопки «передзвонити через тиждень» і «здав сам, договір до…» (нагадає за місяць).",
+    "pl": "Właściciele: skrypt rozmowy według szkolenia. W karcie liczby przestoju (ile stracone, koszt dnia i tygodnia, ile dni przestoju to prowizja), nowy skrypt z pytaniem „od jak dawna wynajmuje”, VAT i 70–100%, obiekcje ze szkolenia, przyciski „oddzwonić za tydzień” i „wynajął sam, umowa do…” (przypomni miesiąc wcześniej)."
+  },
+  "1.14.1": {
+    "ru": "Собственники: список «Язык текстов» рядом с «Имя в скрипте». Скрипт звонка, SMS и ответы на возражения можно получить на польском, украинском, русском или английском. Выбор запоминается.",
+    "uk": "Власники: список «Мова текстів» поруч з «Ім'я в скрипті». Скрипт дзвінка, SMS і відповіді на заперечення можна отримати польською, українською, російською або англійською. Вибір запам'ятовується.",
+    "pl": "Właściciele: lista „Język tekstów” obok „Imię w skrypcie”. Skrypt rozmowy, SMS i odpowiedzi na obiekcje po polsku, ukraińsku, rosyjsku lub angielsku. Wybór jest zapamiętywany."
+  },
+  "1.15.0": {
+    "ru": "Обработка фото: список «Язык описания» рядом с переключателями. «Как обычно» — описание для Telegram на украинском и текст для Otodom на польском. Если выбрать Polski, Українська, Русский или English, оба текста будут на этом языке. Выбор запоминается.",
+    "uk": "Обробка фото: список «Мова опису» поруч із перемикачами. «Як зазвичай» — опис для Telegram українською і текст для Otodom польською. Якщо вибрати Polski, Українська, Русский або English, обидва тексти будуть цією мовою. Вибір запам'ятовується.",
+    "pl": "Obróbka zdjęć: lista „Język opisu” obok przełączników. „Jak zwykle” — opis do Telegrama po ukraińsku i tekst na Otodom po polsku. Po wybraniu Polski, Українська, Русский lub English oba teksty będą w tym języku. Wybór jest zapamiętywany."
+  },
+  "1.15.1": {
+    "ru": "Надёжность: если файл с клиентами, перезвонами, СВК или собственниками испортится, программа больше не сотрёт его молча, а сохранит копию рядом и покажет предупреждение. Настройки сохраняются безопасно. Если обновление оборвётся, старые файлы вернутся сами.",
+    "uk": "Надійність: якщо файл із клієнтами, передзвонами, СВК чи власниками зіпсується, програма більше не зітре його мовчки, а збереже копію поруч і покаже попередження. Налаштування зберігаються безпечно. Якщо оновлення обірветься, старі файли повернуться самі.",
+    "pl": "Niezawodność: jeśli plik z klientami, oddzwonieniami, SVK lub właścicielami się uszkodzi, program nie usunie go po cichu, tylko zapisze kopię obok i pokaże ostrzeżenie. Ustawienia zapisują się bezpiecznie. Jeśli aktualizacja się przerwie, stare pliki wrócą same."
+  },
+  "1.16.0": {
+    "ru": "Внутренняя перестройка кода, чтобы его было проще читать и править: сервер окна, обработка фото, Telegram и тексты разнесены по отдельным файлам. Для работы ничего не меняется.",
+    "uk": "Внутрішня перебудова коду, щоб його було простіше читати й правити: сервер вікна, обробка фото, Telegram і тексти рознесені по окремих файлах. Для роботи нічого не змінюється.",
+    "pl": "Wewnętrzna przebudowa kodu, żeby łatwiej go czytać i poprawiać: serwer okna, obróbka zdjęć, Telegram i teksty w osobnych plikach. W pracy nic się nie zmienia."
+  },
+  "1.17.0": {
+    "ru": "Новая вкладка «Сегодня»: показы на сегодня и завтра, кому перезвонить, клиенты, которые молчат 2 дня и больше, новые варианты для клиентов и горячие собственники. В карточке клиента появился журнал связи: отправил, ответил, звонок, показ, заметка. Отправка подбора и шаблона записывается сама. Новый шаблон «Клиент молчит».",
+    "uk": "Нова вкладка «Сьогодні»: покази на сьогодні й завтра, кому передзвонити, клієнти, які мовчать 2 дні й більше, нові варіанти для клієнтів і гарячі власники. У картці клієнта з'явився журнал зв'язку: надіслав, відповів, дзвінок, показ, нотатка. Надсилання добірки й шаблону записується саме. Новий шаблон «Клієнт мовчить».",
+    "pl": "Nowa zakładka «Dziś»: prezentacje na dziś i jutro, do kogo oddzwonić, klienci milczący 2 dni i dłużej, nowe oferty dla klientów i gorący właściciele. W karcie klienta jest dziennik kontaktu: wysłane, odpowiedź, telefon, prezentacja, notatka. Wysłanie wyboru i szablonu zapisuje się samo. Nowy szablon «Klient milczy»."
+  }
 }

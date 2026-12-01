@@ -1,7 +1,7 @@
 "use strict";
 /* Шаблоны сообщений клиенту — по «Скрипты для агентов Hermea» (оригинал UA), переводы RU и PL.
    {поле} заполняется из карточки клиента и калькулятора; пустое поле остаётся «___». */
-const TPL_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s10a", "s10b", "s10c"];
+const TPL_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s10a", "s10b", "s10c", "s11"];
 const TPL_VARS = {      // какие поля спросить в окне, если их нет в карточке
   s5: ["v_address", "v_date", "v_time", "v_price", "v_link"],
   s6: ["v_address", "v_date", "v_time"],
@@ -92,6 +92,8 @@ ua: {
 `Добрий день, {client}! Це {agent} з агентства Hermea. Не вдалося з Вами звʼязатися. У мене вже є кілька варіантів, які можуть Вам підійти. Напишіть, будь ласка, чи актуальний ще пошук житла?`],
   s10c: ["Недодзвон: фінальна", "Через два робочі дні",
 `Добрий день, {client}! Відповіді від Вас не отримав, тому поки ставлю Ваш запит на паузу. Якщо пошук житла знову стане актуальним, напишіть мені — одразу продовжимо роботу. Гарного дня!`],
+  s11: ["Клієнт мовчить", "Коли давно не було зв'язку",
+`Добрий день, {client}! Це {agent} з Hermea. Нагадую про себе: Ваш пошук житла ще актуальний? Я продовжую працювати над Вашим запитом і хочу знайти саме те, що Вам підійде. Якщо щось змінилося в планах або критеріях, напишіть, будь ласка, щоб я міг підлаштувати пошук.`],
 },
 ru: {
   s1: ["Приветствие", "Первое сообщение новому клиенту",
@@ -177,6 +179,8 @@ ru: {
 `Добрый день, {client}! Это {agent} из агентства Hermea. Не получилось с Вами связаться. У меня уже есть несколько вариантов, которые могут Вам подойти. Напишите, пожалуйста, актуален ли ещё поиск жилья?`],
   s10c: ["Недозвон: финальная", "Через два рабочих дня",
 `Добрый день, {client}! Ответа от Вас не получил, поэтому пока ставлю Ваш запрос на паузу. Если поиск жилья снова станет актуальным, напишите мне — сразу продолжим работу. Хорошего дня!`],
+  s11: ["Клиент молчит", "Когда давно не было связи",
+`Добрый день, {client}! Это {agent} из Hermea. Напоминаю о себе: ваш поиск жилья ещё актуален? Я продолжаю работать над вашим запросом и хочу найти именно то, что вам подойдёт. Если что-то изменилось в планах или критериях, напишите, пожалуйста, чтобы я мог подстроить поиск.`],
 },
 pl: {
   s1: ["Powitanie", "Pierwsza wiadomość do nowego klienta",
@@ -262,5 +266,7 @@ Do zobaczenia! 😊`],
 `Dzień dobry, {client}! Tu {agent} z agencji Hermea. Nie udało mi się dodzwonić. Mam już kilka ofert, które mogą Panu/Pani odpowiadać. Czy poszukiwanie mieszkania jest nadal aktualne?`],
   s10c: ["Brak kontaktu: ostatnia", "Po dwóch dniach roboczych",
 `Dzień dobry, {client}! Nie otrzymałem odpowiedzi, więc na razie wstrzymuję zapytanie. Jeśli poszukiwanie mieszkania znów będzie aktualne, proszę napisać — od razu wrócimy do pracy. Miłego dnia!`],
+  s11: ["Klient milczy", "Gdy dawno nie było kontaktu",
+`Dzień dobry, {client}! Tu {agent} z Hermea. Przypominam się: czy poszukiwania mieszkania są nadal aktualne? Dalej pracuję nad Pana/Pani zapytaniem i chcę znaleźć dokładnie to, co będzie pasować. Jeśli coś się zmieniło w planach lub kryteriach, proszę dać znać, a dopasuję wyszukiwanie.`],
 },
 };

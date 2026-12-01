@@ -17,6 +17,11 @@ TEXT = ("name", "phone", "email", "address", "id_doc", "pesel", "lang", "source"
         "type", "rooms", "location", "area", "parking", "budget", "residents", "children", "pets", "move_in", "term",
         "income", "okazjonalny", "must", "not_considered", "extra", "notes", "lost_reason", "commission")
 STATUSES = ("new", "search", "shows", "contract", "deal", "lost")
+ACTIVE = ("new", "search", "shows", "contract")          # с ними надо быть на связи
+# лента контактов: sent — написал/отправил варианты, reply — клиент ответил, call — созвонились,
+# show — показ назначен (when = «ГГГГ-ММ-ДДTЧЧ:ММ»), note — просто заметка (не считается контактом)
+LOG_KINDS = ("sent", "reply", "call", "show", "note")
+LOG_MAX = 300
 
 
 def init(prog_dir):
@@ -46,14 +51,32 @@ def _clean(body):
     return out
 
 
+def silent_days(c, now=None):
+    """Сколько полных дней не было связи с клиентом (написал, ответил, созвонились, показ). None — не активный."""
+    if c.get("status", "new") not in ACTIVE:
+        return None
+    base = c.get("last_contact") or c.get("created") or 0
+    return max(0, int(((now or time.time()) - base) // 86400)) if base else None
+
+
+def next_show(c, now_iso=None):
+    """Ближайший будущий показ из ленты: {"when", "text"} или None."""
+    now_iso = now_iso or dt.datetime.now().strftime("%Y-%m-%dT%H:%M")
+    shows = [e for e in c.get("log") or [] if e.get("kind") == "show" and (e.get("when") or "") >= now_iso[:10]]
+    shows.sort(key=lambda e: e["when"])
+    return {"when": shows[0]["when"], "text": shows[0].get("text", "")} if shows else None
+
+
 def summary():
     with LOCK:
         d = _load()
     out = []
+    now = time.time()
     for c in d["clients"]:
         out.append({k: c.get(k, "") for k in ("id", "name", "phone", "status", "package", "budget", "location",
                                                "source", "created", "updated", "lang")}
-                   | {"viewed": len(c.get("viewed") or []), "contract_at": c.get("contract_at")})
+                   | {"viewed": len(c.get("viewed") or []), "contract_at": c.get("contract_at"),
+                      "silent": silent_days(c, now), "next_show": next_show(c)})
     out.sort(key=lambda c: (c["status"] in ("deal", "lost"), -(c.get("updated") or 0)))
     return out
 
@@ -147,6 +170,59 @@ def mark_contract(cid):
                 _save(d)
                 return c, ([{"op": "add", "m": "coop", "d": 1, "note": c.get("name") or ""}] if first else [])
     raise KeyError(cid)
+
+
+def contact(cid, kind, text="", when=""):
+    """Запись в ленту контактов клиента. Всё, кроме заметки, обновляет «последний контакт»."""
+    if kind not in LOG_KINDS:
+        raise ValueError("kind")
+    with LOCK:
+        d = _load()
+        for c in d["clients"]:
+            if c.get("id") != cid:
+                continue
+            e = {"id": secrets.token_hex(4), "at": time.time(), "kind": kind, "text": str(text or "").strip()[:300]}
+            if kind == "show":
+                w = str(when or "").strip()[:16]
+                try:
+                    dt.datetime.strptime(w[:10], "%Y-%m-%d")
+                except ValueError:
+                    raise ValueError("when") from None
+                e["when"] = w
+            c["log"] = ([e] + (c.get("log") or []))[:LOG_MAX]
+            if kind != "note":
+                c["last_contact"] = e["at"]
+            if kind == "show" and c.get("status") in ("new", "search"):
+                c["status"] = "shows"
+            c["updated"] = time.time()
+            _save(d)
+            return c
+    raise KeyError(cid)
+
+
+def contact_remove(cid, eid):
+    with LOCK:
+        d = _load()
+        for c in d["clients"]:
+            if c.get("id") == cid:
+                c["log"] = [e for e in c.get("log") or [] if e.get("id") != eid]
+                kept = [e["at"] for e in c["log"] if e.get("kind") != "note"]
+                c["last_contact"] = max(kept) if kept else None
+                _save(d)
+                return c
+    raise KeyError(cid)
+
+
+def today_counts(day_iso=None):
+    """Для счётчика на вкладке «Сегодня»: (показы сегодня, клиенты без связи 2+ дня)."""
+    day_iso = day_iso or dt.date.today().isoformat()
+    now = time.time()
+    with LOCK:
+        cl = _load()["clients"]
+    shows = sum(1 for c in cl if c.get("status") not in ("deal", "lost")
+                for e in c.get("log") or [] if e.get("kind") == "show" and (e.get("when") or "")[:10] == day_iso)
+    silent = sum(1 for c in cl if (silent_days(c, now) or 0) >= 2)
+    return shows, silent
 
 
 def all_clients():

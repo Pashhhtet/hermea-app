@@ -157,7 +157,7 @@ const SV = {
   mode: "photo", view: "day", date: "", data: null, key: "", range: null, rdata: null, rkey: "",
   report: "day", agent: "", busy: false, hit: {}, goal: {},
 };
-const MODES = ["photo", "svk", "clients", "market", "owners"];
+const MODES = ["photo", "svk", "clients", "market", "owners", "today"];
 const MODE_OPEN = { svk: () => svkOpen(true) };          // clients.js добавит свои экраны
 try { const m = localStorage.getItem("hermea_mode"); SV.mode = MODES.includes(m) ? m : "photo"; } catch (e) {}
 try { SV.view = ["day", "week", "month"].includes(localStorage.getItem("hermea_svk_view")) ? localStorage.getItem("hermea_svk_view") : "day"; } catch (e) {}
@@ -270,10 +270,10 @@ function winTitle() {
   if (document.title !== want) document.title = want;
 }
 setInterval(winTitle, 2500);
-// ⌘1…⌘5 / Ctrl+1…5 — быстро между вкладками
+// ⌘1…⌘6 / Ctrl+1…6 — быстро между вкладками
 document.addEventListener("keydown", (e) => {
   if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
-  const i = "12345".indexOf(e.key);
+  const i = "123456".indexOf(e.key);
   if (i < 0 || !MODES[i]) return;
   e.preventDefault(); setMode(MODES[i]);
 });

@@ -1,9 +1,9 @@
 {
- "version": "1.16.0",
+ "version": "1.17.0",
  "notes": {
-  "ru": "Внутренняя перестройка кода, чтобы его было проще читать и править: сервер окна, обработка фото, Telegram и тексты разнесены по отдельным файлам. Для работы ничего не меняется.",
-  "uk": "Внутрішня перебудова коду, щоб його було простіше читати й правити: сервер вікна, обробка фото, Telegram і тексти рознесені по окремих файлах. Для роботи нічого не змінюється.",
-  "pl": "Wewnętrzna przebudowa kodu, żeby łatwiej go czytać i poprawiać: serwer okna, obróbka zdjęć, Telegram i teksty w osobnych plikach. W pracy nic się nie zmienia."
+  "ru": "Новая вкладка «Сегодня»: показы на сегодня и завтра, кому перезвонить, клиенты, которые молчат 2 дня и больше, новые варианты для клиентов и горячие собственники. В карточке клиента появился журнал связи: отправил, ответил, звонок, показ, заметка. Отправка подбора и шаблона записывается сама. Новый шаблон «Клиент молчит».",
+  "uk": "Нова вкладка «Сьогодні»: покази на сьогодні й завтра, кому передзвонити, клієнти, які мовчать 2 дні й більше, нові варіанти для клієнтів і гарячі власники. У картці клієнта з'явився журнал зв'язку: надіслав, відповів, дзвінок, показ, нотатка. Надсилання добірки й шаблону записується саме. Новий шаблон «Клієнт мовчить».",
+  "pl": "Nowa zakładka «Dziś»: prezentacje na dziś i jutro, do kogo oddzwonić, klienci milczący 2 dni i dłużej, nowe oferty dla klientów i gorący właściciele. W karcie klienta jest dziennik kontaktu: wysłane, odpowiedź, telefon, prezentacja, notatka. Wysłanie wyboru i szablonu zapisuje się samo. Nowy szablon «Klient milczy»."
  },
  "pip": [
   "pypdf>=4",
@@ -49,13 +49,13 @@
   {
    "path": "app/clients.css",
    "src": "program/app/clients.css",
-   "sha256": "b5d666483c36e0677a6186f62f31e693bf181b001d011f09bf16f9a652b56116",
+   "sha256": "970d56bddc14dd5a9b0a8593297d04609f797cf6d690440f19f1b79cd8c73095",
    "exec": false
   },
   {
    "path": "app/clients.js",
    "src": "program/app/clients.js",
-   "sha256": "2d68569e685838aa3a747646b65a24ad6b61cf58db947b41c00494123a89a0c9",
+   "sha256": "46bfb245b3e492c780c7c97069b0cf2bb8f51a28eef479b42662dcd01d876be2",
    "exec": false
   },
   {
@@ -85,7 +85,7 @@
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "7451b826b5429e4e778f16f13a788995492f49a813562e50d5814d17683d8a72",
+   "sha256": "68d4b268417d1aa2debb8b22325073deaad506d4c8848c2e4f8c40af2cc0f462",
    "exec": false
   },
   {
@@ -139,13 +139,25 @@
   {
    "path": "app/svk.js",
    "src": "program/app/svk.js",
-   "sha256": "3f6c8dbc072b030f6c34f258358a86687fc747366c881c7290a23aca0ac7e540",
+   "sha256": "38e3bba3c0436d0c7f696d0e42f87f984853a4099125c9c5b4c92d9ec6165adc",
    "exec": false
   },
   {
    "path": "app/templates.js",
    "src": "program/app/templates.js",
-   "sha256": "b4dd97da34e2078c042b060e7a48ac51cdeff647b73c6b58f8b11055944efe23",
+   "sha256": "57b2d6164e10ae450a42c39891966afc1e88609745164a072cfcf93cc0cb00c1",
+   "exec": false
+  },
+  {
+   "path": "app/today.css",
+   "src": "program/app/today.css",
+   "sha256": "b9bb6f2492e422442e16793bf481d5b0bccfb73efde8b6de324c098f41d476af",
+   "exec": false
+  },
+  {
+   "path": "app/today.js",
+   "src": "program/app/today.js",
+   "sha256": "ca589aef899d9f989d714c22f389d31ca9678257deb7871a3d29f450389a40fc",
    "exec": false
   },
   {
@@ -157,7 +169,7 @@
   {
    "path": "app_clients.py",
    "src": "program/app_clients.py",
-   "sha256": "e7882402665c7d9b8cf1ab70ac649095b9547a2ae60765477fa6d9ccc9ada33a",
+   "sha256": "6362dd9304b16e9c85d4788c20f863e3506e16e80da9eccf7eabc53aaec683c2",
    "exec": false
   },
   {
@@ -199,7 +211,7 @@
   {
    "path": "app_owners.py",
    "src": "program/app_owners.py",
-   "sha256": "808d15989fcad8db03bfa3e2bf46060be8413105b840e191dcd8f035eda6e787",
+   "sha256": "c86429c6e0279590a39a9e476a13fa56a89527a481ea8c302a3b33800c667a69",
    "exec": false
   },
   {
@@ -211,7 +223,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "374c895d375ef2342db8803f97a110a42310b1c424a2a508370773d30490e008",
+   "sha256": "e1c46d25bd70cc8b5c3782ab9787e4a9165710ddda1b74a9b235390bf36d7799",
    "exec": false
   },
   {
@@ -325,7 +337,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "e653c318c1c29ff123f7530b11e38502617ab825b966cbae7d0cf09956da388c",
+   "sha256": "61a90609f2c4b036c8c9d1d1366d2dffb23175c3130b36114c619a819798c0cb",
    "exec": false
   },
   {

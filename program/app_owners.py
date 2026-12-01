@@ -561,6 +561,13 @@ def stats(days=7):
             "districts": [{"name": k, **v} for k, v in top]}
 
 
+def hot_to_call(threshold=70):
+    """Сколько горячих собственников ещё ждут звонка (для экрана «Сегодня»; ничего не меняет)."""
+    with LOCK:
+        return sum(1 for a in DATA["ads"].values()
+                   if a.get("status") in (None, "new") and (a.get("score") or 0) >= threshold and not a.get("gone"))
+
+
 def new_strong(threshold=75):
     """Сколько сильных собственников (оценка ≥ 75) появилось с прошлого утра. Первый раз (и при первом
     появлении OLX) только запоминаем, чтобы не объявить сразу сотни «новых»."""

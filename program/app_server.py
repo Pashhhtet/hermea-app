@@ -23,6 +23,7 @@
          (/api/owners op: scan | status | copies — та же квартира у агентств)
     POST /api/update_check, /api/update_apply, /api/ping, /api/bye, /api/quit
 """
+import datetime as dt
 import io
 import json
 import os
@@ -625,6 +626,11 @@ def client_op(body):
         return {"ok": True}
     elif op == "viewed":
         c, ev = app_clients.viewed(cid, body.get("data") or {})
+    elif op == "contact":                     # лента контактов: написал, ответил, созвонились, показ, заметка
+        dd = body.get("data") or {}
+        c, ev = app_clients.contact(cid, dd.get("kind"), dd.get("text", ""), dd.get("when", "")), []
+    elif op == "contact_del":
+        c, ev = app_clients.contact_remove(cid, (body.get("data") or {}).get("eid")), []
     elif op == "contract":
         c = app_clients.get(cid)
         if not c:
@@ -797,7 +803,7 @@ def state():
             "today": today_stats(flats), "flats_version": app_flats.STATE["version"], "warm": WARM["state"],
             "searches": app_searches.summary(), "update": update_public(), "version": app_update.local_version(),
             "svk_touched": app_svk.today_touched(), "notes": NOTES[-10:], "calls_due": app_calls.due_count(),
-            "broken": list(app_store.BROKEN)}
+            "broken": list(app_store.BROKEN), "today_n": app_calls.due_count() + sum(app_clients.today_counts())}
 
 
 def open_path(path, reveal=False):
@@ -918,6 +924,7 @@ GET_ROUTES = {
     "/api/market": lambda r: (200, app_market.summary()),
     "/api/owners": lambda r: (200, app_owners.public()),
     "/api/calls": lambda r: (200, app_calls.public()),
+    "/api/today": lambda r: (200, today_view()),
     "/img": get_img,
     "/live": get_live,
 }
@@ -1361,6 +1368,33 @@ def match_pools():
         srch = [i for s in app_searches.DATA.get("searches") or [] for i in (s.get("items") or [])]
     return [([a for a in live if a.get("src") != "olx"], "owner"), ([a for a in live if a.get("src") == "olx"], "olx"),
             (srch, "search"), (app_market.latest(), "market")]
+
+
+def today_view():
+    """Экран «Сегодня»: всё, что надо сделать за день, из разных вкладок — одним списком."""
+    day = dt.date.today()
+    d0, d1 = day.isoformat(), (day + dt.timedelta(days=1)).isoformat()
+    now = time.time()
+    clients = app_clients.all_clients()
+    names = {c["id"]: (c.get("name") or "").strip() for c in clients}
+    calls = [dict(x, phone_pretty=app_calls.pretty_phone(x.get("phone", ""))) for x in app_calls.due()]
+    calls.sort(key=lambda x: x.get("remind") or "")
+    silent = []
+    for c in clients:
+        n = app_clients.silent_days(c, now)
+        if n is not None and n >= 2:
+            silent.append({"id": c["id"], "name": names[c["id"]], "days": n, "status": c.get("status"),
+                           "phone": c.get("phone", ""), "lang": c.get("lang", "ua")})
+    silent.sort(key=lambda x: -x["days"])
+    shows = [{"id": c["id"], "name": names[c["id"]], "when": e["when"], "text": e.get("text", ""), "day": e["when"][:10]}
+             for c in clients if c.get("status") not in ("deal", "lost")
+             for e in c.get("log") or [] if e.get("kind") == "show" and (e.get("when") or "")[:10] in (d0, d1)]
+    shows.sort(key=lambda x: x["when"])
+    mnew = match_new_counts()
+    matches = sorted(({"id": cid, "name": names.get(cid, ""), "n": n} for cid, n in mnew.items()), key=lambda x: -x["n"])
+    return {"date": d0, "tomorrow": d1, "calls": calls, "silent": silent, "shows": shows, "matches": matches,
+            "svk_done": app_svk.today_touched(), "owners_hot": app_owners.hot_to_call(),
+            "searches_new": sum(app_searches.new_count(s) for s in app_searches.DATA.get("searches") or [])}
 
 
 def match_new_counts():

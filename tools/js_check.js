@@ -9,9 +9,9 @@ const ctx = { console, setTimeout: () => 0, setInterval: () => 0, clearTimeout()
 ctx.window = ctx; vm.createContext(ctx);
 const src = fs.readFileSync(process.argv[2], "utf8");
 const inl = [...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-const files = ["svk.js", "templates.js", "clients.js", "owner_texts.js", "owners.js"].map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"));
+const files = ["svk.js", "templates.js", "clients.js", "owner_texts.js", "today.js", "owners.js"].map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"));
 let syntaxBad = 0;
-const names = ["index.html (встроенный)", ...inl.slice(1).map(() => "index.html"), "svk.js", "templates.js", "clients.js", "owner_texts.js", "owners.js"];
+const names = ["index.html (встроенный)", ...inl.slice(1).map(() => "index.html"), "svk.js", "templates.js", "clients.js", "owner_texts.js", "today.js", "owners.js"];
 const ext = ["i18n.js", "core.js", "photo.js"].filter((f) => fs.existsSync(process.argv[3] + "/" + f));
 const extCode = ext.map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"));
 for (const [i, code] of [...inl, ...extCode, ...files].entries()) {

@@ -10,7 +10,7 @@
 
 - Python 3.9 (у коллег системный Python на Mac и Windows): без `match`, без `X | Y` в аннотациях.
 - Окно — Chrome в режиме приложения; классические скрипты с общим глобальным пространством
-  (`i18n.js → core.js → photo.js → svk.js → templates.js → clients.js → owner_texts.js → owners.js`).
+  (`i18n.js → core.js → photo.js → svk.js → templates.js → clients.js → owner_texts.js → today.js → owners.js`).
 - CSS: у каждой вкладки свои приставки классов; общий класс в двух файлах ломает чужую вкладку.
 - Тексты окна: ключ добавлять сразу в ru, uk и pl.
 - Не коммитить: `telegram.txt`, `app_*.json`, `templates/` (шаблон договора с паспортными данными

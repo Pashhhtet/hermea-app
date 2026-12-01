@@ -7,10 +7,12 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "program"))
 
 import app_calls  # noqa: E402
+import app_clients  # noqa: E402
 import app_copies  # noqa: E402
 import app_i18n  # noqa: E402
 import app_match  # noqa: E402
@@ -92,6 +94,33 @@ app_update._rollback([(_old, True), (_added, False)], _bk, lambda *a: None)
 eq("откат обновления", (open(_old).read(), os.path.exists(_added)), ("old", False))
 app_store.BROKEN.clear()
 shutil.rmtree(_td, ignore_errors=True)
+
+# ---------------------------------------------------------------- клиенты: лента контактов
+_tc = tempfile.mkdtemp()
+app_clients.init(_tc)
+_cl, _ = app_clients.create({"name": "Саша", "status": "search"})
+_cid = _cl["id"]
+_old = time.time() - 3 * 86400 - 60
+_d = app_clients._load()
+_d["clients"][0]["created"] = _old
+app_clients._save(_d)
+eq("клиент: не на связи 3 дня (с создания)", app_clients.silent_days(app_clients.get(_cid)), 3)
+app_clients.contact(_cid, "note", "просто заметка")
+eq("клиент: заметка — не контакт", app_clients.silent_days(app_clients.get(_cid)), 3)
+app_clients.contact(_cid, "reply", "всё в силе")
+eq("клиент: ответил — снова на связи", app_clients.silent_days(app_clients.get(_cid)), 0)
+_c = app_clients.contact(_cid, "show", "Korkowa 35", "2099-01-15T14:30")
+eq("клиент: показ — статус «Показы» и ближайший показ", (_c["status"], app_clients.next_show(_c)["when"]), ("shows", "2099-01-15T14:30"))
+try:
+    app_clients.contact(_cid, "show", "без даты", "")
+    eq("клиент: показ без даты не записывается", False, True)
+except ValueError:
+    eq("клиент: показ без даты не записывается", True, True)
+_c = app_clients.contact_remove(_cid, _c["log"][0]["id"])
+eq("клиент: удалил показ — его больше нет", app_clients.next_show(_c), None)
+_c, _ = app_clients.update(_cid, {"status": "deal"})
+eq("клиент: сделка — «молчит» не считается", app_clients.silent_days(_c), None)
+shutil.rmtree(_tc, ignore_errors=True)
 
 # ---------------------------------------------------------------- подбор квартир
 eq("районы ru", app_match.districts_of("Мокотув, Вола"), {"mokotow", "wola"})
