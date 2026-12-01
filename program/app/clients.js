@@ -8,7 +8,7 @@ ru: {
   c_new: "Новый клиент", c_search: "Найти клиента", c_noname: "Без имени", c_empty: "Клиентов пока нет. Добавьте первого — его лид сразу попадёт в СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новый", st_search: "Подбор", st_shows: "Показы", st_contract: "Договор", st_deal: "Сделка", st_lost: "Отказ",
   tab_card: "Карточка", tab_msg: "Сообщения", tab_calc: "Калькулятор",
-  g_contact: "Контакт", g_contract: "Для договора", g_request: "Запрос клиента", g_viewed: "Просмотренные объекты",
+  g_contact: "Контакт", g_contract: "Для договора", g_contract_hint: "Паспорт, PESEL, пакет. Открой, когда готовишь договор.", g_request: "Запрос клиента", g_viewed: "Просмотренные объекты",
   f_name: "Имя и фамилия", f_phone: "Телефон", f_email: "Email", f_lang: "Язык общения", f_source: "Откуда лид",
   src_direct: "Прямой клиент", src_agents: "Риэлтор", src_duty: "Дежурство",
   f_status: "Статус", f_lost: "Причина отказа и этап", f_address: "Адрес проживания (zamieszkały)", f_id: "Паспорт / документ (серия и номер)",
@@ -47,7 +47,7 @@ uk: {
   c_new: "Новий клієнт", c_search: "Знайти клієнта", c_noname: "Без імені", c_empty: "Клієнтів поки немає. Додайте першого — його лід одразу потрапить у СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новий", st_search: "Підбір", st_shows: "Покази", st_contract: "Договір", st_deal: "Угода", st_lost: "Відмова",
   tab_card: "Картка", tab_msg: "Повідомлення", tab_calc: "Калькулятор",
-  g_contact: "Контакт", g_contract: "Для договору", g_request: "Запит клієнта", g_viewed: "Переглянуті об'єкти",
+  g_contact: "Контакт", g_contract: "Для договору", g_contract_hint: "Паспорт, PESEL, пакет. Відкрий, коли готуєш договір.", g_request: "Запит клієнта", g_viewed: "Переглянуті об'єкти",
   f_name: "Ім'я та прізвище", f_phone: "Телефон", f_email: "Email", f_lang: "Мова спілкування", f_source: "Звідки лід",
   src_direct: "Прямий клієнт", src_agents: "Рієлтор", src_duty: "Чергування",
   f_status: "Статус", f_lost: "Причина відмови та етап", f_address: "Адреса проживання (zamieszkały)", f_id: "Паспорт / документ (серія і номер)",
@@ -86,7 +86,7 @@ pl: {
   c_new: "Nowy klient", c_search: "Szukaj klienta", c_noname: "Bez nazwiska", c_empty: "Nie ma jeszcze klientów. Dodaj pierwszego — jego lead od razu trafi do raportu.",
   c_calc_btn: "Kalkulator", st_new: "Nowy", st_search: "Dobór", st_shows: "Prezentacje", st_contract: "Umowa", st_deal: "Transakcja", st_lost: "Odmowa",
   tab_card: "Karta", tab_msg: "Wiadomości", tab_calc: "Kalkulator",
-  g_contact: "Kontakt", g_contract: "Do umowy", g_request: "Zapytanie klienta", g_viewed: "Obejrzane mieszkania",
+  g_contact: "Kontakt", g_contract: "Do umowy", g_contract_hint: "Paszport, PESEL, pakiet. Otwórz, gdy szykujesz umowę.", g_request: "Zapytanie klienta", g_viewed: "Obejrzane mieszkania",
   f_name: "Imię i nazwisko", f_phone: "Telefon", f_email: "Email", f_lang: "Język kontaktu", f_source: "Skąd lead",
   src_direct: "Klient bezpośredni", src_agents: "Agent", src_duty: "Dyżur",
   f_status: "Status", f_lost: "Powód odmowy i etap", f_address: "Adres zamieszkania", f_id: "Paszport / dokument (seria i numer)",
@@ -334,7 +334,10 @@ function drawMain(first) {
     setField("status", b.dataset.v, true);
     m.querySelectorAll(".cl-status button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     slideSeg(m.querySelector(".cl-status"));
-    if (CLS.tab === "card") { const lr = $("#clLost"); if (lr) lr.hidden = b.dataset.v !== "lost"; }
+    if (CLS.tab === "card") {
+      const lr = $("#clLost"); if (lr) lr.hidden = b.dataset.v !== "lost";
+      const fold = $(".cl-fold"); if (fold && (b.dataset.v === "contract" || b.dataset.v === "deal")) fold.open = true;
+    }
   };
   drawTab(first);
 }
@@ -358,12 +361,12 @@ function drawCard(body) {
         ${inp("source", t("f_source"), { cls: "w2", seg: [["direct", t("src_direct")], ["agents", t("src_agents")], ["duty", t("src_duty")]] })}
         <div class="w2" id="clLost" ${c.status === "lost" ? "" : "hidden"}>${inp("lost_reason", t("f_lost"))}</div>
       </div></section>
-      <section class="cl-card"><h3>${t("g_contract")}</h3><div class="flds">
+      <details class="cl-card cl-fold" ${c.status === "contract" || c.status === "deal" ? "open" : ""}><summary><h3>${t("g_contract")}</h3><span class="cl-fold-hint">${t("g_contract_hint")}</span></summary><div class="flds">
         ${inp("address", t("f_address"), { cls: "w2" })}${inp("id_doc", t("f_id"))}${inp("pesel", t("f_pesel"))}
         ${inp("package", t("f_package"), { seg: pkgSeg })}${inp("commission", t("f_commission"), { type: "number", ph: c.package === "COMFORT" ? "100" : "70" })}
         <div class="w2 cl-actions"><button class="btn ink" type="button" id="clContract">${ICON_DOC} ${t("contract_btn")}</button>
           <button class="text-btn" type="button" id="clDelete">${t("delete")}</button></div>
-      </div></section>
+      </div></details>
       <section class="cl-card w-full"><h3>${t("g_request")}</h3><div class="flds three">
         ${inp("type", t("f_type"), { list: 1 })}${inp("rooms", t("f_rooms"), { list: 1 })}${inp("location", t("f_location"), { list: 1, multi: 1 })}
         ${inp("budget", t("f_budget"), { type: "number" })}${inp("area", t("f_area"), { type: "number" })}${inp("residents", t("f_residents"), { list: 1 })}
@@ -377,7 +380,7 @@ function drawCard(body) {
       <section class="cl-card w-full"><h3>${t("g_viewed")}</h3><div id="clViewed"></div></section>
     </div>`;
   drawViewed();
-  drawLog();
+  drawClLog();
   loadMatch();
   body.querySelectorAll("[data-f]").forEach((el) => {
     el.dataset.prev = el.value;
@@ -420,12 +423,12 @@ async function lgAdd(kind, text, when, quiet) {
     CLS.c = r.client;
     const i = CLS.list.findIndex((x) => x.id === c.id);
     if (i >= 0) Object.assign(CLS.list[i], { silent: 0, status: r.client.status });
-    if ($("#clLog")) drawLog();
+    if ($("#clLog")) { drawClLog(); const f = $("#clLog .lg-row"); if (f) f.classList.add("lg-new"); }
     if ($("#clItems")) drawList();
     if (!quiet) toast(t("saved"));
   } catch (e) { toast(e.message, true); }
 }
-function drawLog() {
+function drawClLog() {
   const c = CLS.c, box = $("#clLog"); if (!box || !c) return;
   const log = c.log || [], open = CLS.logAll ? log : log.slice(0, 6);
   const rows = open.map((e) => `<li class="lg-row lg-${e.kind}">
@@ -446,10 +449,10 @@ function drawLog() {
       : `<p class="hint">${t("lg_empty")}</p>`}`;
   box.onclick = async (e) => {
     const b = e.target.closest("[data-lk]"), del = e.target.closest("[data-ldel]");
-    if (e.target.id === "lgMore") { CLS.logAll = true; return drawLog(); }
+    if (e.target.id === "lgMore") { CLS.logAll = true; return drawClLog(); }
     if (del) {
       const r = await api("/api/client", { op: "contact_del", id: c.id, data: { eid: del.dataset.ldel } }).catch((err) => toast(err.message, true));
-      if (r) { CLS.c = r.client; drawLog(); }
+      if (r) { CLS.c = r.client; drawClLog(); }
       return;
     }
     if (!b) return;

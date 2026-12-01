@@ -20,7 +20,7 @@ ru: {
   ow_open: "Открыть на Otodom", ow_script: "Скрипт звонка", ow_close: "Свернуть",
   ow_s_called: "Поговорил", ow_s_nocall: "Не дозвонился", ow_s_agreed: "Согласен на 50%", ow_s_refused: "Отказ", ow_s_hidden: "Скрыть", ow_s_back: "Вернуть в список",
   ow_note: "Заметка: когда перезвонить, что сказал…", ow_photo: "Обработать фото", ow_photo_ok: "Квартира добавлена в обработку фото",
-  ow_name: "Имя в скрипте", ow_tl: "Язык текстов", ow_gone: "снято с сайта",
+  ow_name: "Имя в скрипте", ow_tl: "Язык текстов", ow_filters: "Фильтры", ow_reset: "Сбросить", ow_gone: "снято с сайта",
   ow_hot: "горячий", ow_warm: "тёплый", ow_cold: "холодный",
   ow_saved: "Сохранено", ow_copy: "Копировать скрипт", ow_copied: "Скрипт скопирован",
   ow_obj: "Если возражает",
@@ -55,7 +55,7 @@ uk: {
   ow_open: "Відкрити на Otodom", ow_script: "Скрипт дзвінка", ow_close: "Згорнути",
   ow_s_called: "Поговорив", ow_s_nocall: "Не додзвонився", ow_s_agreed: "Згоден на 50%", ow_s_refused: "Відмова", ow_s_hidden: "Приховати", ow_s_back: "Повернути в список",
   ow_note: "Нотатка: коли передзвонити, що сказав…", ow_photo: "Обробити фото", ow_photo_ok: "Квартиру додано в обробку фото",
-  ow_name: "Ім'я в скрипті", ow_tl: "Мова текстів", ow_gone: "знято з сайту",
+  ow_name: "Ім'я в скрипті", ow_tl: "Мова текстів", ow_filters: "Фільтри", ow_reset: "Скинути", ow_gone: "знято з сайту",
   ow_hot: "гарячий", ow_warm: "теплий", ow_cold: "холодний",
   ow_saved: "Збережено", ow_copy: "Копіювати скрипт", ow_copied: "Скрипт скопійовано",
   ow_obj: "Якщо заперечує",
@@ -90,7 +90,7 @@ pl: {
   ow_open: "Otwórz na Otodom", ow_script: "Skrypt rozmowy", ow_close: "Zwiń",
   ow_s_called: "Rozmawiałem", ow_s_nocall: "Nie odebrał", ow_s_agreed: "Zgoda na 50%", ow_s_refused: "Odmowa", ow_s_hidden: "Ukryj", ow_s_back: "Przywróć",
   ow_note: "Notatka: kiedy oddzwonić, co powiedział…", ow_photo: "Obrób zdjęcia", ow_photo_ok: "Mieszkanie dodane do obróbki zdjęć",
-  ow_name: "Imię w skrypcie", ow_tl: "Język tekstów", ow_gone: "zdjęte z portalu",
+  ow_name: "Imię w skrypcie", ow_tl: "Język tekstów", ow_filters: "Filtry", ow_reset: "Wyczyść", ow_gone: "zdjęte z portalu",
   ow_hot: "gorący", ow_warm: "ciepły", ow_cold: "zimny",
   ow_saved: "Zapisano", ow_copy: "Kopiuj skrypt", ow_copied: "Skrypt skopiowany",
   ow_obj: "Jeśli ma obiekcje",
@@ -117,6 +117,7 @@ const OW_PRICES = ["", "0-4000", "0-6000", "0-8000", "8000-999999"];
 try { OW.filter = localStorage.getItem("hermea_ow_filter") || "new"; } catch (e) {}
 const OW_GROUP = { calls: [], new: ["new"], called: ["called", "nocall"], agreed: ["agreed"], refused: ["refused"], hidden: ["hidden"] };
 
+const ICON_FILTER = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
 function owName() {
   try { return localStorage.getItem("hermea_ow_name") || "Paweł"; } catch (e) { return "Paweł"; }
 }
@@ -222,24 +223,27 @@ function drawOwners(first) {
   if (OW.price) { const [lo, hi] = OW.price.split("-").map(Number); rows = rows.filter((a) => { const v = a.total || a.price || 0; return v >= lo && v <= hi; }); }
   if (q) rows = rows.filter((a) => `${a.street} ${a.district} ${a.sub} ${a.title}`.toLowerCase().includes(q));
   const dists = [...new Set(d.items.map((a) => a.district).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const nf = [OW.district, OW.src, OW.price].filter(Boolean).length, fOpen = !!(OW.fopen || nf);
   box.innerHTML = `<div class="sv-wrap ow-wrap">
     <div class="cl-head"><div><h1 class="display">${t("ow_title")}</h1>
       <p class="sv-sub"><span>${esc(t("ow_sub"))}</span>${d.last_scan ? `<span class="today-pill">${esc(t("ow_last", { d: dd(d.last_scan) }))}</span>` : ""}</p></div>
       <button class="btn" type="button" id="owGo" ${run ? "disabled" : ""}>${ICON.refresh} ${esc(runTxt)}</button></div>
     <div class="ow-bar">
       <div class="seg" id="owSeg">${Object.keys(OW_GROUP).map((g) => `<button type="button" data-g="${g}" aria-pressed="${g === OW.filter}">${t("ow_f_" + g)} <small>${cnt(g)}</small></button>`).join("")}</div>
+      <input class="pop-in ow-q" id="owQ" type="search" placeholder="${esc(t("ow_find"))}" value="${esc(OW.q)}">
+      <button class="btn ow-fbtn" type="button" id="owF" aria-expanded="${fOpen}">${ICON_FILTER} ${t("ow_filters")}${nf ? ` <i class="ow-fn">${nf}</i>` : ""}</button>
+    </div>
+    <div class="ow-filters" id="owFilters" ${fOpen ? "" : "hidden"}>
       <select class="pop-in ow-sel" id="owDist"><option value="">${t("ow_all")}</option>${dists.map((x) => `<option ${x === OW.district ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <select class="pop-in ow-sel" id="owSrc">${["", "oto", "olx"].map((k) => `<option value="${k}" ${k === (OW.src || "") ? "selected" : ""}>${t("ow_src_" + (k || "all"))}</option>`).join("")}</select>
       <select class="pop-in ow-sel" id="owPrice">${OW_PRICES.map((p) => `<option value="${p}" ${p === OW.price ? "selected" : ""}>${owPriceLabel(p)}</option>`).join("")}</select>
-      <input class="pop-in ow-q" id="owQ" type="search" placeholder="${esc(t("ow_find"))}" value="${esc(OW.q)}">
-      <label class="ow-name">${t("ow_tl")} <select class="pop-in ow-tl" id="owTl">${OW_TLS.map(([k, n]) => `<option value="${k}" ${k === owTl() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <label class="ow-name ow-name2">${t("ow_name")} <input class="pop-in" id="owName" value="${esc(owName())}" maxlength="40"></label>
+      ${nf ? `<button class="text-btn" type="button" id="owReset">${t("ow_reset")}</button>` : ""}
     </div>
     ${owStats(d.stats)}
     <ol class="ow-list" id="owList">${rows.slice(0, OW.shown).map(owRow).join("") || `<li class="ow-none">${t("ow_none")}</li>`}</ol>
     ${rows.length > OW.shown ? `<button class="btn ow-more" type="button" id="owMore">${t("ow_more")} (${rows.length - OW.shown})</button>` : ""}
   </div>`;
-  if (first) enter($("#owList"), ":scope > li");
+  if (first) { enter($("#owList"), ":scope > li"); countAll($("#owList"), ".ow-score b"); }
   requestAnimationFrame(() => slideSeg($("#owSeg")));
   $("#owGo").onclick = owScan;
   $("#owSeg").onclick = owSegClick;
@@ -247,8 +251,10 @@ function drawOwners(first) {
   $("#owSrc").onchange = (e) => { OW.src = e.target.value; OW.shown = 40; drawOwners(true); };
   $("#owPrice").onchange = (e) => { OW.price = e.target.value; OW.shown = 40; try { localStorage.setItem("hermea_ow_price", OW.price); } catch (err) {} drawOwners(true); };
   $("#owQ").oninput = (e) => { OW.q = e.target.value; clearTimeout(OW.qt); OW.qt = setTimeout(() => { drawOwners(); const i = $("#owQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
-  $("#owTl").onchange = (e) => { try { localStorage.setItem("hermea_ow_tl", e.target.value); } catch (err) {} drawOwners(); };
-  $("#owName").onchange = (e) => { try { localStorage.setItem("hermea_ow_name", e.target.value.trim() || "Paweł"); } catch (err) {} drawOwners(); };
+  $("#owF").onclick = () => { OW.fopen = !fOpen; drawOwners(); };
+  if ($("#owReset")) $("#owReset").onclick = () => { OW.district = ""; OW.src = ""; OW.price = ""; OW.fopen = false; try { localStorage.setItem("hermea_ow_price", ""); } catch (err) {} drawOwners(true); };
+  if ($("#owTl")) $("#owTl").onchange = (e) => { try { localStorage.setItem("hermea_ow_tl", e.target.value); } catch (err) {} drawOwners(); };
+  if ($("#owName")) $("#owName").onchange = (e) => { try { localStorage.setItem("hermea_ow_name", e.target.value.trim() || "Paweł"); } catch (err) {} drawOwners(); };
   if ($("#owMore")) $("#owMore").onclick = () => { OW.shown += 40; drawOwners(); };
   $("#owList").onclick = owClick;
   $("#owList").addEventListener("change", owNote);
@@ -325,7 +331,10 @@ function owRow(a) {
       </div>
     </div>
     ${open ? `<div class="ow-more-box">
-      <div class="ow-script"><pre id="owTxt">${esc(owScript(a))}</pre>
+      <div class="ow-script">
+        <div class="ow-tlrow"><label>${t("ow_tl")} <select class="pop-in ow-tl" id="owTl">${OW_TLS.map(([k, n]) => `<option value="${k}" ${k === owTl() ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <label>${t("ow_name")} <input class="pop-in" id="owName" value="${esc(owName())}" maxlength="40"></label></div>
+        <pre id="owTxt">${esc(owScript(a))}</pre>
         <button class="text-btn" type="button" data-act="copy">${t("ow_copy")}</button>
         ${smsBox(a, a.id)}</div>
       <div class="ow-side">
@@ -391,7 +400,7 @@ async function owClick(e) {
     } catch (err) { toast(err.message, true); }
     return;
   }
-  if (!e.target.closest("textarea, input, a, button")) { OW.open = OW.open === id ? "" : id; drawOwners(); }
+  if (!e.target.closest("textarea, input, select, label, a, button, pre, .ow-obj")) { OW.open = OW.open === id ? "" : id; drawOwners(); }
 }
 
 // Перезвон из карточки: через неделю после отказа, или за месяц до конца договора, если сдал сам

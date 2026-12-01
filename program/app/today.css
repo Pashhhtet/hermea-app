@@ -24,3 +24,7 @@ body:not(.mode-today) #todayTab { display: none; }
   background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 700; line-height: 18px; text-align: center;
 }
 @media (max-width: 900px) { .td-grid { grid-template-columns: 1fr; } }
+#modes [data-mode="today"].bump::after { animation: tdBump .55s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tdBump { 40% { transform: scale(1.35); } }
+.td-row { transition: background .18s, transform .18s; }
+.td-row:hover { transform: translateX(3px); }

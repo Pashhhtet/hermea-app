@@ -57,6 +57,8 @@ def main():
             pg.click("#modes [data-mode=svk]")
             pg.wait_for_timeout(900)
             pg.screenshot(path=f"{OUT}/2_svk.png")
+            if not pg.query_selector("#svLog .jrow, #svLog .jempty"):
+                errors.append("журнал СВК не нарисовался")
             pg.click("#modes [data-mode=clients]")
             pg.wait_for_timeout(900)
             pg.click(".cl-item")

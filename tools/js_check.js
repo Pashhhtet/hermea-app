@@ -17,6 +17,14 @@ const extCode = ext.map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"
 for (const [i, code] of [...inl, ...extCode, ...files].entries()) {
   try { new vm.Script(code); } catch (e) { syntaxBad++; console.log("синтаксис:", [...names.slice(0, inl.length), ...ext, ...names.slice(inl.length)][i] || i, e.message); }
 }
+// общее пространство имён: одна и та же функция верхнего уровня в двух местах молча перебивает первую
+const seen = new Map();
+for (const [i, code] of [...inl, ...extCode, ...files].entries()) {
+  const where = [...names.slice(0, inl.length), ...ext, ...names.slice(inl.length)][i] || i;
+  for (const m of code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)) {
+    if (seen.has(m[1])) { syntaxBad++; console.log(`функция ${m[1]} объявлена дважды: ${seen.get(m[1])} и ${where}`); } else seen.set(m[1], where);
+  }
+}
 if (syntaxBad) process.exit(1);
 // top-level const/let are not on the global object: expose L after each chunk
 for (const code of [...inl, ...extCode, ...files]) { try { vm.runInContext(code + "\n;globalThis.__L = typeof L !== 'undefined' ? L : globalThis.__L;", ctx); } catch (e) { /* DOM-зависимые места пропускаем */ } }

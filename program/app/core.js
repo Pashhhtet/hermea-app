@@ -64,6 +64,8 @@ function toast(msg, bad) {
   toastTimer = setTimeout(() => el.classList.remove("show"), bad ? 5200 : 2600);
 }
 // плавное появление экрана: элементы поднимаются по очереди (один раз при открытии)
+// числа внутри root плавно набегают (countUp на каждое найденное)
+function countAll(root, sel) { if (root) root.querySelectorAll(sel).forEach((el) => countUp(el)); }
 function enter(root, sel) {
   if (!root) return;
   let i = 0;

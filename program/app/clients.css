@@ -37,6 +37,15 @@
 @media (max-width: 1100px) { .cl-grid { grid-template-columns: 1fr; } }
 .cl-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
 .cl-card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.cl-fold { align-self: start; }
+.cl-fold > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cl-fold > summary::-webkit-details-marker { display: none; }
+.cl-fold > summary h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.cl-fold > summary h3::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .25s; }
+.cl-fold[open] > summary h3::before { transform: rotate(45deg); }
+.cl-fold-hint { font-size: 13px; color: var(--muted); }
+.cl-fold[open] .cl-fold-hint { display: none; }
+.cl-fold[open] > summary { margin-bottom: 12px; }
 .flds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
 .flds.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .flds.three { grid-template-columns: 1fr 1fr; } }
@@ -199,3 +208,5 @@ html[data-theme="dark"] .k-me .num { color: #9A7A35; }
 .lg-reply .lg-k, .lg-call .lg-k { color: var(--ok); }
 .lg-show .lg-k { color: var(--accent-ink, var(--accent)); }
 .lg-row time { font-size: 12px; color: var(--muted); }
+.lg-row.lg-new { animation: lgNew 1.2s cubic-bezier(.2, .8, .2, 1); }
+@keyframes lgNew { 0% { opacity: 0; transform: translateY(-6px); background: var(--warn-bg); } 30% { opacity: 1; transform: none; background: var(--warn-bg); } }

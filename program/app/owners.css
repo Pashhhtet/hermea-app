@@ -5,10 +5,16 @@
 .ow-bar .seg small { color: var(--muted); font-weight: 500; margin-left: 3px; font-variant-numeric: tabular-nums; }
 .ow-sel { width: auto; min-width: 170px; height: 38px; }
 .ow-q { width: 220px; height: 38px; }
-.ow-name { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.ow-name input { width: 110px; height: 34px; }
-.ow-name2 { margin-left: 0; }
-.ow-name .ow-tl { width: auto; height: 34px; }
+.ow-fbtn { height: 38px; }
+.ow-fbtn[aria-expanded="true"] { background: var(--selected); }
+.ow-fn { font-style: normal; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 700; line-height: 18px; text-align: center; }
+.ow-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: -6px 0 16px; }
+.ow-filters:not([hidden]) { animation: owDrop .28s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes owDrop { from { opacity: 0; transform: translateY(-6px); } }
+.ow-tlrow { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.ow-tlrow label { display: flex; align-items: center; gap: 8px; }
+.ow-tlrow select { width: auto; height: 32px; }
+.ow-tlrow input { width: 110px; height: 32px; }
 
 .ow-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ow-none { color: var(--muted); padding: 26px 0; }
@@ -73,7 +79,6 @@
   .ow-img { width: 90px; height: 64px; }
   .ow-acts { grid-column: 1 / -1; flex-direction: row; }
   .ow-more-box { grid-template-columns: 1fr; padding-left: 16px; }
-  .ow-name { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ow-row, .ow-more-box { transition: none; animation: none; }

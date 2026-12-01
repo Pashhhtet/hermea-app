@@ -31,7 +31,7 @@ Object.assign(L.pl, {
 const TD = { data: null };
 
 async function todayOpen() {
-  try { TD.data = await api("/api/today"); drawToday(); }
+  try { TD.data = await api("/api/today"); drawToday(true); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -53,7 +53,7 @@ function tdSection(title, n, rows) {
   return `<section class="cl-card td-sec"><h3>${esc(title)}${n ? ` <small>${n}</small>` : ""}</h3><ul class="td-list">${rows}</ul></section>`;
 }
 
-function drawToday() {
+function drawToday(first) {
   const d = TD.data, box = $("#todayTab");
   if (!d || !box) return;
   const head = new Date(d.date + "T12:00").toLocaleDateString(LOCALE[LANG], { weekday: "long", day: "numeric", month: "long" });
@@ -85,13 +85,16 @@ function drawToday() {
     ${empty ? `<section class="cl-card td-done"><h3>${t("td_done_t")}</h3><p>${t("td_done")}</p></section>` : ""}
     <div class="td-grid">${secs.join("")}</div></div>`;
   box.onclick = (e) => { const b = e.target.closest("[data-go]"); if (b) tdGo(b.dataset.go, b.dataset.id); };
+  if (first) { enter(box, ".td-sec, .td-done"); countAll(box, ".td-sec h3 small"); }
 }
 
 // счётчик на вкладке: показы сегодня + перезвоны + клиенты без связи
 setInterval(async () => {
   const b = document.querySelector('[data-mode="today"]'); if (!b || !S.st) return;
   const n = S.st.today_n || 0;
-  b.dataset.due = n ? String(n) : "";
+  const v = n ? String(n) : "";
+  if (b.dataset.due !== v && b.dataset.due !== undefined && !RM) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+  b.dataset.due = v;
 }, 2000);
 
 MODE_OPEN.today = () => todayOpen();
