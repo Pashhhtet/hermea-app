@@ -4,6 +4,7 @@
 """
 import datetime as dt
 import json
+import re
 import os
 import shutil
 import sys
@@ -369,6 +370,16 @@ eq("баланс: белое фото не желтеет", abs(_wall_b(hermea_f
 _lab = quality.lab_f(_room); _lab[..., 2] += 9
 _yel = np.clip(quality.bgr_f(_lab), 0, 255)
 eq("баланс: жёлтое фото становится белее", _wall_b(hermea_fx.enhance(_yel)) < _wall_b(_yel) - 4, True)
+
+# ---- горизонт: наклон 2.5° исправляется полностью, а не на треть (раньше мешал лимит обрезки)
+_g = np.full((900, 1200, 3), 200, np.uint8)
+for _x in range(120, 1200, 140):
+    cv2.line(_g, (_x, 0), (_x, 899), (60, 60, 60), 5)
+cv2.rectangle(_g, (300, 300), (700, 650), (120, 90, 60), -1)
+_t = cv2.warpAffine(_g, cv2.getRotationMatrix2D((600, 450), 2.5, 1.0), (1200, 900), borderMode=cv2.BORDER_REPLICATE)
+_how = quality.straighten(_t, verbose=True)[1]
+_m = re.search(r"поворот ([+-][\d.]+)°", _how)
+eq("горизонт: наклон 2.5° выровнен полностью", bool(_m) and abs(abs(float(_m.group(1))) - 2.5) < 0.4, True)
 
 print("UNITS OK" if not FAILS else f"UNITS: ошибок {len(FAILS)}")
 sys.exit(1 if FAILS else 0)

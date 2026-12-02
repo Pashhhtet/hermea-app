@@ -1,9 +1,9 @@
 {
- "version": "1.17.5",
+ "version": "1.17.6",
  "notes": {
-  "ru": "Фото больше не переставляются: кухня не ставится первой, порядок как в объявлении. Обработка стала чуть быстрее, потому что программа не грузит распознавание комнат.",
-  "uk": "Фото більше не переставляються: кухня не ставиться першою, порядок як в оголошенні. Обробка стала трохи швидшою, бо програма не вантажить розпізнавання кімнат.",
-  "pl": "Zdjęcia nie są już przestawiane: kuchnia nie trafia na początek, kolejność jak w ogłoszeniu. Obróbka jest trochę szybsza, bo program nie ładuje rozpoznawania pokoi."
+  "ru": "Завал горизонта теперь исправляется полностью. Раньше программа поворачивала фото только на часть наклона, чтобы меньше обрезать края, и кадр оставался кривым.",
+  "uk": "Завал горизонту тепер виправляється повністю. Раніше програма повертала фото лише на частину нахилу, щоб менше обрізати краї, і кадр залишався кривим.",
+  "pl": "Przechylony horyzont jest teraz prostowany w całości. Wcześniej program obracał zdjęcie tylko częściowo, żeby mniej przycinać brzegi, i kadr zostawał krzywy."
  },
  "pip": [
   "pypdf>=4",
@@ -319,7 +319,7 @@
   {
    "path": "quality.py",
    "src": "program/quality.py",
-   "sha256": "44d1a70d43e16788e824eab50d65f8c3b3e3bef27e7de0cb36e89d3e7ea5be79",
+   "sha256": "08dd70d6a3ca8a67e69131af644f4f990548ea319de55c416fc01fde89e80b26",
    "exec": false
   },
   {

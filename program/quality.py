@@ -165,7 +165,8 @@ def _vertical_vp_ransac(segs, w, h, iters=600, tol=1.6, seed=7):
 
 MAX_ROT = 10.0
 MAX_K = 1.15
-MIN_KEEP = 0.965      # отрезаем по краям не больше ~3.5% — иначе фото «приближается» и мылится
+MIN_KEEP = 0.965      # с исправлением перспективы отрезаем по краям не больше ~3.5%
+MIN_KEEP_ROT = 0.87   # завал горизонта (до ~3°) исправляем полностью: ради ровного кадра можно отрезать до 13%
 MAX_STRETCH = 1.05    # низ кадра не должен растягиваться относительно верха больше чем на 5%
 
 
@@ -193,7 +194,7 @@ def straighten(img, verbose=False):
     corners = np.array([[0, 0, 1], [w, 0, 1], [w, h, 1], [0, h, 1]], float)
     k_full = max(-MAX_K, min(MAX_K, inv_d))
     # сначала пробуем полный наклон + сколько получится вертикалей, потом уменьшаем всё
-    plans = [(1.0, s) for s in (1.0, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.12, 0.0)]
+    plans = [(1.0, s) for s in (1.0, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.12, 0.0)]   # поворот всегда полный
     plans += [(r, 0.0) for r in (0.75, 0.5, 0.3)]
     for rs, ks in plans:
         k = k_full * ks
@@ -220,7 +221,7 @@ def straighten(img, verbose=False):
         ys = [y0, y0 + ch]
         den = [1.0 + k * y / (1.0 - 0) for y in ys]          # знаменатель после K в координатах результата
         stretch = max(den) / max(min(den), 1e-6)
-        if keep >= MIN_KEEP and stretch <= MAX_STRETCH:
+        if keep >= (MIN_KEEP if ks > 0 else MIN_KEEP_ROT) and stretch <= MAX_STRETCH:
             out = cv2.warpPerspective(img, H, (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
             how = (f"поворот {math.degrees(rot):+.1f}° из {math.degrees(theta):+.1f}°, вертикали {k:+.2f} из {inv_d:+.2f}, "
                    f"в кадре {keep:.0%}, растяжение {stretch:.2f}")
