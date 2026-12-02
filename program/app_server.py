@@ -483,10 +483,6 @@ def warm_up():
     """Заранее загружаем нейросети, чтобы первая квартира шла быстрее."""
     WARM["state"] = "loading"
     try:
-        hermea.room_classifier()
-    except Exception as e:
-        log("rooms:", e)
-    try:
         hermea.lama()
     except Exception as e:
         log("lama:", e)

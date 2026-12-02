@@ -27,7 +27,6 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sites  # noqa: E402
-import rooms  # noqa: E402
 import quality  # noqa: E402
 
 # Части программы разнесены по модулям; здесь их имена доступны как раньше (hermea.tg_call, hermea.opis…)
@@ -120,7 +119,6 @@ def with_retries(fn, what):
 
 
 _LAMA = None
-_ROOMS = None
 _SR = False
 
 
@@ -136,15 +134,6 @@ def super_res():
         else:
             print("  (нет нейросети чёткости — запусти установку ещё раз)")
     return _SR
-
-
-def room_classifier():
-    global _ROOMS
-    if _ROOMS is None:
-        _ROOMS = rooms.RoomClassifier(PROG)
-        if not _ROOMS.ok:
-            print(f"  (кухню первой не ставлю: {_ROOMS.why}. Запусти установку ещё раз.)")
-    return _ROOMS
 
 
 def lama():
@@ -184,15 +173,6 @@ def process_photo(img, plan=False, watermark=None, extra_mask=None):
     return buf.tobytes(), tags
 
 
-def _kitchen_first(done, clf):
-    kitchens = [i for i, d in enumerate(done) if d["label"] == "kitchen"]
-    if kitchens:
-        best = max(kitchens, key=lambda i: done[i]["kitchen"])
-        done.insert(0, done.pop(best))
-    elif clf.ok:
-        print("    кухню на фото не нашёл — порядок как есть")
-
-
 def _agency_masks(imgs, plans):
     """Логотип другого агентства (общий для всех фото объявления) ищем всегда: галочку забывали,
     и наш логотип ложился поверх чужого. Нет логотипа или меньше 3 фото -> маски None."""
@@ -216,7 +196,6 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     os.makedirs(orig, exist_ok=True); os.makedirs(ready, exist_ok=True)
     seen, total, done = set(), len(info["images"]), []
     emit("listing", info=info, out=out, total=total, existed=existed)
-    clf = room_classifier()
 
     def fetch(k, im):
         """Скачать одно фото -> (k, im, img, plan) или None."""
@@ -239,18 +218,13 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     masks = _agency_masks([g[2] for g in got], [g[3] for g in got])
     for (k, im, img, plan, src), extra in zip(got, masks):
         emit("photo_start", k=k, total=total)
-        label, kitchen = (None, 0.0) if plan else clf.classify(img)
-        if not clf.ok and str(im.get("room") or "").upper() == "KITCHEN":   # подсказка Otodom
-            label, kitchen = "kitchen", 1.0
         jpg, tags = process_photo(img, plan, info.get("watermark"), extra)
-        done.append({"jpg": jpg, "label": label, "kitchen": kitchen, "src": src})
-        if label == "kitchen":
-            tags.append("кухня")
-        emit("photo", k=k, n=len(done), total=total, jpg=done[-1]["jpg"], label=label)
+        done.append({"jpg": jpg, "src": src})
+        emit("photo", k=k, n=len(done), total=total, jpg=done[-1]["jpg"])
         print(f"    фото {len(done)}/{total}" + (f" ({', '.join(tags)})" if tags else ""), flush=True)
     if not done:
         raise RuntimeError("ни одно фото не обработалось")
-    _kitchen_first(done, clf)      # кухня — первой; остальные в исходном порядке
+    # порядок фото — как в объявлении (кухню первой больше не ставим: агент сам решает, что показать первым)
     for n, d in enumerate(done, 1):
         open(os.path.join(ready, f"p{n}_hermea.jpg"), "wb").write(d["jpg"])
     n = len(done)
@@ -326,7 +300,6 @@ def process_local(name, files, progress=None, no_fee=False, lang=""):
     os.makedirs(orig, exist_ok=True); os.makedirs(ready, exist_ok=True)
     total, done = len(files), []
     emit("listing", info={"price": None, "rent": None, "deposit": None}, out=out, total=total, existed=False)
-    clf = room_classifier()
 
     def load(k, path):
         img = read_photo_file(path)
@@ -350,15 +323,13 @@ def process_local(name, files, progress=None, no_fee=False, lang=""):
         src = f"{k:02d}{ext}"
         shutil.copyfile(path, os.path.join(orig, src))
         plan = is_floor_plan(img)
-        label, kitchen = (None, 0.0) if plan else clf.classify(img)
         jpg, tags = process_photo(img, plan, None, masks[k - 1])
-        done.append({"jpg": jpg, "label": label, "kitchen": kitchen, "src": src})
-        emit("photo", k=k, n=len(done), total=total, jpg=jpg, label=label)
+        done.append({"jpg": jpg, "src": src})
+        emit("photo", k=k, n=len(done), total=total, jpg=jpg)
         print(f"    фото {len(done)}/{total}", flush=True)
     if not done:
         shutil.rmtree(out, ignore_errors=True)
         raise RuntimeError("ни одно фото не обработалось")
-    _kitchen_first(done, clf)
     for n, d in enumerate(done, 1):
         open(os.path.join(ready, f"p{n}_hermea.jpg"), "wb").write(d["jpg"])
     title = os.path.basename(out)

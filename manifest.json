@@ -1,9 +1,9 @@
 {
- "version": "1.17.4",
+ "version": "1.17.5",
  "notes": {
-  "ru": "Обработка фото больше не делает стены жёлтыми. Белые фото остаются белыми, а жёлтый оттенок от ламп убирается.",
-  "uk": "Обробка фото більше не робить стіни жовтими. Білі фото залишаються білими, а жовтий відтінок від ламп прибирається.",
-  "pl": "Obróbka zdjęć nie robi już ścian żółtymi. Białe zdjęcia zostają białe, a żółty odcień od lamp znika."
+  "ru": "Фото больше не переставляются: кухня не ставится первой, порядок как в объявлении. Обработка стала чуть быстрее, потому что программа не грузит распознавание комнат.",
+  "uk": "Фото більше не переставляються: кухня не ставиться першою, порядок як в оголошенні. Обробка стала трохи швидшою, бо програма не вантажить розпізнавання кімнат.",
+  "pl": "Zdjęcia nie są już przestawiane: kuchnia nie trafia na początek, kolejność jak w ogłoszeniu. Obróbka jest trochę szybsza, bo program nie ładuje rozpoznawania pokoi."
  },
  "pip": [
   "pypdf>=4",
@@ -229,7 +229,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "52b0f34c271961bd03a0c51880693b35f0b44c6d9937da97932847448539d99f",
+   "sha256": "f5f561fdc16761b5dc35b493cbee2041f4c3d1b6aa4c4d5dad59aa7a84a2e9fc",
    "exec": false
   },
   {
@@ -265,7 +265,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "9d3a6bd7aceea3ea0f3a892bb30cb2f3fd14f6bede874fcdf9ef8a1c2afa5008",
+   "sha256": "a997ac3bb35048fc9412b62830b1daef210b21cc5149e9fe9b78007adf5c0e31",
    "exec": false
   },
   {
@@ -323,12 +323,6 @@
    "exec": false
   },
   {
-   "path": "rooms.py",
-   "src": "program/rooms.py",
-   "sha256": "df14c11370948404375033c7e4e83051d9d83801591b3ccc08d0672f0cda458f",
-   "exec": false
-  },
-  {
    "path": "sites.py",
    "src": "program/sites.py",
    "sha256": "7f402f46222a2dbd5f1b8034f0161219d4bd8a62c10c299dad2d264ca5e8d0bc",
@@ -343,7 +337,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "e842524adb43ef7fa114d2c8b55c4179f2c37e4ac9dca9bcbba9908e82b82ebd",
+   "sha256": "942b128e56bb7cf0266a0ef904ac67e98b1a3ce07ef8bfa27d9cd6d526b2a637",
    "exec": false
   },
   {
