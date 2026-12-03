@@ -210,3 +210,6 @@ html[data-theme="dark"] .k-me .num { color: #9A7A35; }
 .lg-row time { font-size: 12px; color: var(--muted); }
 .lg-row.lg-new { animation: lgNew 1.2s cubic-bezier(.2, .8, .2, 1); }
 @keyframes lgNew { 0% { opacity: 0; transform: translateY(-6px); background: var(--warn-bg); } 30% { opacity: 1; transform: none; background: var(--warn-bg); } }
+.cl-del { display: flex; justify-content: flex-end; padding: 4px 2px 12px; }
+.cl-del .text-btn { color: var(--muted); }
+.cl-del .text-btn:hover { color: var(--danger, #d9534f); }

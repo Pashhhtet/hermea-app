@@ -1,9 +1,9 @@
 {
- "version": "1.17.6",
+ "version": "1.17.7",
  "notes": {
-  "ru": "Завал горизонта теперь исправляется полностью. Раньше программа поворачивала фото только на часть наклона, чтобы меньше обрезать края, и кадр оставался кривым.",
-  "uk": "Завал горизонту тепер виправляється повністю. Раніше програма повертала фото лише на частину нахилу, щоб менше обрізати краї, і кадр залишався кривим.",
-  "pl": "Przechylony horyzont jest teraz prostowany w całości. Wcześniej program obracał zdjęcie tylko częściowo, żeby mniej przycinać brzegi, i kadr zostawał krzywy."
+  "ru": "Кнопка «Удалить клиента» теперь видна внизу карточки клиента, а не спрятана в блоке «Для договора».",
+  "uk": "Кнопка «Видалити клієнта» тепер видна внизу картки клієнта, а не схована в блоці «Для договору».",
+  "pl": "Przycisk «Usuń klienta» jest teraz widoczny na dole karty klienta, a nie ukryty w sekcji «Do umowy»."
  },
  "pip": [
   "pypdf>=4",
@@ -49,13 +49,13 @@
   {
    "path": "app/clients.css",
    "src": "program/app/clients.css",
-   "sha256": "f2e1af8bc52c32b3f0306ce59fe55327f775f16eb101dffcdbf800455d405c3c",
+   "sha256": "893a25854878061a88dc9e0433efefe0e85e8529cd6a95b86c45fde881ad95fc",
    "exec": false
   },
   {
    "path": "app/clients.js",
    "src": "program/app/clients.js",
-   "sha256": "e6945813ea9d365556b9b69091d347e0c98c5de2e6fdce70f7c5b5bbead729c5",
+   "sha256": "5009ef727df9f8b2969ec0e1eb6e0a2d84b3eb1b4f3e6ae2f8302961613ecd94",
    "exec": false
   },
   {

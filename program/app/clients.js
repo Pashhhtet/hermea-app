@@ -8,7 +8,7 @@ ru: {
   c_new: "Новый клиент", c_search: "Найти клиента", c_noname: "Без имени", c_empty: "Клиентов пока нет. Добавьте первого — его лид сразу попадёт в СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новый", st_search: "Подбор", st_shows: "Показы", st_contract: "Договор", st_deal: "Сделка", st_lost: "Отказ",
   tab_card: "Карточка", tab_msg: "Сообщения", tab_calc: "Калькулятор",
-  g_contact: "Контакт", g_contract: "Для договора", g_contract_hint: "Паспорт, PESEL, пакет. Открой, когда готовишь договор.", g_request: "Запрос клиента", g_viewed: "Просмотренные объекты",
+  g_contact: "Контакт", cl_delete: "Удалить клиента", g_contract: "Для договора", g_contract_hint: "Паспорт, PESEL, пакет. Открой, когда готовишь договор.", g_request: "Запрос клиента", g_viewed: "Просмотренные объекты",
   f_name: "Имя и фамилия", f_phone: "Телефон", f_email: "Email", f_lang: "Язык общения", f_source: "Откуда лид",
   src_direct: "Прямой клиент", src_agents: "Риэлтор", src_duty: "Дежурство",
   f_status: "Статус", f_lost: "Причина отказа и этап", f_address: "Адрес проживания (zamieszkały)", f_id: "Паспорт / документ (серия и номер)",
@@ -47,7 +47,7 @@ uk: {
   c_new: "Новий клієнт", c_search: "Знайти клієнта", c_noname: "Без імені", c_empty: "Клієнтів поки немає. Додайте першого — його лід одразу потрапить у СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новий", st_search: "Підбір", st_shows: "Покази", st_contract: "Договір", st_deal: "Угода", st_lost: "Відмова",
   tab_card: "Картка", tab_msg: "Повідомлення", tab_calc: "Калькулятор",
-  g_contact: "Контакт", g_contract: "Для договору", g_contract_hint: "Паспорт, PESEL, пакет. Відкрий, коли готуєш договір.", g_request: "Запит клієнта", g_viewed: "Переглянуті об'єкти",
+  g_contact: "Контакт", cl_delete: "Видалити клієнта", g_contract: "Для договору", g_contract_hint: "Паспорт, PESEL, пакет. Відкрий, коли готуєш договір.", g_request: "Запит клієнта", g_viewed: "Переглянуті об'єкти",
   f_name: "Ім'я та прізвище", f_phone: "Телефон", f_email: "Email", f_lang: "Мова спілкування", f_source: "Звідки лід",
   src_direct: "Прямий клієнт", src_agents: "Рієлтор", src_duty: "Чергування",
   f_status: "Статус", f_lost: "Причина відмови та етап", f_address: "Адреса проживання (zamieszkały)", f_id: "Паспорт / документ (серія і номер)",
@@ -86,7 +86,7 @@ pl: {
   c_new: "Nowy klient", c_search: "Szukaj klienta", c_noname: "Bez nazwiska", c_empty: "Nie ma jeszcze klientów. Dodaj pierwszego — jego lead od razu trafi do raportu.",
   c_calc_btn: "Kalkulator", st_new: "Nowy", st_search: "Dobór", st_shows: "Prezentacje", st_contract: "Umowa", st_deal: "Transakcja", st_lost: "Odmowa",
   tab_card: "Karta", tab_msg: "Wiadomości", tab_calc: "Kalkulator",
-  g_contact: "Kontakt", g_contract: "Do umowy", g_contract_hint: "Paszport, PESEL, pakiet. Otwórz, gdy szykujesz umowę.", g_request: "Zapytanie klienta", g_viewed: "Obejrzane mieszkania",
+  g_contact: "Kontakt", cl_delete: "Usuń klienta", g_contract: "Do umowy", g_contract_hint: "Paszport, PESEL, pakiet. Otwórz, gdy szykujesz umowę.", g_request: "Zapytanie klienta", g_viewed: "Obejrzane mieszkania",
   f_name: "Imię i nazwisko", f_phone: "Telefon", f_email: "Email", f_lang: "Język kontaktu", f_source: "Skąd lead",
   src_direct: "Klient bezpośredni", src_agents: "Agent", src_duty: "Dyżur",
   f_status: "Status", f_lost: "Powód odmowy i etap", f_address: "Adres zamieszkania", f_id: "Paszport / dokument (seria i numer)",
@@ -365,7 +365,7 @@ function drawCard(body) {
         ${inp("address", t("f_address"), { cls: "w2" })}${inp("id_doc", t("f_id"))}${inp("pesel", t("f_pesel"))}
         ${inp("package", t("f_package"), { seg: pkgSeg })}${inp("commission", t("f_commission"), { type: "number", ph: c.package === "COMFORT" ? "100" : "70" })}
         <div class="w2 cl-actions"><button class="btn ink" type="button" id="clContract">${ICON_DOC} ${t("contract_btn")}</button>
-          <button class="text-btn" type="button" id="clDelete">${t("delete")}</button></div>
+</div>
       </div></details>
       <section class="cl-card w-full"><h3>${t("g_request")}</h3><div class="flds three">
         ${inp("type", t("f_type"), { list: 1 })}${inp("rooms", t("f_rooms"), { list: 1 })}${inp("location", t("f_location"), { list: 1, multi: 1 })}
@@ -378,6 +378,7 @@ function drawCard(body) {
       </div></section>
       <section class="cl-card w-full mt-card" id="clMatch"></section>
       <section class="cl-card w-full"><h3>${t("g_viewed")}</h3><div id="clViewed"></div></section>
+      <div class="w-full cl-del"><button class="text-btn" type="button" id="clDelete">${t("cl_delete")}</button></div>
     </div>`;
   drawViewed();
   drawClLog();
