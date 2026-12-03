@@ -28,3 +28,14 @@ body:not(.mode-today) #todayTab { display: none; }
 @keyframes tdBump { 40% { transform: scale(1.35); } }
 .td-row { transition: background .18s, transform .18s; }
 .td-row:hover { transform: translateX(3px); }
+.gl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gl-list li { display: grid; grid-template-columns: 1fr auto 64px auto; grid-template-rows: auto 4px; gap: 4px 8px; align-items: center; }
+.gl-name { font-size: 14px; }
+.gl-v { text-align: center; font-variant-numeric: tabular-nums; }
+.gl-v small { color: var(--muted); font-weight: 400; }
+.gl-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.gl-bar i { display: block; height: 100%; background: var(--accent); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.gl-ok .gl-name { color: var(--muted); }
+.gl-ok .gl-bar i { background: var(--ok, #4caf7d); }
+.gl-done { margin: 12px 0 0; font-weight: 600; }
+.gl-all { animation: tdBump .6s cubic-bezier(.2, 1.6, .4, 1); }

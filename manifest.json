@@ -1,9 +1,9 @@
 {
- "version": "1.17.7",
+ "version": "1.17.8",
  "notes": {
-  "ru": "Кнопка «Удалить клиента» теперь видна внизу карточки клиента, а не спрятана в блоке «Для договора».",
-  "uk": "Кнопка «Видалити клієнта» тепер видна внизу картки клієнта, а не схована в блоці «Для договору».",
-  "pl": "Przycisk «Usuń klienta» jest teraz widoczny na dole karty klienta, a nie ukryty w sekcji «Do umowy»."
+  "ru": "В настройках появилась галочка «Мои цели на день». Если её включить, во вкладке «Сегодня» появляются счётчики дневной нормы: публикации, квартиры от собственников, лиды, показы и квартиры в базе. По умолчанию выключено, хранится только на своём компьютере.",
+  "uk": "У налаштуваннях з'явилася галочка «Мої цілі на день». Якщо її ввімкнути, у вкладці «Сьогодні» з'являються лічильники денної норми: публікації, квартири від власників, ліди, покази і квартири в базі. За замовчуванням вимкнено, зберігається лише на своєму комп'ютері.",
+  "pl": "W ustawieniach jest nowa opcja «Moje cele na dzień». Po jej włączeniu w zakładce «Dziś» pojawiają się liczniki dziennej normy: publikacje, mieszkania od właścicieli, leady, prezentacje i mieszkania w bazie. Domyślnie wyłączone, zapisuje się tylko na własnym komputerze."
  },
  "pip": [
   "pypdf>=4",
@@ -55,7 +55,7 @@
   {
    "path": "app/clients.js",
    "src": "program/app/clients.js",
-   "sha256": "5009ef727df9f8b2969ec0e1eb6e0a2d84b3eb1b4f3e6ae2f8302961613ecd94",
+   "sha256": "308239fba122334ab9d01bb66e6ef9ab47e2ee991ea28aa1fb30fb1f27d19ba3",
    "exec": false
   },
   {
@@ -151,13 +151,13 @@
   {
    "path": "app/today.css",
    "src": "program/app/today.css",
-   "sha256": "271bd35d8007e507a37950875ec5d416c4d62ea90127a3ebfd712221620cb4bc",
+   "sha256": "d5f9992cb452412fc3415b6488a1bbfbc119249bcdfc4d4101555fc0b9929a4d",
    "exec": false
   },
   {
    "path": "app/today.js",
    "src": "program/app/today.js",
-   "sha256": "d097576ce9b74d2591ac33cb2472c38116609ea1a8366b86d9e8b0f621c9f367",
+   "sha256": "9ced091a77a2948fa727c54eaa73863a53843093b603b1f5302855881ac5da2a",
    "exec": false
   },
   {

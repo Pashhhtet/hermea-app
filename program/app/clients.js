@@ -39,7 +39,7 @@ ru: {
   mk_district: "Район", mk_n: "Объявл.", mk_median: "Медиана/мес", mk_trend: "Тренд zł/м²", mk_wait: "нужна неделя истории",
   mk_up: "Цены растут", mk_down: "Цены снижаются", mk_flat: "Цены стабильны",
   srch_mkt_up: "+{p}% к рынку", srch_mkt_down: "{p}% к рынку", srch_drop: "−{d} zł",
-  set_chrome: "Открывать объявления в профиле Chrome", set_chrome_def: "Как решит Chrome", set_agent: "Имя в сообщениях клиентам", set_agent_ph: "например, Павло", set_level: "Мой уровень (доля от комиссии)",
+  set_goals: "Мои цели на день (только на этом компьютере)", set_chrome: "Открывать объявления в профиле Chrome", set_chrome_def: "Как решит Chrome", set_agent: "Имя в сообщениях клиентам", set_agent_ph: "например, Павло", set_level: "Мой уровень (доля от комиссии)",
   set_tpl: "Шаблон договора", set_tpl_ok: "Загружен", set_tpl_no: "Не загружен", set_tpl_btn: "Загрузить PDF", set_tpl_done: "Шаблон договора загружен",
 },
 uk: {
@@ -78,7 +78,7 @@ uk: {
   mk_district: "Район", mk_n: "Огол.", mk_median: "Медіана/міс", mk_trend: "Тренд zł/м²", mk_wait: "потрібен тиждень історії",
   mk_up: "Ціни ростуть", mk_down: "Ціни знижуються", mk_flat: "Ціни стабільні",
   srch_mkt_up: "+{p}% до ринку", srch_mkt_down: "{p}% до ринку", srch_drop: "−{d} zł",
-  set_chrome: "Відкривати оголошення в профілі Chrome", set_chrome_def: "Як вирішить Chrome", set_agent: "Ім'я в повідомленнях клієнтам", set_agent_ph: "наприклад, Павло", set_level: "Мій рівень (частка від комісії)",
+  set_goals: "Мої цілі на день (лише на цьому комп'ютері)", set_chrome: "Відкривати оголошення в профілі Chrome", set_chrome_def: "Як вирішить Chrome", set_agent: "Ім'я в повідомленнях клієнтам", set_agent_ph: "наприклад, Павло", set_level: "Мій рівень (частка від комісії)",
   set_tpl: "Шаблон договору", set_tpl_ok: "Завантажено", set_tpl_no: "Не завантажено", set_tpl_btn: "Завантажити PDF", set_tpl_done: "Шаблон договору завантажено",
 },
 pl: {
@@ -117,7 +117,7 @@ pl: {
   mk_district: "Dzielnica", mk_n: "Ogł.", mk_median: "Mediana/mies", mk_trend: "Trend zł/m²", mk_wait: "potrzeba tygodnia historii",
   mk_up: "Ceny rosną", mk_down: "Ceny spadają", mk_flat: "Ceny stabilne",
   srch_mkt_up: "+{p}% do rynku", srch_mkt_down: "{p}% do rynku", srch_drop: "−{d} zł",
-  set_chrome: "Otwieraj ogłoszenia w profilu Chrome", set_chrome_def: "Jak zdecyduje Chrome", set_agent: "Imię w wiadomościach do klientów", set_agent_ph: "np. Paweł", set_level: "Mój poziom (udział w prowizji)",
+  set_goals: "Moje cele na dzień (tylko na tym komputerze)", set_chrome: "Otwieraj ogłoszenia w profilu Chrome", set_chrome_def: "Jak zdecyduje Chrome", set_agent: "Imię w wiadomościach do klientów", set_agent_ph: "np. Paweł", set_level: "Mój poziom (udział w prowizji)",
   set_tpl: "Szablon umowy", set_tpl_ok: "Wgrany", set_tpl_no: "Nie wgrany", set_tpl_btn: "Wgraj PDF", set_tpl_done: "Szablon umowy wgrany",
 },
 };
@@ -734,6 +734,7 @@ function settingsExtra() {
     <div class="seg" id="segLevel">${[30, 40, 45, 50].map((p) => `<button type="button" data-lv="${p}">${p}%</button>`).join("")}</div>
     <h4 style="margin-top:14px" data-i18n="set_chrome"></h4>
     <select class="pop-in" id="setChrome"><option value="" data-i18n="set_chrome_def"></option></select>
+    <label class="chk-row" style="margin-top:14px"><input type="checkbox" id="setGoals"><span data-i18n="set_goals"></span></label>
     <h4 style="margin-top:14px" data-i18n="set_tpl"></h4>
     <div class="tpl-row"><span id="tplState"></span><button class="btn" type="button" id="tplBtn" data-i18n="set_tpl_btn"></button></div>
     <input type="file" id="tplFile" accept="application/pdf,.pdf" hidden>`;
@@ -746,6 +747,8 @@ function settingsExtra() {
     api("/api/settings", { agent_level: v }).catch(() => {});
     renderPop();
   };
+  try { $("#setGoals").checked = localStorage.getItem("hermea_goals_on") === "1"; } catch (e) {}
+  $("#setGoals").onchange = (e) => { try { localStorage.setItem("hermea_goals_on", e.target.checked ? "1" : ""); } catch (err) {} if (typeof drawToday === "function") drawToday(); };
   $("#setChrome").onchange = (e) => { const v = e.target.value; if (S.st) S.st.settings.chrome_profile = v; api("/api/settings", { chrome_profile: v }).catch(() => {}); };
   api("/api/chrome_profiles").then((d) => {
     const sel = $("#setChrome"); if (!sel) return;

@@ -10,6 +10,8 @@ Object.assign(L.ru, {
   td_search: "Новых объявлений в твоих поисках: {n}", td_done_t: "На сегодня всё сделано",
   td_done: "Нет показов, перезвонов и клиентов без связи. Можно звонить новым собственникам или искать варианты.",
   td_no_phone: "без телефона", td_open: "Открыть",
+  gl_title: "Мои цели на день", gl_pub: "Публикации", gl_own: "Квартира от собственника (umowa otwarta)",
+  gl_leads: "Новые лиды", gl_shows: "Показы", gl_base: "Квартир внесено в базу", gl_done: "Норма на сегодня выполнена 💪",
 });
 Object.assign(L.uk, {
   m_today: "Сьогодні", td_title: "Сьогодні", td_shows: "Покази", td_tomorrow: "завтра", td_calls: "Передзвонити власникам",
@@ -18,6 +20,8 @@ Object.assign(L.uk, {
   td_search: "Нових оголошень у твоїх пошуках: {n}", td_done_t: "На сьогодні все зроблено",
   td_done: "Немає показів, передзвонів і клієнтів без зв'язку. Можна дзвонити новим власникам або шукати варіанти.",
   td_no_phone: "без телефону", td_open: "Відкрити",
+  gl_title: "Мої цілі на день", gl_pub: "Публікації", gl_own: "Квартира від власника (umowa otwarta)",
+  gl_leads: "Нові ліди", gl_shows: "Покази", gl_base: "Квартир внесено в базу", gl_done: "Норму на сьогодні виконано 💪",
 });
 Object.assign(L.pl, {
   m_today: "Dziś", td_title: "Dziś", td_shows: "Oglądania", td_tomorrow: "jutro", td_calls: "Oddzwonić do właścicieli",
@@ -26,6 +30,8 @@ Object.assign(L.pl, {
   td_search: "Nowe ogłoszenia w Twoich wyszukiwaniach: {n}", td_done_t: "Na dziś wszystko zrobione",
   td_done: "Brak oglądań, oddzwonień i klientów bez kontaktu. Można dzwonić do nowych właścicieli lub szukać ofert.",
   td_no_phone: "bez telefonu", td_open: "Otwórz",
+  gl_title: "Moje cele na dzień", gl_pub: "Publikacje", gl_own: "Mieszkanie od właściciela (umowa otwarta)",
+  gl_leads: "Nowe leady", gl_shows: "Prezentacje", gl_base: "Mieszkań dodanych do bazy", gl_done: "Norma na dziś wykonana 💪",
 });
 
 const TD = { data: null };
@@ -53,6 +59,23 @@ function tdSection(title, n, rows) {
   return `<section class="cl-card td-sec"><h3>${esc(title)}${n ? ` <small>${n}</small>` : ""}</h3><ul class="td-list">${rows}</ul></section>`;
 }
 
+// личные цели на день: включаются галочкой в настройках, хранятся только на этом компьютере
+const GOALS = [["pub", 15], ["own", 1], ["leads", 3], ["shows", 2], ["base", 5]];
+function goalsOn() { try { return localStorage.getItem("hermea_goals_on") === "1"; } catch (e) { return false; } }
+function goalsKey(day) { return "hermea_goals_" + day; }
+function goalsGet(day) { try { return JSON.parse(localStorage.getItem(goalsKey(day)) || "{}"); } catch (e) { return {}; } }
+function goalsHtml(day) {
+  const g = goalsGet(day);
+  const all = GOALS.every(([k, n]) => (g[k] || 0) >= n);
+  return `<section class="cl-card td-sec gl-card${all ? " gl-all" : ""}"><h3>${t("gl_title")}</h3><ul class="gl-list">${GOALS.map(([k, n]) => {
+    const v = g[k] || 0;
+    return `<li class="${v >= n ? "gl-ok" : ""}"><span class="gl-name">${t("gl_" + k)}</span>
+      <button class="btn sm" type="button" data-gl="${k}" data-d="-1" aria-label="−">−</button>
+      <b class="gl-v">${v}<small> / ${n}</small></b>
+      <button class="btn sm" type="button" data-gl="${k}" data-d="1" aria-label="+">+</button>
+      <i class="gl-bar"><i style="width:${Math.min(100, Math.round(v / n * 100))}%"></i></i></li>`;
+  }).join("")}</ul>${all ? `<p class="gl-done">${t("gl_done")}</p>` : ""}</section>`;
+}
 function drawToday(first) {
   const d = TD.data, box = $("#todayTab");
   if (!d || !box) return;
@@ -80,11 +103,20 @@ function drawToday(first) {
   if (d.owners_hot) extra.push(`<li><button class="td-row" type="button" data-go="owners"><b class="td-when">${d.owners_hot}</b><span class="td-main">${t("td_hot", { n: d.owners_hot })}</span><span class="td-sub"></span></button></li>`);
   if (d.searches_new) extra.push(`<li><button class="td-row" type="button" data-go="photo"><b class="td-when">${d.searches_new}</b><span class="td-main">${t("td_search", { n: d.searches_new })}</span><span class="td-sub"></span></button></li>`);
   if (extra.length) secs.push(tdSection(t("td_more"), "", extra.join("")));
+  if (goalsOn()) secs.unshift(goalsHtml(d.date));
   const empty = !d.shows.length && !d.calls.length && !d.silent.length;
   box.innerHTML = `<div class="sv-wrap td-wrap"><div class="cl-head"><div><h1 class="display">${t("td_title")}</h1><p class="sv-sub">${esc(head)}</p></div></div>
     ${empty ? `<section class="cl-card td-done"><h3>${t("td_done_t")}</h3><p>${t("td_done")}</p></section>` : ""}
     <div class="td-grid">${secs.join("")}</div></div>`;
-  box.onclick = (e) => { const b = e.target.closest("[data-go]"); if (b) tdGo(b.dataset.go, b.dataset.id); };
+  box.onclick = (e) => {
+    const gb = e.target.closest("[data-gl]");
+    if (gb) {
+      const g = goalsGet(d.date); g[gb.dataset.gl] = Math.max(0, (g[gb.dataset.gl] || 0) + Number(gb.dataset.d));
+      try { localStorage.setItem(goalsKey(d.date), JSON.stringify(g)); } catch (err) {}
+      drawToday(); return;
+    }
+    const b = e.target.closest("[data-go]"); if (b) tdGo(b.dataset.go, b.dataset.id);
+  };
   if (first) { enter(box, ".td-sec, .td-done"); countAll(box, ".td-sec h3 small"); }
 }
 
