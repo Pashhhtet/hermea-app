@@ -1,9 +1,9 @@
 {
- "version": "1.17.8",
+ "version": "1.18.0",
  "notes": {
-  "ru": "В настройках появилась галочка «Мои цели на день». Если её включить, во вкладке «Сегодня» появляются счётчики дневной нормы: публикации, квартиры от собственников, лиды, показы и квартиры в базе. По умолчанию выключено, хранится только на своём компьютере.",
-  "uk": "У налаштуваннях з'явилася галочка «Мої цілі на день». Якщо її ввімкнути, у вкладці «Сьогодні» з'являються лічильники денної норми: публікації, квартири від власників, ліди, покази і квартири в базі. За замовчуванням вимкнено, зберігається лише на своєму комп'ютері.",
-  "pl": "W ustawieniach jest nowa opcja «Moje cele na dzień». Po jej włączeniu w zakładce «Dziś» pojawiają się liczniki dziennej normy: publikacje, mieszkania od właścicieli, leady, prezentacje i mieszkania w bazie. Domyślnie wyłączone, zapisuje się tylko na własnym komputerze."
+  "ru": "Hermea на iPad: в настройках новый раздел «Hermea на iPad». Включи его на Маке, наведи камеру iPad на QR-код — откроется то же окно со всеми вкладками, а через «Поделиться → На экран „Домой“» появится значок Hermea. Всё считает и хранит Мак, Мак и iPad должны быть в одной Wi‑Fi. По умолчанию выключено.",
+  "uk": "Hermea на iPad: у налаштуваннях новий розділ «Hermea на iPad». Увімкни його на Маку, наведи камеру iPad на QR-код — відкриється те саме вікно з усіма вкладками, а через «Поділитися → На екран „Додому“» з'явиться значок Hermea. Усе рахує і зберігає Мак, Мак і iPad мають бути в одній Wi‑Fi. За замовчуванням вимкнено.",
+  "pl": "Hermea na iPadzie: w ustawieniach nowa sekcja «Hermea na iPadzie». Włącz ją na Macu i skieruj aparat iPada na kod QR — otworzy się to samo okno ze wszystkimi zakładkami, a przez „Udostępnij → Do ekranu początkowego” pojawi się ikona Hermea. Wszystko liczy i przechowuje Mac, Mac i iPad muszą być w tej samej sieci Wi‑Fi. Domyślnie wyłączone."
  },
  "pip": [
   "pypdf>=4",
@@ -85,7 +85,25 @@
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "089ec1f23f9dba319f850eb866fae30e8664593a3df389f51f22098ecf78cf38",
+   "sha256": "f3903d75712e082067df76c2f18ee0351fa8ecc2c22e110e6c483296005d6a5b",
+   "exec": false
+  },
+  {
+   "path": "app/ipad.css",
+   "src": "program/app/ipad.css",
+   "sha256": "7b3f2f6af8d3cf56d9f17264b1000bc843c46a0225f7e8b3dcf099c702601ca4",
+   "exec": false
+  },
+  {
+   "path": "app/ipad.js",
+   "src": "program/app/ipad.js",
+   "sha256": "0fd7254676219140a6e16fc60fd311232863f92658f6a85c374ae1dee45d64f4",
+   "exec": false
+  },
+  {
+   "path": "app/ipad_icon.png",
+   "src": "program/app/ipad_icon.png",
+   "sha256": "0869eeaf6ca686752a36f3ba4f2d57d8027daf63e0d21afa9f90b4b858c1b21c",
    "exec": false
   },
   {
@@ -199,7 +217,13 @@
   {
    "path": "app_i18n.py",
    "src": "program/app_i18n.py",
-   "sha256": "0fb6eac87d067f7fb32c039861bf782ff488c4595cc512ddec757bb4d8253c8a",
+   "sha256": "f2b481cfcfaa6447349aad5a92c8236e661d597768b8a798e8fbef15a9e24563",
+   "exec": false
+  },
+  {
+   "path": "app_ipad.py",
+   "src": "program/app_ipad.py",
+   "sha256": "ff5bfd10ca7b75719503a7efba21cea2ba7cede7a2ed3177710822f4323ec12e",
    "exec": false
   },
   {
@@ -229,7 +253,7 @@
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "f5f561fdc16761b5dc35b493cbee2041f4c3d1b6aa4c4d5dad59aa7a84a2e9fc",
+   "sha256": "16e071401b86bc8c257abafc99f043f0e9147d3b30a1d6d3b881ec61c2f81bd1",
    "exec": false
   },
   {
@@ -331,13 +355,13 @@
   {
    "path": "КАК ПОЛЬЗОВАТЬСЯ.txt",
    "src": "program/КАК ПОЛЬЗОВАТЬСЯ.txt",
-   "sha256": "6362ef37c6e2f72b89a454963d6bfb017787f3ae369ba3b899f75fc18bbb443c",
+   "sha256": "c10ebe7e308097de1de09b744f9e251453ee5eca903455d72a082aa96ece8d5f",
    "exec": false
   },
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "942b128e56bb7cf0266a0ef904ac67e98b1a3ce07ef8bfa27d9cd6d526b2a637",
+   "sha256": "521b9d5cec9c5e0ba9c2386e5f7263b9e8828c2dd7190d1dee3958dfc5287740",
    "exec": false
   },
   {

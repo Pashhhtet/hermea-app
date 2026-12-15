@@ -1,6 +1,7 @@
 """Сервер окна Hermea (запускается из hermea_app.py).
 
 Только для этого компьютера: слушает 127.0.0.1, каждый запрос проверяется секретным ключом.
+С настройкой «Hermea на iPad» — ещё второй сервер в Wi‑Fi со своим постоянным ключом (app_ipad.py, LanHandler).
 Совместимо с Python 3.9. Карта всего кода: КАРТА_КОДА.md рядом с этим файлом.
 
 Разделы этого файла (ищи по «# =====»):
@@ -22,6 +23,7 @@
     POST /api/svk, /api/client, /api/contract_template, /api/match, /api/calls, /api/owners, /api/market_refresh
          (/api/owners op: scan | status | copies — та же квартира у агентств)
     POST /api/update_check, /api/update_apply, /api/ping, /api/bye, /api/quit
+    GET/POST /api/ipad          «Hermea на iPad»: ссылки и QR-код, сменить ключ (только окно на Маке)
 """
 import datetime as dt
 import io
@@ -55,6 +57,7 @@ import app_update
 import app_flats
 import app_browser
 import app_store
+import app_ipad
 from app_flats import (safe_join, natural_key, flat_photos, read_meta, write_meta, read_opis, tail_value,  # noqa: F401
                        parse_facts, list_flats, flat_detail, find_flat_by_url, today_stats, thumb_bytes, small_jpg)
 from app_i18n import tr
@@ -82,6 +85,7 @@ TG = {"state": "checking", "key": "tg_checking", "hint_key": "", "bot": "", "det
 SETTINGS = {"telegram": True, "theme": "auto", "lang": "ru", "scale": 100, "agent_name": "", "agent_level": 30}
 UPLOAD_ROOT = os.path.join(__import__("tempfile").gettempdir(), "hermea_uploads")
 WARM = {"state": "idle"}
+LAN = {"srv": None, "seen": 0.0, "error": "", "busy": False}   # сервер для iPad в Wi‑Fi
 
 
 def log(*a):
@@ -843,8 +847,9 @@ class Req:
 
 # --- GET: экраны окна
 def get_index(r):
-    html = open(os.path.join(UI_DIR, "index.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
-    html = html.replace("__BOOT__", json.dumps(SETTINGS, ensure_ascii=False))
+    html = open(os.path.join(UI_DIR, "index.html"), encoding="utf-8").read().replace("__TOKEN__", r.h._key())
+    boot = dict(SETTINGS, ipad=bool(SETTINGS.get("ipad")), ipad_client=r.h.lan)
+    html = html.replace("__BOOT__", json.dumps(boot, ensure_ascii=False))
     return 200, html, "text/html; charset=utf-8"
 
 
@@ -906,7 +911,18 @@ def get_live(r):
     return 404, {"error": "нет"}
 
 
+def ipad_public():
+    on = bool(SETTINGS.get("ipad"))
+    return {"on": on, "running": LAN["srv"] is not None, "error": LAN["error"], "port": app_ipad.LAN_PORT,
+            "seen": LAN["seen"], "links": app_ipad.links() if on else []}
+
+
+def get_ipad(r):
+    return 200, ipad_public()
+
+
 GET_ROUTES = {
+    "/api/ipad": get_ipad,
     "/": get_index,
     "/api/state": get_state,
     "/api/flats": get_flats,
@@ -994,6 +1010,11 @@ def post_opis(r):
 def post_open(r):
     """Открыть в Finder/Проводнике папку квартир, папку квартиры, фото — или ссылку в браузере."""
     what = r.body.get("what", "folder")
+    if r.h.lan:                       # iPad: ссылку открывает сам iPad, папки Мака ему не нужны
+        url = ""
+        if what == "url":
+            url = r.body.get("url") or flat_detail(r.body.get("f", "")).get("url") or ""
+        return (200, {"url": url}) if url and url.startswith("http") else _err(400, "mac_only")
     if what == "root":
         open_path(KV if os.path.isdir(KV) else ROOT)
         return _ok()
@@ -1155,6 +1176,9 @@ def post_settings(r):
         SETTINGS["agent_name"] = str(b["agent_name"] or "")[:60]
     if b.get("agent_level") in (30, 40, 45, 50):
         SETTINGS["agent_level"] = b["agent_level"]
+    if "ipad" in b and not r.h.lan:
+        SETTINGS["ipad"] = bool(b["ipad"])
+        threading.Thread(target=lan_apply, daemon=True).start()
     if "chrome_profile" in b:
         v = str(b["chrome_profile"] or "")
         if v == "" or v in {p["dir"] for p in app_browser.profiles()}:
@@ -1177,6 +1201,12 @@ def post_update_apply(r):
         return 400, {"error": tr("upd_off") if not app_update.conf() else (update_public().get("error") or "—")}
     threading.Thread(target=do_update, daemon=True).start()
     return _ok()
+
+
+def post_ipad(r):
+    if r.body.get("op") == "newkey":           # старые ссылки и значки на iPad перестают открываться
+        app_ipad.key(new=True)
+    return 200, ipad_public()
 
 
 def post_quit(r):
@@ -1214,7 +1244,9 @@ POST_ROUTES = {
     "/api/update_apply": post_update_apply,
     "/api/ping": lambda r: _ok(),
     "/api/quit": post_quit,
+    "/api/ipad": post_ipad,
 }
+LOCAL_ONLY = {"/api/quit", "/api/ipad"}      # с iPad нельзя: закрыть программу на Маке и раздавать ключ
 
 STATIC_TYPES = {".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon",
                 ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -1224,6 +1256,7 @@ class Handler(BaseHTTPRequestHandler):
     """HTTP-обработчик: проверки доступа, разбор запроса и вызов функции из GET_ROUTES / POST_ROUTES."""
     server_version = "Hermea"
     protocol_version = "HTTP/1.1"
+    lan = False                       # True — запрос с iPad (LanHandler)
 
     def log_message(self, *a):
         pass
@@ -1245,9 +1278,13 @@ class Handler(BaseHTTPRequestHandler):
     def _host_ok(self):
         return self.headers.get("Host", "") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
 
+    def _key(self):
+        return TOKEN
+
     def _token_ok(self, q):
         t = self.headers.get("X-Hermea") or (q.get("t") or [""])[0] or ""
-        return secrets.compare_digest(t, TOKEN)
+        k = self._key()
+        return bool(k) and secrets.compare_digest(t.encode(), k.encode())
 
     def _seen(self):
         global LAST_SEEN
@@ -1309,6 +1346,8 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api"):
                 return self._safe_send(403, {"error": tr("open_via_app")})
             return self._send(403, "<h3 style='font-family:sans-serif'>" + tr("open_via_app") + "</h3>", "text/html; charset=utf-8")
+        if self.lan and path in LOCAL_ONLY:
+            return self._safe_send(403, {"error": tr("mac_only")})
         self._seen()
         fn = GET_ROUTES.get(path)
         if not fn:
@@ -1331,9 +1370,12 @@ class Handler(BaseHTTPRequestHandler):
         q, path = parse_qs(u.query), u.path
         if not self._host_ok() or not self._token_ok(q):
             return self._safe_send(403, {"error": tr("no_access")})
-        if path == "/api/bye":                 # окно закрывают
-            CLOSED_AT = time.time()
+        if path == "/api/bye":                 # окно закрывают (iPad убрал Safari — программа на Маке остаётся)
+            if not self.lan:
+                CLOSED_AT = time.time()
             return self._send(200, {"ok": True})
+        if self.lan and path in LOCAL_ONLY:
+            return self._safe_send(403, {"error": tr("mac_only")})
         self._seen()
         r = Req(self, path, q)
         if path in RAW_POST:
@@ -1346,6 +1388,56 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as e:
             return self._safe_send(400, {"error": friendly(e)})
         return self._run(fn, r)
+
+
+class LanHandler(Handler):
+    """Тот же сервер для iPad в Wi‑Fi: свой постоянный ключ, адреса только этой сети.
+    iPad не считается «открытым окном» Мака: значок Hermea на Маке по-прежнему открывает окно."""
+    lan = True
+
+    def _host_ok(self):
+        return app_ipad.host_ok(self.headers.get("Host", ""))
+
+    def _key(self):
+        return app_ipad.key()
+
+    def _seen(self):
+        LAN["seen"] = time.time()
+
+
+def lan_apply():
+    """Включить или выключить сервер для iPad по настройке (порт держит прошлый запуск — пробуем ещё)."""
+    with LOCK:
+        if LAN["busy"]:
+            return
+        LAN["busy"] = True
+    try:
+        if SETTINGS.get("ipad"):
+            app_ipad.key()
+            for i in range(20):
+                if LAN["srv"] or not SETTINGS.get("ipad"):
+                    break
+                try:
+                    srv = ThreadingHTTPServer(("0.0.0.0", app_ipad.LAN_PORT), LanHandler)
+                except OSError as e:
+                    LAN["error"] = tr("ipad_port", port=app_ipad.LAN_PORT) if i >= 5 else ""
+                    log("iPad: порт занят", e)
+                    time.sleep(1.5)
+                    continue
+                srv.daemon_threads = True
+                LAN.update(srv=srv, error="")
+                threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.5}, daemon=True).start()
+                log(f"iPad: окно в Wi‑Fi на порту {app_ipad.LAN_PORT}")
+            app_ipad.keep_awake(LAN["srv"] is not None)
+        elif LAN["srv"]:
+            srv = LAN["srv"]
+            LAN.update(srv=None, error="")
+            srv.shutdown()
+            srv.server_close()
+            app_ipad.keep_awake(False)
+            log("iPad: выключено")
+    finally:
+        LAN["busy"] = False
 
 
 # ======================================================================= закрытие, подбор, запуск
@@ -1426,7 +1518,7 @@ def watchdog():
             log(f"компьютер спал {int(now - prev)} с — жду окно")
             LAST_SEEN = now
         prev = now
-        if busy():
+        if busy() or LAN["srv"] is not None:      # включён iPad — программа ждёт его и без окна на Маке
             continue
         closed = CLOSED_AT and LAST_SEEN < CLOSED_AT and now - CLOSED_AT > 4
         if closed or now - LAST_SEEN > IDLE_EXIT:
@@ -1443,6 +1535,7 @@ def serve(open_window_fn=None, preferred_port=47615, running_instance=None):
     app_market.init(PROG)
     app_owners.init(PROG)
     app_calls.init(PROG)
+    app_ipad.init(PROG)
     app_searches.ON_DROP["fn"] = on_search_drop
     app_searches.COMPARE["fn"] = app_market.compare
     if os.environ.get("HERMEA_PORT"):
@@ -1466,6 +1559,8 @@ def serve(open_window_fn=None, preferred_port=47615, running_instance=None):
     log(f"Hermea: окно на порту {PORT}")
     WORKER.start()
     threading.Thread(target=watchdog, daemon=True).start()
+    if SETTINGS.get("ipad"):
+        threading.Thread(target=lan_apply, daemon=True).start()
     if not os.environ.get("HERMEA_OFFLINE"):          # автотесты: без сети и фоновых проверок
         threading.Thread(target=tg_check, daemon=True).start()
         threading.Thread(target=app_searches.loop, args=(search_session, on_search_new, log), daemon=True).start()

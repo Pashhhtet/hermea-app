@@ -15,3 +15,5 @@ app_owners.json
 *.tmp
 templates/
 app_calls.json
+.ipad_key
+.app_port

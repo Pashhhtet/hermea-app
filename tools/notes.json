@@ -243,5 +243,10 @@
     "ru": "В настройках появилась галочка «Мои цели на день». Если её включить, во вкладке «Сегодня» появляются счётчики дневной нормы: публикации, квартиры от собственников, лиды, показы и квартиры в базе. По умолчанию выключено, хранится только на своём компьютере.",
     "uk": "У налаштуваннях з'явилася галочка «Мої цілі на день». Якщо її ввімкнути, у вкладці «Сьогодні» з'являються лічильники денної норми: публікації, квартири від власників, ліди, покази і квартири в базі. За замовчуванням вимкнено, зберігається лише на своєму комп'ютері.",
     "pl": "W ustawieniach jest nowa opcja «Moje cele na dzień». Po jej włączeniu w zakładce «Dziś» pojawiają się liczniki dziennej normy: publikacje, mieszkania od właścicieli, leady, prezentacje i mieszkania w bazie. Domyślnie wyłączone, zapisuje się tylko na własnym komputerze."
+  },
+  "1.18.0": {
+    "ru": "Hermea на iPad: в настройках новый раздел «Hermea на iPad». Включи его на Маке, наведи камеру iPad на QR-код — откроется то же окно со всеми вкладками, а через «Поделиться → На экран „Домой“» появится значок Hermea. Всё считает и хранит Мак, Мак и iPad должны быть в одной Wi‑Fi. По умолчанию выключено.",
+    "uk": "Hermea на iPad: у налаштуваннях новий розділ «Hermea на iPad». Увімкни його на Маку, наведи камеру iPad на QR-код — відкриється те саме вікно з усіма вкладками, а через «Поділитися → На екран „Додому“» з'явиться значок Hermea. Усе рахує і зберігає Мак, Мак і iPad мають бути в одній Wi‑Fi. За замовчуванням вимкнено.",
+    "pl": "Hermea na iPadzie: w ustawieniach nowa sekcja «Hermea na iPadzie». Włącz ją na Macu i skieruj aparat iPada na kod QR — otworzy się to samo okno ze wszystkimi zakładkami, a przez „Udostępnij → Do ekranu początkowego” pojawi się ikona Hermea. Wszystko liczy i przechowuje Mac, Mac i iPad muszą być w tej samej sieci Wi‑Fi. Domyślnie wyłączone."
   }
 }

@@ -12,7 +12,7 @@ const inl = [...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const files = ["svk.js", "templates.js", "clients.js", "owner_texts.js", "today.js", "owners.js"].map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"));
 let syntaxBad = 0;
 const names = ["index.html (встроенный)", ...inl.slice(1).map(() => "index.html"), "svk.js", "templates.js", "clients.js", "owner_texts.js", "today.js", "owners.js"];
-const ext = ["i18n.js", "core.js", "photo.js"].filter((f) => fs.existsSync(process.argv[3] + "/" + f));
+const ext = ["i18n.js", "core.js", "ipad.js", "photo.js"].filter((f) => fs.existsSync(process.argv[3] + "/" + f));
 const extCode = ext.map((f) => fs.readFileSync(process.argv[3] + "/" + f, "utf8"));
 for (const [i, code] of [...inl, ...extCode, ...files].entries()) {
   try { new vm.Script(code); } catch (e) { syntaxBad++; console.log("синтаксис:", [...names.slice(0, inl.length), ...ext, ...names.slice(inl.length)][i] || i, e.message); }

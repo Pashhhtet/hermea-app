@@ -83,7 +83,8 @@ def make_root():
 def start():
     """Тестовая папка + запущенный сервер -> (root, процесс, адрес, ключ)."""
     root, prog = make_root()
-    env = dict(os.environ, HERMEA_OFFLINE="1", HERMEA_PORT=str(free_port()), PYTHONDONTWRITEBYTECODE="1",
+    env = dict(os.environ, HERMEA_OFFLINE="1", HERMEA_PORT=str(free_port()), HERMEA_LAN_PORT=str(free_port()),
+               PYTHONDONTWRITEBYTECODE="1",
                PYTHONIOENCODING="utf-8")
     p = subprocess.Popen([sys.executable, os.path.join(prog, "hermea_app.py"), "--no-window"], cwd=prog, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -197,6 +198,44 @@ def main():
         check("окно без ключа 403", req("/api/window", token=False)[0] == 403)
         req("/api/bye", {})
         check("после закрытия окна — закрыто", req("/api/window")[1].get("open") is False)
+        # iPad по Wi‑Fi: свой ключ, чужие домены и ключ окна Мака не пускаются, программу с iPad не закрыть
+        check("iPad выключен по умолчанию", req("/api/ipad")[1].get("on") is False)
+        req("/api/settings", {"ipad": True})
+        d = {}
+        for _ in range(30):
+            d = req("/api/ipad")[1]
+            if d.get("running") or d.get("error"):
+                break
+            time.sleep(0.3)
+        check("iPad: сервер в сети запущен", d.get("running") is True and d.get("links"), str(d)[:200])
+        if d.get("running") and d.get("links"):
+            from urllib.parse import parse_qs, urlparse
+            ikey = parse_qs(urlparse(d["links"][0]["url"]).query)["t"][0]
+            lan = f"http://127.0.0.1:{d['port']}"
+
+            def lreq(path, body=None, key=ikey, host=None):
+                h = {"X-Hermea": key}
+                if host:
+                    h["Host"] = host
+                if body is not None:
+                    h["Content-Type"] = "application/json"
+                try:
+                    r = op.open(urllib.request.Request(lan + path, data=json.dumps(body).encode() if body is not None else None,
+                                                       headers=h), timeout=20)
+                    return r.status, r.read()
+                except urllib.error.HTTPError as e:
+                    return e.code, e.read()
+            check("iPad: окно открывается", lreq("/?t=" + ikey)[0] == 200 and lreq("/api/state")[0] == 200)
+            check("iPad: ключ окна Мака не подходит", lreq("/api/state", key=tok)[0] == 403)
+            check("iPad: чужой домен 403", lreq("/api/state", host=f"evil.example:{d['port']}")[0] == 403)
+            check("iPad: закрыть программу нельзя", lreq("/api/quit", {})[0] == 403)
+            check("iPad: ключ не раздаётся", lreq("/api/ipad")[0] == 403)
+            check("iPad: ссылку открывает сам", json.loads(lreq("/api/open", {"what": "url", "url": "https://x.pl/a"})[1]).get("url") == "https://x.pl/a")
+            check("iPad: «пока» не закрывает программу", lreq("/api/bye", {})[0] == 200 and req("/api/ping", {})[0] == 200)
+            old = ikey
+            req("/api/ipad", {"op": "newkey"})
+            check("iPad: старый ключ после смены не подходит", lreq("/api/state", key=old)[0] == 403)
+        req("/api/settings", {"ipad": False})
     finally:
         try:
             req("/api/quit", {})

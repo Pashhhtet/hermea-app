@@ -1,0 +1,88 @@
+/* Hermea — iPad: раздел настроек «Hermea на iPad» (на Маке) и вёрстка окна на iPad (html.ipad).
+   Всё для iPad начинается с html.ipad — окно на Маке эти правила не трогают. */
+
+/* ---------- настройки на Маке: QR-код и адрес */
+.ip-sec .switch { font-size: 14px; }
+.ip-body { margin-top: 10px; }
+.ip-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.ip-p.ip-small { font-size: 12.5px; }
+.ip-p.ip-bad { color: var(--bad); }
+.ip-qr { width: 176px; height: 176px; margin: 4px auto 10px; border-radius: 12px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 8px 22px rgba(16, 26, 29, .12); animation: ipIn .35s cubic-bezier(.2, .8, .2, 1) both; }
+.ip-qr svg { display: block; width: 100%; height: 100%; }
+@keyframes ipIn { from { opacity: 0; transform: scale(.92); } }
+.ip-host { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.ip-host b { font-size: 13.5px; color: var(--text); font-weight: 600; user-select: all; word-break: break-all; text-align: center; }
+.ip-alt { display: block; margin: 0 auto 12px; font-size: 13px; }
+.pop { max-height: calc(var(--vh) - 70px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- окно на iPad */
+html.ipad, html.ipad body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.ipad body { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+html.ipad { --vh: calc(100dvh / var(--z, 1)); }
+/* в режиме значка («На экран Домой») шапка заходит под строку состояния — отступаем */
+html.ipad .bar { height: calc(60px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);
+  padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+html.ipad .pop { top: calc(56px + env(safe-area-inset-top)); }
+html.ipad .list, html.ipad .main, html.ipad .svk, html.ipad .aux { padding-bottom: env(safe-area-inset-bottom); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+html.ipad .side-foot { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+html.ipad .toast { bottom: calc(26px + env(safe-area-inset-bottom)); }
+
+/* вкладки сверху: на узком экране листаются пальцем, а не ломаются в две строки */
+html.ipad .brand { flex: 1 1 auto; min-width: 0; }
+html.ipad .modes { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); padding-right: 14px; }
+html.ipad .modes::-webkit-scrollbar { display: none; }
+html.ipad .modes .ind::after { bottom: -9px; }
+html.ipad .bar-right { flex: none; }
+html.ipad .modes button { padding: 9px 14px; }
+html.ipad .bar-btn { min-height: 40px; }
+
+/* пальцем: кнопки и поля чуть крупнее, подсказки «при наведении» видны сразу */
+html.ipad .btn { min-height: 40px; }
+html.ipad .seg button { padding: 9px 8px; }
+html.ipad .stepper button { width: 40px; height: 40px; }
+html.ipad .stepper input { height: 40px; }
+html.ipad .item { padding: 10px 8px; }
+html.ipad .search input { height: 42px; }
+html.ipad select { height: 40px; }
+html.ipad .switch .track { width: 42px; height: 25px; border-radius: 13px; }
+html.ipad .switch .track::after { width: 19px; height: 19px; }
+html.ipad .switch input:checked + .track::after { transform: translateX(17px); }
+html.ipad .jrow .note-btn, html.ipad .jrow .x { opacity: 1; }
+html.ipad .jrow .x { width: 34px; height: 34px; }
+html.ipad .icon-x { width: 42px; height: 42px; }
+html.ipad .text-btn { padding: 10px 4px; }
+
+/* наведения на iPad «залипают» после касания — убираем подъём карточек */
+@media (hover: none) {
+  html.ipad .card:hover, html.ipad .sv-card:hover, html.ipad .td-row:hover { transform: none; }
+  html.ipad .card:hover .pic img, html.ipad .item:hover .thumb, html.ipad button.frame:hover img { transform: none; }
+  html.ipad button.frame:hover { transform: none; box-shadow: none; }
+  html.ipad .btn-primary:hover:not(:disabled) { box-shadow: none; }
+}
+
+/* папки Мака на iPad не открыть */
+html.ipad #fFolder, html.ipad #openRoot { display: none !important; }
+
+/* просмотр фото: жесты пальцами обрабатывает окно, а не Safari */
+html.ipad .lb-stage { touch-action: none; }
+html.ipad .lb-nav { width: 54px; height: 54px; font-size: 30px; }
+html.ipad .lb-bar { padding-bottom: max(14px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
+html.ipad .lb-bar .grow { min-width: 0; }
+
+/* iPad вертикально и iPad mini: список квартир уже, поля в одну колонку */
+@media (max-width: 1000px) {
+  html.ipad body { grid-template-columns: 250px minmax(0, 1fr); }
+  html.ipad .composer, html.ipad .work { padding: 0 24px; }
+  html.ipad .composer { padding-top: 22px; }
+  html.ipad .item { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+  html.ipad .thumb { width: 52px; height: 40px; }
+  html.ipad #tgText { display: none; }
+  html.ipad .lb-hint, html.ipad #lbHint { display: none; }
+}
+@media (max-width: 800px) {
+  html.ipad body { grid-template-columns: 220px minmax(0, 1fr); }
+  html.ipad .brand .logo { height: 21px; }
+  html.ipad .modes { padding-left: 10px; }
+  html.ipad .modes button { padding: 9px 11px; font-size: 14px; }
+}

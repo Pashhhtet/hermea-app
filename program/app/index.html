@@ -2,15 +2,30 @@
 <html lang="ru" data-theme="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hermea</title>
 <link rel="icon" href="/app/mark.png">
+<!-- iPad: значок на экране «Домой» открывает Hermea как приложение, без адресной строки -->
+<link rel="apple-touch-icon" href="/app/ipad_icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hermea">
+<meta name="theme-color" content="#1D2A2E">
 <script>
   // тема и язык — до первой отрисовки, чтобы окно не мигало
   window.BOOT = __BOOT__;
   window.TOKEN = "__TOKEN__";
   document.documentElement.dataset.theme = (window.BOOT && window.BOOT.theme) || "auto";
   document.documentElement.lang = (window.BOOT && window.BOOT.lang) || "ru";
+  // окно на iPad (по Wi‑Fi с Мака): свой масштаб, поля ввода не приближают страницу
+  window.IPAD = !!(window.BOOT && window.BOOT.ipad_client);
+  if (window.IPAD) {
+    document.documentElement.classList.add("ipad");
+    document.querySelector('meta[name="viewport"]').content = "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";
+    var sc = 100; try { sc = +localStorage.getItem("hermea_ipad_scale") || 100; } catch (e) {}
+    window.BOOT.scale = sc;
+  }
   window.ZOOM = ((window.BOOT && window.BOOT.scale) || 100) / 100;
   if (window.ZOOM !== 1) document.documentElement.style.zoom = window.ZOOM;
   // при масштабе окна (80%, 110%…) 100vh не совпадает с реальной высотой — считаем свою
@@ -22,6 +37,7 @@
 <link rel="stylesheet" href="/app/clients.css">
 <link rel="stylesheet" href="/app/owners.css">
 <link rel="stylesheet" href="/app/today.css">
+<link rel="stylesheet" href="/app/ipad.css">
 </head>
 <body>
 <header class="bar">
@@ -78,6 +94,11 @@
       <button type="button" data-scale-v="100">100%</button>
       <button type="button" data-scale-v="110">110%</button>
     </div>
+  </section>
+  <section class="ip-sec" id="ipadSec">
+    <h4 data-i18n="ip_title"></h4>
+    <label class="switch"><input type="checkbox" id="ipadOn"><span class="track"></span><span data-i18n="ip_switch"></span></label>
+    <div class="ip-body" id="ipadBody" hidden></div>
   </section>
   <section>
     <h4 id="verTitle"></h4>
@@ -153,6 +174,7 @@
 
 <script src="/app/i18n.js"></script>
 <script src="/app/core.js"></script>
+<script src="/app/ipad.js"></script>
 <script src="/app/photo.js"></script>
 <script src="/app/svk.js"></script>
 <script src="/app/templates.js"></script>
