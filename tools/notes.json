@@ -248,5 +248,10 @@
     "ru": "Hermea на iPad: в настройках новый раздел «Hermea на iPad». Включи его на Маке, наведи камеру iPad на QR-код — откроется то же окно со всеми вкладками, а через «Поделиться → На экран „Домой“» появится значок Hermea. Всё считает и хранит Мак, Мак и iPad должны быть в одной Wi‑Fi. По умолчанию выключено.",
     "uk": "Hermea на iPad: у налаштуваннях новий розділ «Hermea на iPad». Увімкни його на Маку, наведи камеру iPad на QR-код — відкриється те саме вікно з усіма вкладками, а через «Поділитися → На екран „Додому“» з'явиться значок Hermea. Усе рахує і зберігає Мак, Мак і iPad мають бути в одній Wi‑Fi. За замовчуванням вимкнено.",
     "pl": "Hermea na iPadzie: w ustawieniach nowa sekcja «Hermea na iPadzie». Włącz ją na Macu i skieruj aparat iPada na kod QR — otworzy się to samo okno ze wszystkimi zakładkami, a przez „Udostępnij → Do ekranu początkowego” pojawi się ikona Hermea. Wszystko liczy i przechowuje Mac, Mac i iPad muszą być w tej samej sieci Wi‑Fi. Domyślnie wyłączone."
+  },
+  "1.18.1": {
+    "ru": "Кнопка «Otodom» и другие ссылки открываются новой вкладкой в уже открытом Chrome, а не в новом окне каждый раз.",
+    "uk": "Кнопка «Otodom» та інші посилання відкриваються новою вкладкою у вже відкритому Chrome, а не щоразу в новому вікні.",
+    "pl": "Przycisk „Otodom” i inne linki otwierają się w nowej karcie w już otwartym Chrome, a nie za każdym razem w nowym oknie."
   }
 }

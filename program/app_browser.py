@@ -32,7 +32,18 @@ def profiles(path=None):
     return sorted(out, key=lambda x: (x["name"].lower(), x["dir"]))
 
 
+MAC_CHROME = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+              os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"))
+
+
 def chrome_exe():
+    if sys.platform == "darwin":
+        # сам файл Chrome, а не «open -na»: -n каждый раз запускал новый Chrome и новое окно,
+        # а так уже открытый Chrome просто добавляет вкладку в своё окно
+        for exe in MAC_CHROME:
+            if os.path.exists(exe):
+                return exe
+        return ""
     if os.name != "nt":
         return ""
     local = os.environ.get("LOCALAPPDATA", "")
@@ -47,11 +58,11 @@ def chrome_exe():
 def command(url, profile=""):
     """Команда, которой открываем ссылку; None — обычным способом системы."""
     if profile:
-        if sys.platform == "darwin":
-            return ["open", "-na", "Google Chrome", "--args", "--profile-directory=" + profile, url]
         exe = chrome_exe()
         if exe:
             return [exe, "--profile-directory=" + profile, url]
+        if sys.platform == "darwin":
+            return ["open", "-na", "Google Chrome", "--args", "--profile-directory=" + profile, url]
     if sys.platform == "darwin":
         return ["open", url]
     return None
@@ -62,7 +73,8 @@ def open_url(url, profile=""):
         profile = ""                         # профиль удалили — не теряем ссылку
     cmd = command(url, profile)
     if cmd:
-        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        kw = {"start_new_session": True} if os.name != "nt" else {}   # Chrome живёт сам, не как часть Hermea
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
     else:
         import webbrowser
         webbrowser.open(url)

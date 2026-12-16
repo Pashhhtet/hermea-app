@@ -348,8 +348,13 @@ with open(_ls, "w", encoding="utf-8") as _f:
 eq("chrome: профили читаются", [p["dir"] for p in app_browser.profiles(_ls)], ["Profile 2", "Default"])
 eq("chrome: битый файл — пустой список", app_browser.profiles(_ls + "-нет"), [])
 if sys.platform == "darwin":
-    eq("chrome: ссылка в нужный профиль", app_browser.command("https://x.pl", "Profile 2"),
-       ["open", "-na", "Google Chrome", "--args", "--profile-directory=Profile 2", "https://x.pl"])
+    _exe = app_browser.chrome_exe()
+    if _exe:   # без «open -na»: тот уже открытый Chrome не плодит новые окна
+        eq("chrome: ссылка в нужный профиль", app_browser.command("https://x.pl", "Profile 2"),
+           [_exe, "--profile-directory=Profile 2", "https://x.pl"])
+    else:
+        eq("chrome: ссылка в нужный профиль", app_browser.command("https://x.pl", "Profile 2"),
+           ["open", "-na", "Google Chrome", "--args", "--profile-directory=Profile 2", "https://x.pl"])
 
 # ---- баланс белого: белые стены не желтеют, жёлтый оттенок от ламп убирается
 def _wall_b(img):
