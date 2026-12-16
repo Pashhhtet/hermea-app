@@ -226,6 +226,7 @@ eq("логотип: лишнего почти нет (< 0.5% фото)", extra <
 eq("логотип: 2 фото мало — не ищем", logos.find_masks([stamp(i) for i in clean[:2]]), [None, None])
 
 
+
 def disc(im):
     """Тёмный круглый знак в правом нижнем углу (как Estate Place), размер — от ширины фото."""
     h, w = im.shape[:2]

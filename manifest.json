@@ -1,9 +1,9 @@
 {
- "version": "1.18.2",
+ "version": "1.18.3",
  "notes": {
-  "ru": "Готовые фото в окне выбора файлов идут по порядку: p1, p2, p3… (туалет больше не первый). Ссылки «Otodom» на Mac открываются вкладкой в обычном окне Chrome, без второго Chrome в Dock.",
-  "uk": "Готові фото у вікні вибору файлів ідуть по порядку: p1, p2, p3… (туалет більше не перший). Посилання «Otodom» на Mac відкриваються вкладкою у звичайному вікні Chrome, без другого Chrome у Dock.",
-  "pl": "Gotowe zdjęcia w oknie wyboru plików są po kolei: p1, p2, p3… (łazienka nie jest już pierwsza). Linki „Otodom” na Macu otwierają się w karcie zwykłego okna Chrome, bez drugiego Chrome w Docku."
+  "ru": "Исправлено: на объявлениях без логотипа агентства (несколько похожих фото одной комнаты) программа иногда «стирала» мебель, раковину, плиту. Теперь стирается только настоящий логотип, одинаковый на всех фото.",
+  "uk": "Виправлено: в оголошеннях без логотипа агентства (кілька схожих фото однієї кімнати) програма іноді «стирала» меблі, раковину, плиту. Тепер стирається лише справжній логотип, однаковий на всіх фото.",
+  "pl": "Poprawka: w ogłoszeniach bez logo agencji (kilka podobnych zdjęć jednego pokoju) program czasem „wymazywał” meble, zlew, płytę. Teraz usuwane jest tylko prawdziwe logo, identyczne na wszystkich zdjęciach."
  },
  "pip": [
   "pypdf>=4",
@@ -331,7 +331,7 @@
   {
    "path": "logos.py",
    "src": "program/logos.py",
-   "sha256": "9ce2c939ca53d9189fc8ad0187966b1fc251d0f025f38d20ff827caf020ed9ca",
+   "sha256": "a0255faede745e03299277daf66bfd05419cfb26e78e783e836c2011c663500d",
    "exec": false
   },
   {

@@ -15,6 +15,7 @@ MIN_PHOTOS = 3
 SEARCH = 900              # длинная сторона фото при поиске по образцу
 MATCH_MIN = 0.55          # насколько похоже должно быть место на образец логотипа
 FORGIVE = 0.2           # доля фото, на которых край логотипа может не найтись
+SAME_MIN = 0.15         # насколько одинаков сам рисунок пятна на фото (логотип ~0.7, совпавшие окна/мебель ~0)
 
 
 def _group_key(img):
@@ -80,6 +81,32 @@ def _mask_from_map(m, size):
     keep = _hulls(_fill_holes(keep))
     keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k + 1, k + 1)))
     return keep * 255
+
+
+def _same_look(imgs, mask, size):
+    """Оставляем только пятна, где сам рисунок (мелкие детали без фона) одинаковый на всех фото.
+    Несколько снимков одной комнаты с одной точки дают общие края (окно, стол, балкон) —
+    это не логотип, и стирать их нельзя: пропадали стулья, раковина, плита."""
+    n, lab, st, _ = cv2.connectedComponentsWithStats((mask > 0).astype(np.uint8), 8)
+    if n <= 1:
+        return None
+    hps = []
+    for im in imgs:
+        g = cv2.cvtColor(cv2.resize(im, size, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        hps.append(g - cv2.GaussianBlur(g, (0, 0), 6))
+    keep = np.zeros_like(mask)
+    for c in range(1, n):
+        x, y, bw, bh, _ = st[c]
+        m = lab[y:y + bh, x:x + bw] == c
+        a = np.stack([h[y:y + bh, x:x + bw][m] for h in hps])
+        a = a - a.mean(1, keepdims=True)
+        a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-6
+        k = len(imgs)
+        cc = a @ a.T
+        per = (cc.sum(1) - 1) / (k - 1)                # с каждым фото — среднее сходство с остальными
+        if float(np.median(per)) >= SAME_MIN:
+            keep[lab == c] = 255
+    return keep if keep.any() else None
 
 
 def _hulls(m):
@@ -224,6 +251,8 @@ def find_masks(imgs, skip=None):
             continue
         m, size = _consensus([imgs[i] for i in idx])
         mask = _mask_from_map(m, size)
+        if mask is not None:
+            mask = _same_look([imgs[i] for i in idx], mask, size)
         if mask is not None:
             found[key] = mask
             tpls += _templates(imgs, idx, mask)
