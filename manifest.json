@@ -1,9 +1,9 @@
 {
- "version": "1.18.1",
+ "version": "1.18.2",
  "notes": {
-  "ru": "Кнопка «Otodom» и другие ссылки открываются новой вкладкой в уже открытом Chrome, а не в новом окне каждый раз.",
-  "uk": "Кнопка «Otodom» та інші посилання відкриваються новою вкладкою у вже відкритому Chrome, а не щоразу в новому вікні.",
-  "pl": "Przycisk „Otodom” i inne linki otwierają się w nowej karcie w już otwartym Chrome, a nie za każdym razem w nowym oknie."
+  "ru": "Готовые фото в окне выбора файлов идут по порядку: p1, p2, p3… (туалет больше не первый). Ссылки «Otodom» на Mac открываются вкладкой в обычном окне Chrome, без второго Chrome в Dock.",
+  "uk": "Готові фото у вікні вибору файлів ідуть по порядку: p1, p2, p3… (туалет більше не перший). Посилання «Otodom» на Mac відкриваються вкладкою у звичайному вікні Chrome, без другого Chrome у Dock.",
+  "pl": "Gotowe zdjęcia w oknie wyboru plików są po kolei: p1, p2, p3… (łazienka nie jest już pierwsza). Linki „Otodom” na Macu otwierają się w karcie zwykłego okna Chrome, bez drugiego Chrome w Docku."
  },
  "pip": [
   "pypdf>=4",
@@ -181,7 +181,7 @@
   {
    "path": "app_browser.py",
    "src": "program/app_browser.py",
-   "sha256": "c81b82a6cd86d5eb17998a6c61980f9e308fb79549168970ac442c699dd45961",
+   "sha256": "bf74439a9848a47571fad31935bf9f56c1be4786038a312fb2046c94acec1266",
    "exec": false
   },
   {
@@ -289,13 +289,13 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "a997ac3bb35048fc9412b62830b1daef210b21cc5149e9fe9b78007adf5c0e31",
+   "sha256": "6682c6147d8e77b5d9441e5252eff51f2e721806a09841de6c0109f57186d2c8",
    "exec": false
   },
   {
    "path": "hermea_app.py",
    "src": "program/hermea_app.py",
-   "sha256": "395c4c428d8ff7b03c419b3cdbffeecbc7ab52ab75889630cad968613fba74de",
+   "sha256": "778fae59b26d1f5ddc3896d0ae693392f1862f48745c464d905f28cd97dd0aff",
    "exec": false
   },
   {

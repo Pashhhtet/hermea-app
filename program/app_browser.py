@@ -68,7 +68,44 @@ def command(url, profile=""):
     return None
 
 
+# Mac: добавить вкладку в последнее обычное окно Chrome (не в окно самой Hermea).
+# Запуск файла Chrome с --profile-directory каждый раз открывал новое окно.
+MAC_TAB_SCRIPT = """
+on run argv
+  set theUrl to item 1 of argv
+  tell application "System Events" to set isRunning to (exists process "Google Chrome")
+  if not isRunning then return "none"
+  tell application "Google Chrome"
+    repeat with w in windows
+      try
+        if mode of w is "normal" then
+          set u to URL of active tab of w
+          if u does not start with "http://127.0.0.1" and u does not start with "http://localhost" then
+            tell w to make new tab with properties {URL:theUrl}
+            set index of w to 1
+            activate
+            return "ok"
+          end if
+        end if
+      end try
+    end repeat
+  end tell
+  return "none"
+end run
+"""
+
+
+def mac_new_tab(url):
+    try:
+        r = subprocess.run(["osascript", "-e", MAC_TAB_SCRIPT, url], capture_output=True, text=True, timeout=8)
+        return r.returncode == 0 and r.stdout.strip() == "ok"
+    except Exception:
+        return False
+
+
 def open_url(url, profile=""):
+    if sys.platform == "darwin" and mac_new_tab(url):
+        return
     if profile and profile not in {p["dir"] for p in profiles()}:
         profile = ""                         # профиль удалили — не теряем ссылку
     cmd = command(url, profile)

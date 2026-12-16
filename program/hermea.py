@@ -225,8 +225,16 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     if not done:
         raise RuntimeError("ни одно фото не обработалось")
     # порядок фото — как в объявлении (кухню первой больше не ставим: агент сам решает, что показать первым)
-    for n, d in enumerate(done, 1):
-        open(os.path.join(ready, f"p{n}_hermea.jpg"), "wb").write(d["jpg"])
+    # пишем с конца, и p1 получает самое новое время: в окне выбора файлов (сортировка «Сегодня»,
+    # новые сверху) фото идут p1, p2, p3… а не с последнего (обычно туалета)
+    now = time.time()
+    for n in range(len(done), 0, -1):
+        fp = os.path.join(ready, f"p{n}_hermea.jpg")
+        open(fp, "wb").write(done[n - 1]["jpg"])
+        try:
+            os.utime(fp, (now - n, now - n))
+        except Exception:
+            pass
     n = len(done)
     try:   # какое готовое фото из какого оригинала — для сравнения «до/после» в приложении
         meta = {"url": url, "site": info["site"], "id": info["id"], "created": time.strftime("%Y-%m-%d %H:%M"),
@@ -330,8 +338,16 @@ def process_local(name, files, progress=None, no_fee=False, lang=""):
     if not done:
         shutil.rmtree(out, ignore_errors=True)
         raise RuntimeError("ни одно фото не обработалось")
-    for n, d in enumerate(done, 1):
-        open(os.path.join(ready, f"p{n}_hermea.jpg"), "wb").write(d["jpg"])
+    # пишем с конца, и p1 получает самое новое время: в окне выбора файлов (сортировка «Сегодня»,
+    # новые сверху) фото идут p1, p2, p3… а не с последнего (обычно туалета)
+    now = time.time()
+    for n in range(len(done), 0, -1):
+        fp = os.path.join(ready, f"p{n}_hermea.jpg")
+        open(fp, "wb").write(done[n - 1]["jpg"])
+        try:
+            os.utime(fp, (now - n, now - n))
+        except Exception:
+            pass
     title = os.path.basename(out)
     with open(os.path.join(out, "opis.txt"), "w", encoding="utf-8") as f:
         T = OPIS_T.get(lang) or OPIS_T["uk"]

@@ -35,6 +35,18 @@ def open_window(url):
     """Окно без адресной строки (режим приложения Chrome); если Chrome нет — обычный браузер."""
     devnull = subprocess.DEVNULL
     if sys.platform == "darwin":
+        # сам файл Chrome, а не «open -na»: -n запускал ВТОРОЙ Chrome (вторая иконка в Dock),
+        # и ссылки из Hermea открывались в нём новыми окнами
+        for exe in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                    os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")):
+            if os.path.exists(exe):
+                try:
+                    subprocess.Popen([exe, "--app=" + url, "--window-size=1400,920", "--no-first-run",
+                                      "--no-default-browser-check"], stdout=devnull, stderr=devnull,
+                                     start_new_session=True)
+                    return
+                except Exception:
+                    pass
         for app in ("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium"):
             try:
                 r = subprocess.run(["open", "-na", app, "--args", "--app=" + url, "--window-size=1400,920",

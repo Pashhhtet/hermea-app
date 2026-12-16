@@ -253,5 +253,10 @@
     "ru": "Кнопка «Otodom» и другие ссылки открываются новой вкладкой в уже открытом Chrome, а не в новом окне каждый раз.",
     "uk": "Кнопка «Otodom» та інші посилання відкриваються новою вкладкою у вже відкритому Chrome, а не щоразу в новому вікні.",
     "pl": "Przycisk „Otodom” i inne linki otwierają się w nowej karcie w już otwartym Chrome, a nie za każdym razem w nowym oknie."
+  },
+  "1.18.2": {
+    "ru": "Готовые фото в окне выбора файлов идут по порядку: p1, p2, p3… (туалет больше не первый). Ссылки «Otodom» на Mac открываются вкладкой в обычном окне Chrome, без второго Chrome в Dock.",
+    "uk": "Готові фото у вікні вибору файлів ідуть по порядку: p1, p2, p3… (туалет більше не перший). Посилання «Otodom» на Mac відкриваються вкладкою у звичайному вікні Chrome, без другого Chrome у Dock.",
+    "pl": "Gotowe zdjęcia w oknie wyboru plików są po kolei: p1, p2, p3… (łazienka nie jest już pierwsza). Linki „Otodom” na Macu otwierają się w karcie zwykłego okna Chrome, bez drugiego Chrome w Docku."
   }
 }
