@@ -27,6 +27,33 @@ def _segments(gray):
     return np.asarray(lines).reshape(-1, 4).astype(np.float64) / k
 
 
+def _dedupe(segs, tol_deg=1.0, tol_px=4.0):
+    """Один и тот же край Hough часто отдаёт двумя-тремя отрезками рядом. Без чистки он весит вдвое
+    и перетягивает поворот (блестящий край стола на −5° победил двери и шкаф: фото «завалилось»)."""
+    if len(segs) < 2:
+        return segs
+    dx, dy = segs[:, 2] - segs[:, 0], segs[:, 3] - segs[:, 1]
+    L = np.hypot(dx, dy)
+    ang = np.degrees(np.arctan2(dx, dy)) % 180
+    order = np.argsort(-L)
+    kept = []
+    for i in order:
+        dup = False
+        for j in kept:
+            da = abs(ang[i] - ang[j])
+            if min(da, 180 - da) > tol_deg:
+                continue
+            # расстояние от середины отрезка i до прямой j
+            mx, my = (segs[i, 0] + segs[i, 2]) / 2, (segs[i, 1] + segs[i, 3]) / 2
+            d = abs(dy[j] * (mx - segs[j, 0]) - dx[j] * (my - segs[j, 1])) / (L[j] + 1e-9)
+            if d < tol_px:
+                dup = True
+                break
+        if not dup:
+            kept.append(i)
+    return segs[sorted(kept)]
+
+
 def _vertical_vp(segs, w, h):
     """Точка схода вертикалей (однородные координаты в нормированной системе) + уверенность."""
     if len(segs) == 0:
@@ -163,11 +190,22 @@ def _vertical_vp_ransac(segs, w, h, iters=600, tol=1.6, seed=7):
     return best, support
 
 
-MAX_ROT = 10.0
+MAX_ROT = 4.0         # сильнее на фото квартир не заваливают — это ошибка поиска линий
 MAX_K = 1.15
 MIN_KEEP = 0.965      # с исправлением перспективы отрезаем по краям не больше ~3.5%
 MIN_KEEP_ROT = 0.87   # завал горизонта (до ~3°) исправляем полностью: ради ровного кадра можно отрезать до 13%
 MAX_STRETCH = 1.05    # низ кадра не должен растягиваться относительно верха больше чем на 5%
+SURE_DEG = 1.0        # насколько поворот может отличаться на чуть размытом фото, чтобы ему верить
+
+
+def _find_vp(gray, w, h):
+    segs = _dedupe(_segments(gray))
+    v, _ = _vertical_vp_ransac(segs, w, h)
+    if v is None:                                   # запасной способ — прежний
+        v, _ = _vertical_vp(segs, w, h)
+        if v is not None and v[1] < 0:
+            v = -v
+    return v
 
 
 def straighten(img, verbose=False):
@@ -175,16 +213,19 @@ def straighten(img, verbose=False):
     без заметной обрезки и без «растянутой» мебели. Пикселей не увеличиваем больше чем на ~5%."""
     h, w = img.shape[:2]
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    segs = _segments(gray)
-    v, conf = _vertical_vp_ransac(segs, w, h)
-    if v is None:                                   # запасной способ — прежний
-        v, conf = _vertical_vp(segs, w, h)
-        if v is not None and v[1] < 0:
-            v = -v
+    v = _find_vp(gray, w, h)
     if v is None:
         return img, "пропуск"
     vx, vy, vw = v
     theta = math.atan2(vx, vy)
+    # то же фото чуть размытым (как после стирания знака Otodom) должно дать тот же поворот.
+    # Если нет — линии на фото обманчивые (край стола, пол под углом): не трогаем, лучше как было,
+    # чем «завалить» фото на 2–3° в другую сторону
+    small = cv2.resize(gray, (int(w * 0.8), int(h * 0.8)), interpolation=cv2.INTER_AREA)
+    for g2, w2, h2 in ((cv2.GaussianBlur(gray, (0, 0), 0.8), w, h), (small, small.shape[1], small.shape[0])):
+        v2 = _find_vp(g2, w2, h2)
+        if v2 is None or abs(math.degrees(theta - math.atan2(v2[0], v2[1]))) > SURE_DEG:
+            return img, "пропуск (неуверенно)"
     if abs(math.degrees(theta)) > MAX_ROT:
         return img, "пропуск (угол)"
     dist = math.hypot(vx, vy)

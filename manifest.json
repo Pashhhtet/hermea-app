@@ -1,9 +1,9 @@
 {
- "version": "1.18.3",
+ "version": "1.18.4",
  "notes": {
-  "ru": "Исправлено: на объявлениях без логотипа агентства (несколько похожих фото одной комнаты) программа иногда «стирала» мебель, раковину, плиту. Теперь стирается только настоящий логотип, одинаковый на всех фото.",
-  "uk": "Виправлено: в оголошеннях без логотипа агентства (кілька схожих фото однієї кімнати) програма іноді «стирала» меблі, раковину, плиту. Тепер стирається лише справжній логотип, однаковий на всіх фото.",
-  "pl": "Poprawka: w ogłoszeniach bez logo agencji (kilka podobnych zdjęć jednego pokoju) program czasem „wymazywał” meble, zlew, płytę. Teraz usuwane jest tylko prawdziwe logo, identyczne na wszystkich zdjęciach."
+  "ru": "Выравнивание фото больше не «заваливает» кадр в обратную сторону: если линии на фото обманчивые (блестящий стол, пол под углом), фото остаётся как было.",
+  "uk": "Вирівнювання фото більше не «завалює» кадр у протилежний бік: якщо лінії на фото оманливі (блискучий стіл, підлога під кутом), фото лишається як було.",
+  "pl": "Prostowanie zdjęć nie przechyla już kadru w drugą stronę: gdy linie na zdjęciu są mylące (błyszczący stół, podłoga pod kątem), zdjęcie zostaje bez zmian."
  },
  "pip": [
   "pypdf>=4",
@@ -343,7 +343,7 @@
   {
    "path": "quality.py",
    "src": "program/quality.py",
-   "sha256": "08dd70d6a3ca8a67e69131af644f4f990548ea319de55c416fc01fde89e80b26",
+   "sha256": "ca80857de2aa4c649cba297924c3612a2a0a24d09cd6f9d43faeb8fde401a868",
    "exec": false
   },
   {
