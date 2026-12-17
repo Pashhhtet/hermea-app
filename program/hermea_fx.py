@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import quality
+import torch_once
 from hermea_paths import FONT, GOLD, LOGO_PNG
 
 # ======================================================================= watermark
@@ -26,8 +27,10 @@ def watermark_mask(img):
 
 
 class Lama:
+    fallback = False
+
     def __init__(self, path):
-        import torch
+        torch = torch_once.get()
         torch.set_num_threads(max(1, os.cpu_count() or 4))
         self.torch = torch
         self.model = torch.jit.load(path, map_location="cpu").eval()
@@ -71,6 +74,21 @@ class Lama:
         out = cv2.cvtColor(np.clip(out * 255, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)[:ch, :cw]
         soft = cv2.GaussianBlur(mcrop.astype(np.float32) / 255, (0, 0), 1.5)[..., None]
         return (out * soft + crop * (1 - soft)).astype(np.uint8)
+
+
+class CvFill:
+    """Запасное стирание без нейросети (OpenCV), если torch или LaMa не загрузились:
+    объявление всё равно обрабатывается, просто пятно закрашивается проще."""
+    fallback = True
+
+    def __init__(self, why=""):
+        self.why = why
+
+    def __call__(self, img, mask):
+        if not mask.any():
+            return img
+        m = ((mask > 0).astype(np.uint8)) * 255
+        return cv2.inpaint(img, m, 7, cv2.INPAINT_TELEA)
 
 
 def _merge_boxes(boxes, pad):

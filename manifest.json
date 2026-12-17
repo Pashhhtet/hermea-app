@@ -1,9 +1,9 @@
 {
- "version": "1.18.4",
+ "version": "1.18.5",
  "notes": {
-  "ru": "Выравнивание фото больше не «заваливает» кадр в обратную сторону: если линии на фото обманчивые (блестящий стол, пол под углом), фото остаётся как было.",
-  "uk": "Вирівнювання фото більше не «завалює» кадр у протилежний бік: якщо лінії на фото оманливі (блискучий стіл, підлога під кутом), фото лишається як було.",
-  "pl": "Prostowanie zdjęć nie przechyla już kadru w drugą stronę: gdy linie na zdjęciu są mylące (błyszczący stół, podłoga pod kątem), zdjęcie zostaje bez zmian."
+  "ru": "Исправлена ошибка «torch can only be initialized once per process» на Windows. Если нейросеть не загрузилась, логотип агентства и знак Otodom стираются без неё, объявление всё равно обрабатывается, а в журнале видна настоящая причина (например, не хватает Microsoft Visual C++ Redistributable).",
+  "uk": "Виправлено помилку «torch can only be initialized once per process» на Windows. Якщо нейромережа не завантажилась, логотип агентства і знак Otodom стираються без неї, оголошення все одно обробляється, а в журналі видно справжню причину (наприклад, бракує Microsoft Visual C++ Redistributable).",
+  "pl": "Naprawiono błąd „torch can only be initialized once per process” na Windows. Jeśli sieć neuronowa się nie wczyta, logo agencji i znak Otodom są usuwane bez niej, ogłoszenie i tak zostaje przetworzone, a w dzienniku widać prawdziwą przyczynę (np. brak Microsoft Visual C++ Redistributable)."
  },
  "pip": [
   "pypdf>=4",
@@ -289,7 +289,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "6682c6147d8e77b5d9441e5252eff51f2e721806a09841de6c0109f57186d2c8",
+   "sha256": "6c8b76ae103ecd5e611e68b9f3eb1deb54fb074834ff896eae1402d3154af8ca",
    "exec": false
   },
   {
@@ -301,7 +301,7 @@
   {
    "path": "hermea_fx.py",
    "src": "program/hermea_fx.py",
-   "sha256": "34d18f3e854e7b4f8b161655f41dd72523cc5ee85d1ef2f4983f4de4eae02a22",
+   "sha256": "9c03a1249b5c1889de3ec31e49d9f0b3330f82b76541c952d49abc6676f19b91",
    "exec": false
   },
   {
@@ -343,13 +343,19 @@
   {
    "path": "quality.py",
    "src": "program/quality.py",
-   "sha256": "ca80857de2aa4c649cba297924c3612a2a0a24d09cd6f9d43faeb8fde401a868",
+   "sha256": "48dad50b5f00fe9345df73cbe4d89a42a3fa4ca629374d3b85ba8fd9e10b0355",
    "exec": false
   },
   {
    "path": "sites.py",
    "src": "program/sites.py",
    "sha256": "7f402f46222a2dbd5f1b8034f0161219d4bd8a62c10c299dad2d264ca5e8d0bc",
+   "exec": false
+  },
+  {
+   "path": "torch_once.py",
+   "src": "program/torch_once.py",
+   "sha256": "680a92f06e42f4af53b297ecf6e180f8fdcbe461959df88d0bf672423f95a4bd",
    "exec": false
   },
   {
@@ -361,7 +367,7 @@
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "521b9d5cec9c5e0ba9c2386e5f7263b9e8828c2dd7190d1dee3958dfc5287740",
+   "sha256": "f52530fcde20ab8e1680ddad31cd0ffaa0b1717f0427e78cc0055a25205fdc7f",
    "exec": false
   },
   {

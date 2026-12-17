@@ -33,7 +33,7 @@ import quality  # noqa: E402
 from hermea_paths import (DONE, FONT, GOLD, LINKS_NAME, LOGO_PNG, MODEL, PROG, ROOT, SR_MODEL,  # noqa: E402,F401
                           _find, read_text)
 from hermea_texts import NO_FEE_LINE, OPIS_T, TEXT_LANGS, opis, pln  # noqa: E402,F401
-from hermea_fx import (Lama, add_logo, clarity, enhance, is_floor_plan, tame_cast, tone,  # noqa: E402,F401
+from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, tame_cast, tone,  # noqa: E402,F401
                        vibrance, watermark_mask, white_balance, _merge_boxes)
 from hermea_tg import (PENDING, TG_CAPTION_MAX, TG_CONF, TG_MAX_PHOTOS, _save_chat, tg_call,  # noqa: E402,F401
                        tg_config, tg_find_chat, tg_pending_add, tg_pending_flush, tg_send, tg_setup)
@@ -139,7 +139,12 @@ def super_res():
 def lama():
     global _LAMA
     if _LAMA is None:
-        _LAMA = Lama(MODEL)
+        try:
+            _LAMA = Lama(MODEL)
+        except Exception as e:
+            # не пробуем снова в этом запуске: повторный import torch падает с непонятной ошибкой
+            print(f"  (нейросеть стирания не загрузилась: {e}; стираю без неё)")
+            _LAMA = CvFill(str(e))
     return _LAMA
 
 
@@ -152,7 +157,10 @@ def process_photo(img, plan=False, watermark=None, extra_mask=None):
         mask = extra_mask if mask is None else cv2.bitwise_or(mask, extra_mask)
         tags.append("логотип агентства убран")
     if mask is not None:
-        img = lama()(img, mask)
+        eraser = lama()
+        img = eraser(img, mask)
+        if eraser.fallback:
+            tags.append("стёрто без нейросети")
     if not plan:
         img, how = quality.straighten(img)
         if how == "ok":

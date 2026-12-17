@@ -268,5 +268,10 @@
     "ru": "Выравнивание фото больше не «заваливает» кадр в обратную сторону: если линии на фото обманчивые (блестящий стол, пол под углом), фото остаётся как было.",
     "uk": "Вирівнювання фото більше не «завалює» кадр у протилежний бік: якщо лінії на фото оманливі (блискучий стіл, підлога під кутом), фото лишається як було.",
     "pl": "Prostowanie zdjęć nie przechyla już kadru w drugą stronę: gdy linie na zdjęciu są mylące (błyszczący stół, podłoga pod kątem), zdjęcie zostaje bez zmian."
+  },
+  "1.18.5": {
+    "ru": "Исправлена ошибка «torch can only be initialized once per process» на Windows. Если нейросеть не загрузилась, логотип агентства и знак Otodom стираются без неё, объявление всё равно обрабатывается, а в журнале видна настоящая причина (например, не хватает Microsoft Visual C++ Redistributable).",
+    "uk": "Виправлено помилку «torch can only be initialized once per process» на Windows. Якщо нейромережа не завантажилась, логотип агентства і знак Otodom стираються без неї, оголошення все одно обробляється, а в журналі видно справжню причину (наприклад, бракує Microsoft Visual C++ Redistributable).",
+    "pl": "Naprawiono błąd „torch can only be initialized once per process” na Windows. Jeśli sieć neuronowa się nie wczyta, logo agencji i znak Otodom są usuwane bez niej, ogłoszenie i tak zostaje przetworzone, a w dzienniku widać prawdziwą przyczynę (np. brak Microsoft Visual C++ Redistributable)."
   }
 }

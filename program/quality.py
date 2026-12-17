@@ -326,8 +326,9 @@ class SuperRes:
     """Real-ESRGAN realesr-general-x4v3 (SRVGGNetCompact), ~5 МБ, работает на процессоре."""
 
     def __init__(self, path):
-        import torch
-        import torch.nn as nn
+        import torch_once
+        torch = torch_once.get()
+        nn = torch.nn
         self.torch = torch
         sd = torch.load(path, map_location="cpu")
         sd = sd.get("params_ema", sd.get("params", sd))
