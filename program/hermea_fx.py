@@ -33,7 +33,7 @@ class Lama:
         torch = torch_once.get()
         torch.set_num_threads(max(1, os.cpu_count() or 4))
         self.torch = torch
-        self.model = torch.jit.load(path, map_location="cpu").eval()
+        self.model = torch_once.load_script(path).eval()
 
     def __call__(self, img, mask):
         """Стирает всё, что отмечено в маске. Каждое пятно — отдельным кусочком с запасом вокруг,

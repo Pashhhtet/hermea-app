@@ -5,6 +5,7 @@
 «torch can only be initialized once per process». Поэтому запоминаем первую, настоящую ошибку
 и дальше сразу отдаём её, не трогая torch ещё раз.
 """
+import io
 import os
 import threading
 
@@ -42,3 +43,19 @@ def get():
 def error():
     """Почему torch не загрузился (или None)."""
     return _ERR
+
+
+def load_script(path):
+    """Модель TorchScript (big-lama.pt) -> модуль на процессоре.
+    Читаем файл сами и отдаём байты: на Windows torch не открывает пути с кириллицей («Рабочий стол»).
+    В torch 2.16 torch.jit.load убрали из открытых функций, сама загрузка пока лежит в _serialization."""
+    torch = get()
+    with open(path, "rb") as f:
+        data = io.BytesIO(f.read())
+    load = getattr(torch.jit, "load", None)
+    if load is None:
+        try:
+            from torch.jit._serialization import load
+        except ImportError:
+            raise RuntimeError(f"torch {torch.__version__} больше не читает эту модель, нужен torch<2.16")
+    return load(data, map_location="cpu")

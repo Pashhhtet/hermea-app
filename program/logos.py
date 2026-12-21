@@ -15,6 +15,7 @@ MIN_PHOTOS = 3
 SEARCH = 900              # длинная сторона фото при поиске по образцу
 MATCH_MIN = 0.55          # насколько похоже должно быть место на образец логотипа
 FORGIVE = 0.2           # доля фото, на которых край логотипа может не найтись
+MAX_AREA = 0.25         # пятно больше четверти фото — не логотип (рамка или меню на скриншотах)
 SAME_MIN = 0.15         # насколько одинаков сам рисунок пятна на фото (логотип ~0.7, совпавшие окна/мебель ~0)
 
 
@@ -80,7 +81,7 @@ def _mask_from_map(m, size):
     # у полупрозрачных букв края размыты, узкая маска оставляет светлые следы
     keep = _hulls(_fill_holes(keep))
     keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k + 1, k + 1)))
-    return keep * 255
+    return _drop_big(keep * 255)
 
 
 def _same_look(imgs, mask, size):
@@ -131,10 +132,24 @@ def _hulls(m):
 def _fill_holes(m):
     """Замкнутые фигуры (круг, рамка значка) заливаем целиком: края нашлись, середина — тоже логотип."""
     h, w = m.shape
-    flood = np.zeros((h + 2, w + 2), np.uint8)
-    inv = (1 - m).astype(np.uint8)
-    cv2.floodFill(inv, flood, (0, 0), 2)
-    return np.where(inv == 1, 1, m).astype(np.uint8)
+    # поле в 1 px вокруг: если пятно стоит в самом углу, заливка «снаружи» всё равно начинается с фона
+    # (без него всё фото считалось серединой логотипа и стиралось в серый прямоугольник)
+    inv = cv2.copyMakeBorder((1 - m).astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=1)
+    cv2.floodFill(inv, np.zeros((h + 4, w + 4), np.uint8), (0, 0), 2)
+    return np.where(inv[1:-1, 1:-1] == 1, 1, m).astype(np.uint8)
+
+
+def _drop_big(m):
+    """Убираем пятна больше MAX_AREA: заливка и контур могли раздуть рамку на всё фото. -> маска или None."""
+    if m is None:
+        return None
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((m > 0).astype(np.uint8), 8)
+    out = m.copy()
+    for c in range(1, n):
+        if stats[c][4] > MAX_AREA * m.size:
+            out[lab == c] = 0
+    # всё вместе тоже не может занимать полфото
+    return out if out.any() and (out > 0).mean() <= 2 * MAX_AREA else None
 
 
 def _groups(imgs, skip):
@@ -268,5 +283,5 @@ def find_masks(imgs, skip=None):
             continue
         # фото другого формата (вертикальное среди горизонтальных): ищем по образцу
         parts = [p for p in (_match(im, t) for t in tpls) if p is not None]
-        out.append(np.maximum.reduce(parts) if parts else None)
+        out.append(_drop_big(np.maximum.reduce(parts)) if parts else None)
     return out

@@ -273,5 +273,10 @@
     "ru": "Исправлена ошибка «torch can only be initialized once per process» на Windows. Если нейросеть не загрузилась, логотип агентства и знак Otodom стираются без неё, объявление всё равно обрабатывается, а в журнале видна настоящая причина (например, не хватает Microsoft Visual C++ Redistributable).",
     "uk": "Виправлено помилку «torch can only be initialized once per process» на Windows. Якщо нейромережа не завантажилась, логотип агентства і знак Otodom стираються без неї, оголошення все одно обробляється, а в журналі видно справжню причину (наприклад, бракує Microsoft Visual C++ Redistributable).",
     "pl": "Naprawiono błąd „torch can only be initialized once per process” na Windows. Jeśli sieć neuronowa się nie wczyta, logo agencji i znak Otodom są usuwane bez niej, ogłoszenie i tak zostaje przetworzone, a w dzienniku widać prawdziwą przyczynę (np. brak Microsoft Visual C++ Redistributable)."
+  },
+  "1.18.6": {
+    "ru": "Исправлены ошибки «torch.jit has no attribute load» и «No such file or directory … big-lama.pt» на Windows. Фото больше не превращаются в серый прямоугольник, если в объявлении скриншоты. Если нейросеть не загрузилась, объявление всё равно обрабатывается.",
+    "uk": "Виправлено помилки «torch.jit has no attribute load» і «No such file or directory … big-lama.pt» на Windows. Фото більше не перетворюються на сірий прямокутник, якщо в оголошенні скриншоти. Якщо нейромережа не завантажилась, оголошення все одно обробляється.",
+    "pl": "Naprawiono błędy „torch.jit has no attribute load” i „No such file or directory … big-lama.pt” na Windows. Zdjęcia nie zamieniają się już w szary prostokąt, gdy w ogłoszeniu są zrzuty ekranu. Jeśli sieć neuronowa się nie wczyta, ogłoszenie i tak zostaje przetworzone."
   }
 }

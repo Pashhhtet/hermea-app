@@ -256,6 +256,16 @@ ms = logos.find_masks(mixed[:6] + [cv2.rotate(room(30), cv2.ROTATE_90_CLOCKWISE)
 eq("логотип: без логотипа и на фото другого формата ничего не стираем", [m is None for m in ms], [True] * 7)
 
 
+# скриншоты с одинаковой рамкой у края: раньше маска занимала всё фото, и оно становилось серым
+framed = [cv2.rectangle(cv2.copyMakeBorder(room(s)[40:-40, 40:-40], 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=(20, 20, 20)),
+                        (0, 0), (300, 90), (240, 240, 240), 3) for s in range(40, 44)]
+eq("логотип: рамка скриншота не стирает всё фото",
+   [m is None or float((m > 0).mean()) <= 0.5 for m in logos.find_masks(framed)], [True] * 4)
+corner = np.zeros((100, 100), np.uint8)
+corner[:20, :20] = 1
+eq("логотип: пятно в углу не заливает фото", int(logos._fill_holes(corner).sum()), 400)
+
+
 # ---------------------------------------------------------------- та же квартира у агентств
 yy, xx = np.mgrid[0:240, 0:320]
 pic = np.zeros((240, 320, 3))

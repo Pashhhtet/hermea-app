@@ -1,9 +1,9 @@
 {
- "version": "1.18.5",
+ "version": "1.18.6",
  "notes": {
-  "ru": "Исправлена ошибка «torch can only be initialized once per process» на Windows. Если нейросеть не загрузилась, логотип агентства и знак Otodom стираются без неё, объявление всё равно обрабатывается, а в журнале видна настоящая причина (например, не хватает Microsoft Visual C++ Redistributable).",
-  "uk": "Виправлено помилку «torch can only be initialized once per process» на Windows. Якщо нейромережа не завантажилась, логотип агентства і знак Otodom стираються без неї, оголошення все одно обробляється, а в журналі видно справжню причину (наприклад, бракує Microsoft Visual C++ Redistributable).",
-  "pl": "Naprawiono błąd „torch can only be initialized once per process” na Windows. Jeśli sieć neuronowa się nie wczyta, logo agencji i znak Otodom są usuwane bez niej, ogłoszenie i tak zostaje przetworzone, a w dzienniku widać prawdziwą przyczynę (np. brak Microsoft Visual C++ Redistributable)."
+  "ru": "Исправлены ошибки «torch.jit has no attribute load» и «No such file or directory … big-lama.pt» на Windows. Фото больше не превращаются в серый прямоугольник, если в объявлении скриншоты. Если нейросеть не загрузилась, объявление всё равно обрабатывается.",
+  "uk": "Виправлено помилки «torch.jit has no attribute load» і «No such file or directory … big-lama.pt» на Windows. Фото більше не перетворюються на сірий прямокутник, якщо в оголошенні скриншоти. Якщо нейромережа не завантажилась, оголошення все одно обробляється.",
+  "pl": "Naprawiono błędy „torch.jit has no attribute load” i „No such file or directory … big-lama.pt” na Windows. Zdjęcia nie zamieniają się już w szary prostokąt, gdy w ogłoszeniu są zrzuty ekranu. Jeśli sieć neuronowa się nie wczyta, ogłoszenie i tak zostaje przetworzone."
  },
  "pip": [
   "pypdf>=4",
@@ -301,7 +301,7 @@
   {
    "path": "hermea_fx.py",
    "src": "program/hermea_fx.py",
-   "sha256": "9c03a1249b5c1889de3ec31e49d9f0b3330f82b76541c952d49abc6676f19b91",
+   "sha256": "28cf6b45d05dd1c782b7a7ae11e988e648eb42b3168707650330aff596128cba",
    "exec": false
   },
   {
@@ -331,7 +331,7 @@
   {
    "path": "logos.py",
    "src": "program/logos.py",
-   "sha256": "a0255faede745e03299277daf66bfd05419cfb26e78e783e836c2011c663500d",
+   "sha256": "e7b9588e199b9b1f3e9c7c51cdc49ef6ede5f5efd787cbce557383144a3691fd",
    "exec": false
   },
   {
@@ -355,7 +355,7 @@
   {
    "path": "torch_once.py",
    "src": "program/torch_once.py",
-   "sha256": "680a92f06e42f4af53b297ecf6e180f8fdcbe461959df88d0bf672423f95a4bd",
+   "sha256": "442d5b9e5ea95eff70f3d1b6c3640bd0c8c9ca9060cdc9539442d39d22722a0e",
    "exec": false
   },
   {
