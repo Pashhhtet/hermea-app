@@ -12,7 +12,7 @@
         opis.txt    черновик описания (на украинском или на языке из «Язык описания»)
 Уже обработанные ссылки пропускаются (список в _program/готово.txt).
 """
-import os, re, sys, time, traceback
+import io, os, re, sys, time, traceback
 from collections import OrderedDict
 
 import app_store
@@ -33,7 +33,7 @@ import quality  # noqa: E402
 from hermea_paths import (DONE, FONT, GOLD, LINKS_NAME, LOGO_PNG, MODEL, PROG, ROOT, SR_MODEL,  # noqa: E402,F401
                           _find, read_text)
 from hermea_texts import NO_FEE_LINE, OPIS_T, TEXT_LANGS, opis, pln  # noqa: E402,F401
-from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, tame_cast, tone,  # noqa: E402,F401
+from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, lift_dark, tame_cast, tone,  # noqa: E402,F401
                        vibrance, watermark_mask, white_balance, _merge_boxes)
 from hermea_tg import (PENDING, TG_CAPTION_MAX, TG_CONF, TG_MAX_PHOTOS, _save_chat, tg_call,  # noqa: E402,F401
                        tg_config, tg_find_chat, tg_pending, tg_pending_add, tg_pending_done, tg_pending_flush,
@@ -173,6 +173,9 @@ def process_photo(img, plan=False, watermark=None, extra_mask=None):
     if not plan:
         # «квадратики» сжатия Otodom на стенах и потолке: чистим до и после цветокоррекции
         img, _ = quality.deblock(img)
+        img, dark = lift_dark(img)               # до чистки цвета: тогда стены выходят белыми, а не бежевыми
+        if dark:
+            tags.append("осветлено")
         img = enhance(img)
         img, flat = quality.deblock(img)
         img = quality.sharpen(img, amount=0.3, radius=0.8, threshold=3)
@@ -266,27 +269,49 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     return out, n
 
 
+def _srgb(im):
+    """Картинка PIL -> обычные цвета sRGB. iPhone снимает в более широком Display P3 и кладёт профиль в файл:
+    без пересчёта цвета выходят блёклыми."""
+    icc = im.info.get("icc_profile")
+    if im.mode not in ("RGB", "CMYK", "L"):
+        im = im.convert("RGB")
+    if icc:
+        try:
+            from PIL import ImageCms
+            src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            if "srgb" not in ImageCms.getProfileDescription(src).lower():
+                return ImageCms.profileToProfile(im, src, ImageCms.createProfile("sRGB"), outputMode="RGB")
+        except Exception as e:              # профиль испорчен или не от этой картинки — читаем как раньше
+            print("  (цветовой профиль фото не прочитался:", e, ")", flush=True)
+    return im.convert("RGB")
+
+
+def _open_photo(path):
+    from PIL import ImageOps
+    with Image.open(path) as src:
+        im = ImageOps.exif_transpose(src)
+        return cv2.cvtColor(np.array(_srgb(im)), cv2.COLOR_RGB2BGR)
+
+
 def read_photo_file(path):
-    """Фото с телефона: JPG/PNG/HEIC, с учётом поворота из EXIF. -> BGR или None."""
+    """Фото с телефона: JPG/PNG/HEIC, с учётом поворота из EXIF и цветового профиля. -> BGR или None."""
     try:                                    # HEIC на Windows: библиотека pillow-heif (ставит установщик)
         import pillow_heif
         pillow_heif.register_heif_opener()
     except Exception:
         pass
     try:
-        from PIL import ImageOps
-        im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-        return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
+        return _open_photo(path)
     except Exception:
         pass
-    if sys.platform == "darwin":            # HEIC с iPhone: переводим в JPG встроенной утилитой macOS
+    if sys.platform == "darwin":            # HEIC с iPhone: переводим встроенной утилитой macOS (в TIFF — без сжатия)
         import subprocess, tempfile
-        tmp = os.path.join(tempfile.gettempdir(), f"hermea_{os.getpid()}_{time.time_ns()}.jpg")
+        tmp = os.path.join(tempfile.gettempdir(), f"hermea_{os.getpid()}_{time.time_ns()}.tiff")
         try:
-            subprocess.run(["sips", "-s", "format", "jpeg", path, "--out", tmp],
+            subprocess.run(["sips", "-s", "format", "tiff", path, "--out", tmp],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
             if os.path.exists(tmp):
-                return cv2.imdecode(np.fromfile(tmp, np.uint8), cv2.IMREAD_COLOR)
+                return _open_photo(tmp)
         except Exception:
             pass
         finally:

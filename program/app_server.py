@@ -81,7 +81,8 @@ LAST_SEEN = time.time()
 START_AT = time.time()
 CLOSED_AT = 0.0           # окно закрыли (страница прислала «пока»)
 TG = {"state": "checking", "key": "tg_checking", "hint_key": "", "bot": "", "detail": ""}
-SETTINGS = {"telegram": True, "theme": "auto", "lang": "ru", "scale": 100, "agent_name": "", "agent_level": 30}
+SETTINGS = {"telegram": True, "theme": "auto", "lang": "ru", "scale": 100, "agent_name": "", "agent_level": 30,
+            "tg_all": False, "tg_files": False}      # в Telegram: все фото или первые 10; файлами без сжатия
 UPLOAD_ROOT = os.path.join(__import__("tempfile").gettempdir(), "hermea_uploads")
 WARM = {"state": "idle"}
 LAN = {"srv": None, "seen": 0.0, "error": "", "busy": False}   # сервер для iPad в Wi‑Fi
@@ -236,6 +237,11 @@ def pending_list():
         return [os.path.basename(i) for i in hermea.tg_pending() if os.path.isdir(i)]
     except Exception:
         return []
+
+
+def tg_how():
+    """Как слать квартиру: все фото или первые 10, альбомом или файлами (настройки)."""
+    return {"every": bool(SETTINGS.get("tg_all")), "files": bool(SETTINGS.get("tg_files"))}
 
 
 def tg_mark_sent(folder):
@@ -418,7 +424,7 @@ def run_job(job):
         token, chat = tg_ready()
         if token and job.telegram and pending_list():
             try:
-                hermea.tg_pending_flush(token, chat, tg_mark_sent)
+                hermea.tg_pending_flush(token, chat, tg_mark_sent, **tg_how())
             except Exception as e:
                 log("pending:", e)
         if job.kind == "local":
@@ -436,7 +442,7 @@ def run_job(job):
             token, chat = tg_ready()
             if token:
                 try:
-                    hermea.tg_send(token, chat, out)
+                    hermea.tg_send(token, chat, out, **tg_how())
                     job.tg = "sent"
                     tg_mark_sent(out)
                 except Exception as e:
@@ -1060,7 +1066,7 @@ def post_telegram(r):
     if not os.path.exists(os.path.join(p, "opis.txt")) or not os.path.isdir(os.path.join(p, "hermea")):
         return _err(400, "no_opis")
     try:
-        hermea.tg_send_now(token, chat, p)
+        hermea.tg_send_now(token, chat, p, **tg_how())
     except Exception as e:
         return 502, {"error": "Telegram: " + str(e)}
     tg_mark_sent(p)
@@ -1072,7 +1078,7 @@ def post_flush(r):
     token, chat = hermea.tg_config()
     if not (token and chat):
         return _err(400, "tg_not_set")
-    hermea.tg_pending_flush(token, chat, tg_mark_sent)
+    hermea.tg_pending_flush(token, chat, tg_mark_sent, **tg_how())
     return 200, {"ok": True, "left": pending_list()}
 
 
@@ -1185,6 +1191,9 @@ def post_settings(r):
     b = r.body
     if "telegram" in b:
         SETTINGS["telegram"] = bool(b["telegram"])
+    for k in ("tg_all", "tg_files"):
+        if k in b:
+            SETTINGS[k] = bool(b[k])
     if b.get("theme") in ("auto", "light", "dark"):
         SETTINGS["theme"] = b["theme"]
     if b.get("lang") in app_i18n.LANGS:

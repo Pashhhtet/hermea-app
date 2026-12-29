@@ -246,6 +246,8 @@ function renderPop() {
   document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeV === (set.theme || "auto"))));
   document.querySelectorAll("#segLang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.langV === LANG)));
   document.querySelectorAll("#segScale button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.scaleV === Math.round(window.ZOOM * 100))));
+  document.querySelectorAll("#segTg button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.tgV === "1") === !!set.tg_all)));
+  $("#tgFiles").checked = !!set.tg_files;
   const u = st.update || {};
   $("#verTitle").textContent = t("version", { v: st.version || "" });
   let line = "";
@@ -291,6 +293,16 @@ $("#segScale").addEventListener("click", (e) => {
   api("/api/settings", { scale: v }).catch(() => {});
   setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
 });
+$("#segTg").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tg-v]");
+  if (b) tgHow({ tg_all: b.dataset.tgV === "1" });
+});
+$("#tgFiles").addEventListener("change", (e) => tgHow({ tg_files: e.target.checked }));
+function tgHow(set) {
+  if (S.st) Object.assign(S.st.settings, set);
+  renderPop();
+  api("/api/settings", set).catch((err) => toast(err.message, true));
+}
 $("#segLang").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-lang-v]");
   if (!b) return;

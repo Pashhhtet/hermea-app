@@ -184,6 +184,77 @@ def tone(lab):
     return lab
 
 
+# ----------------------------------------------------------------------- тёмные снимки
+WHITE_OK = 80.0        # яркость потолка и стен (0..100), при которой комната считается светлой
+MED_OK = 56.0          # и яркость середины снимка: светлое фото с одной тёмной стеной не трогаем
+
+
+def white_level(lab):
+    """Яркость самых светлых ровных поверхностей (потолок, стены), 0..100. По ней видно, что комната
+    недосвечена, а не просто обставлена тёмной мебелью. None — таких мест почти нет (улица, вид из окна)."""
+    h, w = lab.shape[:2]
+    s = 700 / max(h, w)
+    q = cv2.resize(lab, (max(1, int(w * s)), max(1, int(h * s))), interpolation=cv2.INTER_AREA) if s < 1 else lab
+    L, a, b = q[..., 0] / 2.55, q[..., 1] - 128, q[..., 2] - 128
+    g = cv2.GaussianBlur(L, (0, 0), 1.2)
+    mag = cv2.GaussianBlur(np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)), (0, 0), 2.4)
+    sel = (mag < 3.6) & (np.hypot(a, b) < 26) & (b > -4) & (L < 97)       # ровное, бесцветное, не небо и не лампа
+    return float(np.percentile(L[sel], 90)) if sel.mean() > 0.08 else None
+
+
+def dark_need(lab):
+    """Насколько снимок надо вытянуть: 0 — не трогаем, 1 — сильнее всего."""
+    white = white_level(lab)
+    if white is None:
+        return 0.0
+    med = float(np.median(lab[..., 0])) / 2.55
+    k = float(min(np.clip((WHITE_OK - white) / 30, 0, 1), np.clip((MED_OK - med) / 22, 0, 1)))
+    return k if k >= 0.08 else 0.0
+
+
+def _light_gain(L, k):
+    """Во сколько раз поднять свет в каждой точке. Считаем по крупным областям, поэтому края окон без ореолов;
+    окна и лампы не выжигаются, настоящая чернота остаётся чёрной."""
+    h, w = L.shape
+    small = cv2.resize(np.log(L + 0.01).astype(np.float32), (max(1, w // 4), max(1, h // 4)), interpolation=cv2.INTER_AREA)
+    base = cv2.resize(cv2.bilateralFilter(small, 0, 0.4, max(h, w) / 112.0), (w, h), interpolation=cv2.INTER_LINEAR)
+    B = np.clip(np.exp(base) - 0.01, 0.015, 1)
+    gain = 1 + (np.power(B, -0.6 * k) - 1) * np.clip((0.95 - B) / 0.35, 0, 1)
+    return 1 + (np.minimum(gain, 2.8) - 1) * (0.45 + 0.55 * np.sqrt(np.clip(B / 0.10, 0, 1)))
+
+
+def _clean_dark(img, lab, gain):
+    """Шум в тенях чистим до подъёма света и только там, где он поднимется: рисунок дерева и ткани остаётся."""
+    L = lab[..., 0]
+    hp = np.abs(L - cv2.GaussianBlur(L, (0, 0), 1.2))
+    g = cv2.GaussianBlur(L, (0, 0), 2.0)
+    mag = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+    v = hp[(gain > 1.25) & (L > 8) & (mag < np.percentile(mag[::3, ::3], 45))]
+    noise = 2.0 * float(np.median(v)) if v.size > 4000 else 0.0
+    h = float(np.clip(noise * 2.2, 2.0, 7.0))
+    soft = cv2.fastNlMeansDenoisingColored(np.clip(img, 0, 255).astype(np.uint8), None, h, h * 1.6, 5, 13)
+    w = np.clip((cv2.GaussianBlur(gain.astype(np.float32), (0, 0), 3) - 1.12) / 0.5, 0, 1)[..., None] * 0.85
+    return img * (1 - w) + soft.astype(np.float32) * w
+
+
+def lift_dark(img):
+    """Недосвеченная комната -> светлая. Остальные снимки возвращаются как есть. -> (фото, сила 0..1)"""
+    lab = quality.lab_f(img)
+    k = dark_need(lab)
+    if not k:
+        return img, 0.0
+    gain = _light_gain(lab[..., 0] / 255.0, k)
+    lab = quality.lab_f(_clean_dark(img, lab, gain))
+    L = lab[..., 0] / 255.0
+    up, knee = L * gain, 0.88                 # у самого белого прибавка плавно сходит на нет: снег и занавески не выбеливаются
+    up = np.where(up > knee, knee + (1 - knee) * (1 - np.exp(-(up - knee) / (1 - knee))), up)
+    lab[..., 0] = np.maximum(up, L) * 255.0
+    sat = np.where(gain > 1.001, np.clip(gain, 1, 2.2) ** 0.4 * 0.98, 1.0)       # вместе со светом возвращается и цвет
+    lab[..., 1] = (lab[..., 1] - 128) * sat + 128
+    lab[..., 2] = (lab[..., 2] - 128) * sat + 128
+    return quality.bgr_f(lab), k
+
+
 def vibrance(img, amt=0.12):
     """Мягкая насыщенность: бледные цвета чуть живее, яркие не трогаем. float BGR -> float BGR."""
     hsv = cv2.cvtColor(np.clip(img.astype(np.float32) / 255.0, 0, 1), cv2.COLOR_BGR2HSV)
@@ -224,19 +295,57 @@ def is_floor_plan(img):
     return counts.max() / counts.sum() > 0.7
 
 # ======================================================================= logo
+INK = (29, 42, 46)          # тёмный фирменный цвет: им заменяем белое в знаке, когда фон светлый
+LOGO_WHITE_OK = 2.0         # белый знак с таким контрастом к фону ещё читается — оставляем белый
+LOGO_DARK_OK = 3.0          # тёмный ставим, только если он хорошо виден целиком
+
+
+def _lum(rgb):
+    """Яркость 0..1, как её считают для контраста текста."""
+    x = np.asarray(rgb, np.float32) / 255.0
+    x = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+    return x[..., 0] * 0.2126 + x[..., 1] * 0.7152 + x[..., 2] * 0.0722
+
+
+def dark_logo(lg):
+    """Тот же знак для светлого фона: белое -> тёмное, золото остаётся."""
+    a = np.array(lg.convert("RGBA")).astype(np.float32)
+    rgb = a[..., :3]
+    gold = np.clip((rgb.max(-1) - rgb.min(-1) - 20) / 40, 0, 1)[..., None]
+    a[..., :3] = rgb * gold + np.array(INK, np.float32) * (1 - gold)
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def _need_dark(spot, lg):
+    """Белый знак сливается с этим местом фото, а тёмный виден весь? Смотрим только под буквами, по худшим местам:
+    на пёстром фоне (подушка, ножка стула) часть тёмных букв пропала бы, там остаётся белый с тенью."""
+    a = np.array(lg)
+    on = a[..., 3] > 127
+    if not on.any():
+        return False
+    ink = float(np.median(_lum(a[on][:, :3])))
+    if ink < 0.5:                             # свой логотип, и он уже тёмный
+        return False
+    back = _lum(cv2.GaussianBlur(np.asarray(spot, np.uint8), (0, 0), 2.0))[on]
+    light = float(np.percentile((ink + 0.05) / (back + 0.05), 25))
+    dark = float(np.percentile((back + 0.05) / (float(_lum(INK)) + 0.05), 10))
+    return light < LOGO_WHITE_OK and dark >= LOGO_DARK_OK
+
+
 def add_logo(img_bgr):
     im = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
     W, H = im.size
     s = min(W, H)
     margin = int(s * 0.035)
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer, dark = Image.new("RGBA", (W, H), (0, 0, 0, 0)), False
     if os.path.exists(LOGO_PNG):
         lg = Image.open(LOGO_PNG).convert("RGBA")
         lh = int(s * 0.16)
         lg = lg.resize((int(lg.width * lh / lg.height), lh), Image.LANCZOS)
         blk_w, blk_h = lg.size
         bx, by = W - margin - blk_w, H - margin - blk_h
-        layer.paste(lg, (bx, by), lg)
+        dark = _need_dark(im.convert("RGB").crop((bx, by, bx + blk_w, by + blk_h)), lg)
+        layer.paste(dark_logo(lg) if dark else lg, (bx, by), lg)
     else:
         fh = ImageFont.truetype(FONT, int(s * 0.085))
         ft = ImageFont.truetype(FONT, int(s * 0.034))
@@ -254,8 +363,9 @@ def add_logo(img_bgr):
         for c, cw in zip(word, widths):
             d.text((x - ft.getbbox(c)[0], by + hh + gap - tb[1]), c, font=ft, fill=GOLD + (255,))
             x += cw + spacing
-    # без тёмного пятна за знаком: только тонкая тень по контуру букв, чтобы знак читался на белом
+    # без пятна за знаком: только тонкая тень по контуру букв (у тёмного знака — светлая)
     glow = layer.split()[3].filter(ImageFilter.GaussianBlur(max(2, s // 500)))
-    g = Image.new("RGBA", (W, H), (0, 0, 0, 255)); g.putalpha(glow.point(lambda v: int(v * 0.6)))
+    g = Image.new("RGBA", (W, H), (255, 255, 255, 255) if dark else (0, 0, 0, 255))
+    g.putalpha(glow.point(lambda v: int(v * (0.35 if dark else 0.6))))
     im = Image.alpha_composite(Image.alpha_composite(im, g), layer)
     return cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)

@@ -6,6 +6,7 @@ import threading
 import time
 from collections import OrderedDict
 
+import app_store
 from hermea_paths import PROG, _find, read_text
 
 # ======================================================================= Telegram
@@ -161,30 +162,71 @@ def tg_setup():
     return token, tg_config()[1] or str(cid)
 
 
-TG_MAX_PHOTOS = 10      # в Telegram уходит не больше 10 фото (одним альбомом)
+TG_MAX_PHOTOS = 10      # больше 10 фото Telegram в один альбом не берёт
 TG_CAPTION_MAX = 1024   # лимит подписи Telegram
 
 
-def tg_send(token, chat, folder):
-    chat = tg_config()[1] or chat
-    ready = os.path.join(folder, "hermea")
-    photos = sorted((p for p in os.listdir(ready) if p.lower().endswith(".jpg")),
-                    key=lambda f: int(re.sub(r"\D", "", f) or 0))[:TG_MAX_PHOTOS]
-    text = open(os.path.join(folder, "opis.txt"), encoding="utf-8").read().split("\n---\n")[0].strip()
-    caption = text if len(text) <= TG_CAPTION_MAX else None
-    if len(photos) == 1:
+def _albums(photos):
+    """Фото по альбомам. Чтобы последний не остался из одного фото, предыдущий отдаёт ему своё последнее."""
+    out = [photos[i:i + TG_MAX_PHOTOS] for i in range(0, len(photos), TG_MAX_PHOTOS)]
+    if len(out) > 1 and len(out[-1]) == 1:
+        out[-1].insert(0, out[-2].pop())
+    return out
+
+
+def _send_album(token, chat, ready, names, caption, files):
+    """Один альбом; files — файлами без сжатия."""
+    kind = "document" if files else "photo"
+    data = [(p, open(os.path.join(ready, p), "rb").read()) for p in names]
+    if len(names) == 1:
         fields = {"chat_id": chat}
         if caption:
             fields["caption"] = caption
-        tg_call(token, "sendPhoto", fields, {"photo": (photos[0], open(os.path.join(ready, photos[0]), "rb").read())})
-    elif photos:
-        media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(photos))]
-        if caption:
-            media[0]["caption"] = caption
-        files = {f"f{i}": (p, open(os.path.join(ready, p), "rb").read()) for i, p in enumerate(photos)}
-        tg_call(token, "sendMediaGroup", {"chat_id": chat, "media": json.dumps(media, ensure_ascii=False)}, files)
-    if not caption:   # описание длиннее лимита подписи — отдельным сообщением
-        tg_call(token, "sendMessage", {"chat_id": chat, "text": text})
+        return tg_call(token, "sendDocument" if files else "sendPhoto", fields, {kind: data[0]})
+    media = [{"type": kind, "media": f"attach://f{i}"} for i in range(len(names))]
+    if caption:
+        media[0]["caption"] = caption
+    return tg_call(token, "sendMediaGroup", {"chat_id": chat, "media": json.dumps(media, ensure_ascii=False)},
+                   {f"f{i}": d for i, d in enumerate(data)})
+
+
+def tg_send(token, chat, folder, every=False, files=False):
+    """Квартира в чат: описание и фото. every — все фото (несколько альбомов), иначе первые 10; files — без сжатия.
+    Оборвалось посередине — следующая отправка продолжит с того же места: что ушло, второй раз не шлём."""
+    chat = tg_config()[1] or chat
+    ready = os.path.join(folder, "hermea")
+    photos = sorted((p for p in os.listdir(ready) if p.lower().endswith(".jpg")),
+                    key=lambda f: int(re.sub(r"\D", "", f) or 0))
+    albums = _albums(photos if every else photos[:TG_MAX_PHOTOS])
+    text = open(os.path.join(folder, "opis.txt"), encoding="utf-8").read().split("\n---\n")[0].strip()
+    # описание — подпись к первому альбому; длинное (или когда шлём файлами) — отдельным сообщением
+    caption = text if len(text) <= TG_CAPTION_MAX and albums and not files else None
+    steps = [lambda a=a, c=(caption if i == 0 else None): _send_album(token, chat, ready, a, c, files)
+             for i, a in enumerate(albums)]
+    if text and not caption:
+        steps.insert(0 if files else len(steps),
+                     lambda: tg_call(token, "sendMessage", {"chat_id": chat, "text": text}))
+    meta = os.path.join(folder, ".hermea.json")
+    sign = f"{chat}|{len(photos)}|{int(every)}|{int(files)}"
+
+    def mark(sent):
+        """Сколько частей уже ушло — в пометках квартиры; отправили всё — запись убираем."""
+        m = app_store.load_json(meta, dict, lambda d: isinstance(d, dict))
+        m.pop("telegram_part", None)
+        if sent:
+            m["telegram_part"] = {"sign": sign, "sent": sent}
+        app_store.save_json(meta, m, indent=1)
+
+    was = app_store.load_json(meta, dict, lambda d: isinstance(d, dict)).get("telegram_part") or {}
+    start = int(was.get("sent") or 0) if was.get("sign") == sign else 0
+    for n, step in enumerate(steps):
+        if n < start:
+            continue
+        step()
+        if n + 1 < len(steps):
+            mark(n + 1)
+    if was or len(steps) > 1:
+        mark(0)
 
 
 # ---------------------------------------------------------------- очередь неотправленного
@@ -230,17 +272,17 @@ def tg_pending_has(folder):
     return any(_same(i, folder) for i in tg_pending())
 
 
-def tg_send_now(token, chat, folder):
+def tg_send_now(token, chat, folder, **how):
     """Кнопка в карточке квартиры. Если эту же квартиру как раз дослала очередь — второй раз не шлём."""
     queued = tg_pending_has(folder)
     with _SEND:
         if queued and not tg_pending_has(folder):
             return
-        tg_send(token, chat, folder)
+        tg_send(token, chat, folder, **how)
         tg_pending_done(folder)
 
 
-def tg_pending_flush(token, chat, on_sent=None):
+def tg_pending_flush(token, chat, on_sent=None, **how):
     """Досылает квартиры, которые не ушли в Telegram из-за обрыва связи. on_sent(папка) — после каждой."""
     with _SEND:
         with _QUEUE:
@@ -251,7 +293,7 @@ def tg_pending_flush(token, chat, on_sent=None):
         print(f"Telegram: досылаю {len(items)} квартир(ы), которые не ушли в прошлый раз...")
         for folder in items:
             try:
-                tg_send(token, chat, folder)
+                tg_send(token, chat, folder, **how)
             except Exception as e:
                 print(f"  ✗ {os.path.basename(folder)}: {e}")
                 continue
