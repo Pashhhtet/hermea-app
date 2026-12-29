@@ -16,6 +16,7 @@ import threading
 import time
 
 BROKEN = []                  # [{"file": "app_clients.json", "copy": "app_clients.broken-…json", "error": "…"}]
+_ASIDE = {}                  # путь -> (время, размер) испорченного файла, копию которого уже сделали
 _LOCK = threading.Lock()
 
 
@@ -42,6 +43,14 @@ def load_json(path, default, valid=None):
 
 
 def _set_aside(path, err):
+    # окно спрашивает данные каждые 3 секунды: у того же испорченного файла вторая копия не нужна
+    try:
+        st = os.stat(path)
+        mark = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        mark = None
+    if mark and _ASIDE.get(path) == mark:
+        return
     base, ext = os.path.splitext(path)
     stamp, n = time.strftime("%Y%m%d-%H%M%S"), 1
     copy = f"{base}.broken-{stamp}{ext or '.json'}"
@@ -50,6 +59,7 @@ def _set_aside(path, err):
         copy = f"{base}.broken-{stamp}-{n}{ext or '.json'}"
     try:
         shutil.copy2(path, copy)
+        _ASIDE[path] = mark
     except Exception as e:
         _log("не смог отложить испорченный файл", path, e)
         copy = ""

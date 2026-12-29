@@ -8,6 +8,7 @@
 import datetime as dt
 import io
 import os
+import re
 
 PROG = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(PROG, "templates", "umowa_wspolpracy.pdf")
@@ -32,7 +33,22 @@ F = {
 # приложение №1: таблица просмотренных объектов
 ROW_TOP, ROW_H = 293.6, 27.4
 COLS = {"date": (57, 113), "addr": (114, 347), "rooms": (348, 390), "rent": (391, 489)}
-MAX_ROWS = 7
+MAX_ROWS = 7                     # строк в таблице бланка; остальные просмотры идут на таких же листах дальше
+SHEET = 3                        # страница бланка с приложением №1
+WIDE = {"park_ua": 278, "park_pl": 544}      # справа от черты пусто: длинный ответ не мельчим, а пишем дальше
+
+PARKING = {"yes": ("так", "tak"), "no": ("ні", "nie"), "any": ("не важливо", "bez znaczenia")}
+# тип жилья: карточку заполняют на любом языке, а в договоре одна колонка украинская, другая польская
+_TYPES = (
+    ("квартира", "mieszkanie", "квартиру квартиры квартири mieszkania"),
+    ("кавалерка", "kawalerka", "кавалерку кавалерки kawalerkę kawalerki студия студія студию студію studio"),
+    ("апартаменти", "apartament", "апартаменты апартамент apartamenty"),
+    ("будинок", "dom", "дом"),
+    ("кімната", "pokój", "комната комнату кімнату pokoj"),
+    ("або", "lub", "или albo"),
+    ("і", "i", "и та й oraz"),
+)
+TYPE_WORDS = {w: (ua, pl) for ua, pl, more in _TYPES for w in [ua, pl] + more.split()}
 
 
 class ContractError(Exception):
@@ -62,6 +78,19 @@ def _money(v):
     return s
 
 
+def housing(text, col):
+    """Тип жилья на языке колонки: col 0 — украинская, 1 — польская. Есть незнакомое слово — текст как в карточке."""
+    text, out = str(text or "").strip(), []
+    for w in re.split(r"(\W+)", text):
+        if w[:1].isalpha():
+            if w.lower() not in TYPE_WORDS:
+                return text
+            t = TYPE_WORDS[w.lower()][col]
+            w = t[:1].upper() + t[1:] if w[:1].isupper() else t
+        out.append(w)
+    return "".join(out)
+
+
 def fields_for(c, today=None):
     """Карточка клиента -> текст для каждого поля договора."""
     today = today or dt.date.today()
@@ -69,13 +98,12 @@ def fields_for(c, today=None):
     pct = str(c.get("commission") or (100 if (c.get("package") or "").upper() == "COMFORT" else 70))
     ident = " ".join(x for x in [c.get("id_doc") or ""] if x)
     park = c.get("parking") or ""
-    park_ua = {"yes": "так", "no": "ні", "": ""}.get(park, park)
-    park_pl = {"yes": "tak", "no": "nie", "": ""}.get(park, park)
+    park_ua, park_pl = PARKING.get(park, (park, park))
     return {
         "date_ua": date, "date_pl": date,
         "name_ua": c.get("name", ""), "addr_ua": c.get("address", ""), "id_ua": ident,
         "name_pl": c.get("name", ""), "addr_pl": c.get("address", ""), "id_pl": ident,
-        "type_ua": c.get("type", ""), "type_pl": c.get("type", ""),
+        "type_ua": housing(c.get("type"), 0), "type_pl": housing(c.get("type"), 1),
         "loc_ua": c.get("location", ""), "loc_pl": c.get("location", ""),
         "area_ua": str(c.get("area") or ""), "area_pl": str(c.get("area") or ""),
         "park_ua": park_ua, "park_pl": park_pl,
@@ -95,11 +123,13 @@ def _fit(canvas, text, x0, x1, size, minsize=5.5):
     return s
 
 
-def _draw(canvas, text, x0, x1, y_line, size=9.0, center=False):
+def _draw(canvas, text, x0, x1, y_line, size=9.0, center=False, wide=None):
     from reportlab.pdfbase.pdfmetrics import stringWidth
     text = str(text or "").strip()
     if not text:
         return
+    if wide and stringWidth(text, "HermeaSans", size) > x1 - x0:
+        x1, center = wide, False
     s = _fit(canvas, text, x0, x1, size)
     w = stringWidth(text, "HermeaSans", s)
     x = x0 + max(0, (x1 - x0 - w) / 2) if center else x0 + 1
@@ -107,8 +137,20 @@ def _draw(canvas, text, x0, x1, y_line, size=9.0, center=False):
     canvas.drawString(x, PAGE_H - y_line + 2.2, text)
 
 
+def _reprint(canvas, text, x, y, w, size=9.0):
+    """Заменить напечатанное на бланке число: закрыть белым и написать своё (x — середина, y — строка сверху)."""
+    canvas.saveState()
+    canvas.setFillColorRGB(1, 1, 1)
+    canvas.rect(x - w / 2, PAGE_H - y - 2.4, w, 11, stroke=0, fill=1)
+    canvas.setFillColorRGB(0, 0, 0)
+    canvas.setFont("HermeaSans", size)
+    canvas.drawCentredString(x, PAGE_H - y, str(text))
+    canvas.restoreState()
+
+
 def build(client, out_path, today=None):
-    """Заполняет договор и пишет PDF в out_path."""
+    """Заполняет договор и пишет PDF в out_path. Просмотров больше, чем строк в бланке, — приложение №1
+    повторяется: на каждом листе следующие строки и место для подписи."""
     if not available():
         raise ContractError("no_template")
     try:
@@ -129,16 +171,26 @@ def build(client, out_path, today=None):
         cut = addr.rfind(" ", 0, 30)
         cut = cut if cut > 10 else 30
         vals["a_addr"], vals["a_addr2"] = addr[:cut], addr[cut:].strip()
-    overlays = []
-    for pi in range(n):
+    viewed = client.get("viewed") or []
+    parts = [viewed[i:i + MAX_ROWS] for i in range(0, len(viewed), MAX_ROWS)] or [[]]
+
+    def overlay(pi, k=0):
+        """Слой с текстом для страницы бланка pi; k — номер листа приложения (0 — первый)."""
         buf = io.BytesIO()
         cv = rl_canvas.Canvas(buf, pagesize=(594.96, PAGE_H))
         cv.setFillColorRGB(0.05, 0.12, 0.35)            # тёмно-синий «как ручкой»
         for key, (p, x0, x1, y) in F.items():
             if p == pi:
-                _draw(cv, vals.get(key, ""), x0, x1, y, center=key.startswith(("pct", "a_pct", "area", "park")))
-        if pi == 3:
-            for i, o in enumerate((client.get("viewed") or [])[:MAX_ROWS]):
+                _draw(cv, vals.get(key, ""), x0, x1, y, center=key.startswith(("pct", "a_pct", "area", "park")),
+                      wide=WIDE.get(key))
+        if pi == SHEET:
+            if len(parts) > 1:
+                _draw(cv, f"arkusz {k + 1} z {len(parts)}", 57, 547, 58, size=8, center=True)
+            if k:                            # на бланке напечатаны строки 1–7 и страница 4
+                for i in range(MAX_ROWS):
+                    _reprint(cv, k * MAX_ROWS + i + 1, 39.4, ROW_TOP + ROW_H * i + 11.4, 24)
+                _reprint(cv, SHEET + 1 + k, 297.8, 805, 14)
+            for i, o in enumerate(parts[k]):
                 y = ROW_TOP + ROW_H * (i + 1) - 9
                 rent = _money(o.get("rent")) + (f" + {_money(o.get('admin'))}" if o.get("admin") else "")
                 for col, txt in (("date", o.get("date", "")), ("addr", o.get("address", "")),
@@ -146,10 +198,16 @@ def build(client, out_path, today=None):
                     x0, x1 = COLS[col]
                     _draw(cv, txt, x0 + 2, x1 - 2, y, size=8.5, center=col != "addr")
         cv.save()
-        overlays.append(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
+        return PdfReader(io.BytesIO(buf.getvalue())).pages[0]
+
     w = PdfWriter(clone_from=TEMPLATE)          # страницы сначала в «писателе», потом накладываем (pypdf 7)
-    for pi, page in enumerate(w.pages):
-        page.merge_page(overlays[pi])
+    layers = [(pi, 0) for pi in range(n)]
+    if n > SHEET:
+        for k in range(1, len(parts)):          # бланк читаем заново: иначе листы делят одно содержимое
+            w.insert_page(PdfReader(TEMPLATE).pages[SHEET], SHEET + k)
+            layers.insert(SHEET + k, (SHEET, k))
+    for page, (pi, k) in zip(w.pages, layers):
+        page.merge_page(overlay(pi, k))
     tmp = out_path + ".tmp"
     with open(tmp, "wb") as f:
         w.write(f)

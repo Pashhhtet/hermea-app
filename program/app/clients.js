@@ -20,7 +20,7 @@ ru: {
   v_date: "Дата", v_address: "Адрес", v_rooms: "Комн.", v_rent: "Аренда", v_admin: "Czynsz", v_link: "Ссылка", v_add: "Добавить просмотр",
   v_none: "Пока нет просмотров. Каждый добавленный просмотр засчитывается в СВК как проведённый показ и попадает в приложение к договору.",
   contract_btn: "Сформировать договор (PDF)", contract_done: "Договор готов: {f}", contract_need: "Для договора заполните: {f}",
-  delete: "Удалить клиента", delete_confirm: "Удалить карточку клиента {n}? Это нельзя отменить.", saved: "Сохранено", saving: "Сохраняю…",
+  delete: "Удалить клиента", delete_confirm: "Удалить карточку клиента {n}? Это нельзя отменить.", saved: "Сохранено", saving: "Сохраняю…", c_limit: "Больше {n} знаков сюда не помещается",
   svk_added: "В СВК: {w}", svk_w: { direct: "+1 лид", agents: "+1 лид", duty: "+1 лид", shows: "+1 показ", coop: "+1 договор", lost: "+1 отказ", main: "+1 основной договор" },
   msg_lang: "Язык сообщения", msg_copy: "Копировать", msg_copied: "Сообщение скопировано", msg_missing: "Не заполнено: {n}. В тексте стоит «___».",
   msg_fields: "Данные для этого сообщения", msg_calc_hint: "Суммы берутся из калькулятора этого клиента.",
@@ -59,7 +59,7 @@ uk: {
   v_date: "Дата", v_address: "Адреса", v_rooms: "Кімн.", v_rent: "Оренда", v_admin: "Czynsz", v_link: "Посилання", v_add: "Додати перегляд",
   v_none: "Поки немає переглядів. Кожен доданий перегляд зараховується в СВК як проведений показ і потрапляє в додаток до договору.",
   contract_btn: "Сформувати договір (PDF)", contract_done: "Договір готовий: {f}", contract_need: "Для договору заповніть: {f}",
-  delete: "Видалити клієнта", delete_confirm: "Видалити картку клієнта {n}? Це не можна скасувати.", saved: "Збережено", saving: "Зберігаю…",
+  delete: "Видалити клієнта", delete_confirm: "Видалити картку клієнта {n}? Це не можна скасувати.", saved: "Збережено", saving: "Зберігаю…", c_limit: "Більше {n} знаків сюди не вміщується",
   svk_added: "У СВК: {w}", svk_w: { direct: "+1 лід", agents: "+1 лід", duty: "+1 лід", shows: "+1 показ", coop: "+1 договір", lost: "+1 відмова", main: "+1 основний договір" },
   msg_lang: "Мова повідомлення", msg_copy: "Копіювати", msg_copied: "Повідомлення скопійовано", msg_missing: "Не заповнено: {n}. У тексті стоїть «___».",
   msg_fields: "Дані для цього повідомлення", msg_calc_hint: "Суми беруться з калькулятора цього клієнта.",
@@ -98,7 +98,7 @@ pl: {
   v_date: "Data", v_address: "Adres", v_rooms: "Pok.", v_rent: "Najem", v_admin: "Czynsz", v_link: "Link", v_add: "Dodaj prezentację",
   v_none: "Brak prezentacji. Każda dodana prezentacja liczy się w raporcie i trafia do załącznika umowy.",
   contract_btn: "Utwórz umowę (PDF)", contract_done: "Umowa gotowa: {f}", contract_need: "Do umowy uzupełnij: {f}",
-  delete: "Usuń klienta", delete_confirm: "Usunąć kartę klienta {n}? Tego nie można cofnąć.", saved: "Zapisano", saving: "Zapisuję…",
+  delete: "Usuń klienta", delete_confirm: "Usunąć kartę klienta {n}? Tego nie można cofnąć.", saved: "Zapisano", saving: "Zapisuję…", c_limit: "Więcej niż {n} znaków się tu nie zmieści",
   svk_added: "W raporcie: {w}", svk_w: { direct: "+1 lead", agents: "+1 lead", duty: "+1 lead", shows: "+1 prezentacja", coop: "+1 umowa", lost: "+1 odmowa", main: "+1 umowa najmu" },
   msg_lang: "Język wiadomości", msg_copy: "Kopiuj", msg_copied: "Wiadomość skopiowana", msg_missing: "Brakuje: {n}. W tekście jest „___”.",
   msg_fields: "Dane do tej wiadomości", msg_calc_hint: "Kwoty pochodzą z kalkulatora tego klienta.",
@@ -280,6 +280,8 @@ function svkToast(list) {
 }
 
 // ================================================================ карточка
+const F_LONG = ["must", "not_considered", "extra", "notes", "lost_reason"];
+const F_MAX = (f) => (F_LONG.includes(f) ? 5000 : 400);        // как в app_clients.py: лишнее не вписать, а не потерять при записи
 function inp(f, label, opts) {
   opts = opts || {};
   const c = CLS.c || {}, v = c[f] == null ? "" : c[f];
@@ -287,14 +289,14 @@ function inp(f, label, opts) {
     return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><div class="seg seg-sm" data-seg="${f}">${opts.seg.map(([val, txt]) =>
       `<button type="button" data-v="${val}" aria-pressed="${String(v) === String(val)}">${esc(txt)}</button>`).join("")}</div></label>`;
   }
-  if (opts.area) return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><textarea data-f="${f}" rows="2">${esc(v)}</textarea></label>`;
+  if (opts.area) return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><textarea data-f="${f}" rows="2" maxlength="${F_MAX(f)}">${esc(v)}</textarea></label>`;
   if (opts.list) {        // выпадающий список подсказок, но вписать можно что угодно
     const items = (L[LANG] || L.ru)["l_" + f] || [];
-    return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><input data-f="${f}" list="dl-${f}" value="${esc(v)}"
+    return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><input data-f="${f}" list="dl-${f}" maxlength="${F_MAX(f)}" value="${esc(v)}"
       placeholder="${esc(t("f_pick"))}" autocomplete="off" class="has-list"${opts.multi ? " data-multi=\"1\"" : ""}>
       <datalist id="dl-${f}">${items.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist></label>`;
   }
-  return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><input data-f="${f}" type="${opts.type || "text"}" value="${esc(v)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} autocomplete="off"></label>`;
+  return `<label class="fld ${opts.cls || ""}"><span>${esc(label)}</span><input data-f="${f}" type="${opts.type || "text"}" maxlength="${F_MAX(f)}" value="${esc(v)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} autocomplete="off"></label>`;
 }
 function drawMain(first) {
   const m = $("#clMain");
@@ -393,6 +395,7 @@ function drawCard(body) {
         else el.value = prev;
       }
       el.dataset.prev = el.value;
+      if (el.type !== "number" && el.value.length >= el.maxLength) toast(t("c_limit", { n: zl(el.maxLength) }), true);
       setField(el.dataset.f, el.value);
     });
   });
@@ -473,12 +476,12 @@ function drawViewed() {
   const today = new Date().toLocaleDateString("pl-PL");
   box.innerHTML = `${rows ? `<table class="cl-vt"><thead><tr><th>№</th><th>${t("v_date")}</th><th>${t("v_address")}</th><th>${t("v_rooms")}</th><th>${t("v_rent")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="hint">${t("v_none")}</p>`}
     <form class="cl-vadd" id="clVAdd" autocomplete="off">
-      <input name="date" value="${esc(today)}" aria-label="${esc(t("v_date"))}" style="width:110px">
-      <input name="address" placeholder="${esc(t("v_address"))}" required style="flex:2 1 220px">
-      <input name="rooms" placeholder="${esc(t("v_rooms"))}" style="width:70px">
+      <input name="date" maxlength="20" value="${esc(today)}" aria-label="${esc(t("v_date"))}" style="width:110px">
+      <input name="address" maxlength="160" placeholder="${esc(t("v_address"))}" required style="flex:2 1 220px">
+      <input name="rooms" maxlength="4" placeholder="${esc(t("v_rooms"))}" style="width:70px">
       <input name="rent" placeholder="${esc(t("v_rent"))}" type="number" style="width:100px">
       <input name="admin" placeholder="${esc(t("v_admin"))}" type="number" style="width:100px">
-      <input name="link" placeholder="${esc(t("v_link"))}" style="flex:1 1 180px">
+      <input name="link" maxlength="1000" placeholder="${esc(t("v_link"))}" style="flex:1 1 180px">
       <button class="btn-primary sm" type="submit">${t("v_add")}</button></form>`;
   $("#clVAdd").onsubmit = async (e) => {
     e.preventDefault();
@@ -711,9 +714,9 @@ function drawMarket(first) {
       ${["1", "2", "3"].map((k, i) => `<div class="sv-stat rise" style="--i:${i + 1}"><dt>${t("mk_r" + k)}</dt><dd>${c.rooms[k] ? zl(c.rooms[k]) + "<small>zł</small>" : "—"}</dd></div>`).join("")}
     </div>
     <div class="sv-table-wrap rise" style="--i:4"><table class="sv-table mk-table"><thead><tr>
-      <th class="rl" data-sort="name">${t("mk_district")}</th><th data-sort="n">${t("mk_n")}</th><th data-sort="median">${t("mk_median")}</th>
+      <th class="rl" data-sort="name">${t("mk_district")}</th><th data-sort="total">${t("mk_n")}</th><th data-sort="median">${t("mk_median")}</th>
       <th data-sort="m2">zł/м²</th><th>1</th><th>2</th><th>3</th><th data-sort="w">${t("mk_week")}</th><th data-sort="m">${t("mk_month")}</th><th>${t("mk_trend")}</th></tr></thead>
-      <tbody>${rows.map((x) => `<tr><td class="rl">${esc(x.name)}</td><td>${x.n || 0}</td><td class="fact">${zl(x.median)}</td><td class="fact">${x.m2 || "—"}</td>
+      <tbody>${rows.map((x) => `<tr><td class="rl">${esc(x.name)}</td><td>${zl(x.total || x.n)}</td><td class="fact">${zl(x.median)}</td><td class="fact">${x.m2 || "—"}</td>
         <td>${r(x, "1")}</td><td>${r(x, "2")}</td><td>${r(x, "3")}</td><td>${pctHtml(x.w)}</td><td>${pctHtml(x.m)}</td>
         <td>${spark(x.hist) || `<small class="hint">${t("mk_wait")}</small>`}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("#mkGo").onclick = refreshMarket;

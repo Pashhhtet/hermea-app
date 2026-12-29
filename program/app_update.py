@@ -147,23 +147,52 @@ def _rollback(done, backup, log):
     log("обновление отменено, файлы возвращены:", len(done))
 
 
+class BadFile(RuntimeError):
+    """Скачанный файл не совпал с контрольной суммой из списка."""
+
+
+RETRY_PAUSE = 5          # сек.: версия вышла только что, GitHub ещё отдаёт часть старых файлов
+
+
+def _manifest(c):
+    """Свежий список файлов: с последней проверки (раз в 6 часов) могла выйти ещё одна версия."""
+    try:
+        _MANIFEST["m"] = json.loads(_get(_raw(c, "manifest.json")))
+    except Exception:
+        if not _MANIFEST["m"]:
+            raise
+    return _MANIFEST["m"]
+
+
+def _download(c, m):
+    """Скачать изменившиеся файлы и сверить каждый с контрольной суммой. -> [(запись, куда, данные)]"""
+    new = []
+    for f in m.get("files") or []:
+        if sys.platform != "darwin" and (f["path"].startswith("../Hermea.app/") or f["path"].endswith(".command")):
+            continue                           # Mac-обёртка на Windows не нужна
+        dst = _target(f["path"])
+        if os.path.exists(dst) and _sha(open(dst, "rb").read()) == f["sha256"]:
+            continue
+        data = _get(_raw(c, f["src"]))
+        if _sha(data) != f["sha256"]:
+            raise BadFile("sha256: " + f["path"])
+        new.append((f, dst, data))
+    return new
+
+
 def apply(log=print):
     """Скачивает и ставит обновление. Возвращает новую версию; перезапуск делает вызывающий."""
     c = conf()
-    m = _MANIFEST["m"] or json.loads(_get(_raw(c, "manifest.json")))
     STATE.update(state="installing", error="")
     try:
-        new = []
-        for f in m.get("files") or []:
-            if sys.platform != "darwin" and (f["path"].startswith("../Hermea.app/") or f["path"].endswith(".command")):
-                continue                           # Mac-обёртка на Windows не нужна
-            dst = _target(f["path"])
-            if os.path.exists(dst) and _sha(open(dst, "rb").read()) == f["sha256"]:
-                continue
-            data = _get(_raw(c, f["src"]))
-            if _sha(data) != f["sha256"]:
-                raise RuntimeError("sha256: " + f["path"])
-            new.append((f, dst, data))
+        m = _manifest(c)
+        try:
+            new = _download(c, m)
+        except BadFile as e:
+            log("обновление:", e, "— беру список файлов заново")
+            time.sleep(RETRY_PAUSE)
+            m = _manifest(c)
+            new = _download(c, m)
         backup = os.path.join(PROG, "_backup", f"{local_version()}_{time.strftime('%Y%m%d-%H%M%S')}")
         for f, dst, data in new:                      # сначала копии старых файлов
             if os.path.exists(dst):

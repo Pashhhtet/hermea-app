@@ -32,7 +32,7 @@ ru: {
   w_days: "{n} дн. на сайте", w_old: "объявлению {n} мес., выставлено снова", w_drop: "цену снизили на {n} zł", w_relisted: "перевыставлено",
   w_pushed: "платит за поднятие", w_promoted: "платная реклама", w_above: "дороже рынка на {n}%", w_photos: "всего {n} фото",
   w_agency: "у агентств: {n}", w_agency_maybe: "похоже, у агентств: {n}", ag_maybe: "Похоже, эта квартира есть у агентств: та же улица, этаж и площадь, но фото другие. Сверь по ссылке", ag_title: "Агентства", ag_yes: "С агентствами работает: эта квартира уже есть у агентств", ag_no: "Агентства не хочет: пишет «без посредников»",
-  ag_pos: "Пишет, что агенты приветствуются", ag_none: "У агентств эту квартиру не нашли (Otodom и OLX)", ag_unk: "У агентств ещё не искали",
+  ag_pos: "Пишет, что агенты приветствуются", ag_none: "У агентств эту квартиру не нашли ({s})", ag_unk: "У агентств ещё не искали",
   ag_check: "Найти у агентств", ag_again: "Проверить ещё раз", ag_checking: "Ищу на Otodom и OLX…", ag_err: "Сайт не ответил, попробуй позже",
   ag_photo: "фото совпали", ag_place: "улица, этаж и площадь те же, фото другие", ag_ours: "уже у нас", ag_checked: "проверено {d}",
   ag_note: "Копия у агентства не всегда значит договор с собственником: бывает, объявления копируют без спроса.", ow_copies_run: "Ищу у агентств: {n} из {t}…",
@@ -67,7 +67,7 @@ uk: {
   w_days: "{n} дн. на сайті", w_old: "оголошенню {n} міс., виставлено знову", w_drop: "ціну знизили на {n} zł", w_relisted: "перевиставлено",
   w_pushed: "платить за підняття", w_promoted: "платна реклама", w_above: "дорожче ринку на {n}%", w_photos: "лише {n} фото",
   w_agency: "в агентств: {n}", w_agency_maybe: "схоже, в агентств: {n}", ag_maybe: "Схоже, ця квартира є в агентств: та сама вулиця, поверх і площа, але фото інші. Звір за посиланням", ag_title: "Агентства", ag_yes: "З агентствами працює: ця квартира вже є в агентств", ag_no: "Агентств не хоче: пише «без посередників»",
-  ag_pos: "Пише, що агентів запрошує", ag_none: "В агентств цю квартиру не знайшли (Otodom і OLX)", ag_unk: "В агентств ще не шукали",
+  ag_pos: "Пише, що агентів запрошує", ag_none: "В агентств цю квартиру не знайшли ({s})", ag_unk: "В агентств ще не шукали",
   ag_check: "Знайти в агентств", ag_again: "Перевірити ще раз", ag_checking: "Шукаю на Otodom і OLX…", ag_err: "Сайт не відповів, спробуй пізніше",
   ag_photo: "фото збігаються", ag_place: "вулиця, поверх і площа ті самі, фото інші", ag_ours: "вже в нас", ag_checked: "перевірено {d}",
   ag_note: "Копія в агентства не завжди означає договір із власником: буває, оголошення копіюють без дозволу.", ow_copies_run: "Шукаю в агентств: {n} з {t}…",
@@ -102,7 +102,7 @@ pl: {
   w_days: "{n} dni na portalu", w_old: "ogłoszenie ma {n} mies., wystawione ponownie", w_drop: "cena obniżona o {n} zł", w_relisted: "wystawione ponownie",
   w_pushed: "płaci za podbicie", w_promoted: "płatna promocja", w_above: "{n}% drożej niż rynek", w_photos: "tylko {n} zdjęć",
   w_agency: "u biur: {n}", w_agency_maybe: "chyba u biur: {n}", ag_maybe: "Chyba to mieszkanie mają biura: ta sama ulica, piętro i metraż, ale inne zdjęcia. Porównaj przez link", ag_title: "Biura", ag_yes: "Współpracuje z biurami: to mieszkanie mają już biura", ag_no: "Nie chce biur: pisze „bez pośredników”",
-  ag_pos: "Pisze, że biura mile widziane", ag_none: "Nie znaleziono tego mieszkania u biur (Otodom i OLX)", ag_unk: "Jeszcze nie sprawdzono u biur",
+  ag_pos: "Pisze, że biura mile widziane", ag_none: "Nie znaleziono tego mieszkania u biur ({s})", ag_unk: "Jeszcze nie sprawdzono u biur",
   ag_check: "Znajdź u biur", ag_again: "Sprawdź ponownie", ag_checking: "Szukam na Otodom i OLX…", ag_err: "Portal nie odpowiedział, spróbuj później",
   ag_photo: "te same zdjęcia", ag_place: "ta sama ulica, piętro i metraż, inne zdjęcia", ag_ours: "już u nas", ag_checked: "sprawdzono {d}",
   ag_note: "Kopia u biura nie zawsze oznacza umowę z właścicielem: zdarza się, że ogłoszenia są kopiowane bez zgody.", ow_copies_run: "Szukam u biur: {n} z {t}…",
@@ -111,7 +111,7 @@ pl: {
 };
 Object.assign(L.ru, OW_L.ru); Object.assign(L.uk, OW_L.uk); Object.assign(L.pl, OW_L.pl);
 
-const OW = { data: null, filter: "new", district: "", q: "", shown: 40, open: "", timer: 0, price: "", agBusy: "" };
+const OW = { data: null, filter: "new", district: "", q: "", shown: 40, open: "", timer: 0, price: "", agBusy: "", seq: 0 };
 try { OW.price = localStorage.getItem("hermea_ow_price") || ""; } catch (e) {}
 const OW_PRICES = ["", "0-4000", "0-6000", "0-8000", "8000-999999"];
 try { OW.filter = localStorage.getItem("hermea_ow_filter") || "new"; } catch (e) {}
@@ -122,13 +122,33 @@ function owName() {
   try { return localStorage.getItem("hermea_ow_name") || "Paweł"; } catch (e) { return "Paweł"; }
 }
 
+// поиск и фильтры идут в программе по всей базе; в окно приходят только карточки, которые показываем
+async function owLoad() {
+  const n = ++OW.seq;
+  const p = new URLSearchParams({ group: OW.filter, limit: OW.shown, q: OW.q.trim(), district: OW.district, src: OW.src || "", price: OW.price });
+  const d = await api("/api/owners?" + p);
+  if (n !== OW.seq) return false;          // пока ждали ответ, фильтр уже поменяли
+  OW.data = d;
+  return true;
+}
+async function owReload(first) {
+  try { if (await owLoad()) drawOwners(first); } catch (e) { toast(e.message, true); }
+}
+// пока идёт сбор, вкладка обновляется сама: недописанную заметку, ссылку или поиск этим не стираем
+function owTyping() {
+  const el = document.activeElement;
+  return !!(el && el.closest("#owners") && el.matches("input, textarea, select"));
+}
 async function ownersOpen(quiet) {
+  let wait = false;
   try {
-    const [d, c] = await Promise.all([api("/api/owners"), api("/api/calls")]);
-    OW.data = d; OW.calls = c; drawOwners(!quiet);
+    const [fresh, c] = await Promise.all([owLoad(), api("/api/calls")]);
+    OW.calls = c;
+    wait = !!quiet && owTyping();
+    if (fresh && !wait) drawOwners(!quiet);
   } catch (e) { toast(e.message, true); }
   clearTimeout(OW.timer);
-  if (OW.data && OW.data.state && OW.data.state.state === "running")
+  if (wait || (OW.data && OW.data.state && OW.data.state.state === "running"))
     OW.timer = setTimeout(() => { if (SV.mode === "owners") ownersOpen(true); }, 2500);
 }
 
@@ -215,14 +235,8 @@ function drawOwners(first) {
   }
   const groups = OW_GROUP[OW.filter] || OW_GROUP.new;
   const cnt = (g) => owCnt(g);
-  const q = OW.q.trim().toLowerCase();
-  let rows = d.items.filter((a) => groups.includes(a.status || "new"));
-  if (OW.filter === "new") rows = rows.filter((a) => !a.gone);
-  if (OW.district) rows = rows.filter((a) => (a.district || "") === OW.district);
-  if (OW.src) rows = rows.filter((a) => (a.src === "olx") === (OW.src === "olx"));
-  if (OW.price) { const [lo, hi] = OW.price.split("-").map(Number); rows = rows.filter((a) => { const v = a.total || a.price || 0; return v >= lo && v <= hi; }); }
-  if (q) rows = rows.filter((a) => `${a.street} ${a.district} ${a.sub} ${a.title}`.toLowerCase().includes(q));
-  const dists = [...new Set(d.items.map((a) => a.district).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const rows = d.items.filter((a) => groups.includes(a.status || "new"));      // без тех, кому только что поставили статус
+  const left = Math.max(0, d.found - rows.length), dists = d.dists;
   const nf = [OW.district, OW.src, OW.price].filter(Boolean).length, fOpen = !!(OW.fopen || nf);
   box.innerHTML = `<div class="sv-wrap ow-wrap">
     <div class="cl-head"><div><h1 class="display">${t("ow_title")}</h1>
@@ -240,22 +254,22 @@ function drawOwners(first) {
       ${nf ? `<button class="text-btn" type="button" id="owReset">${t("ow_reset")}</button>` : ""}
     </div>
     ${owStats(d.stats)}
-    <ol class="ow-list" id="owList">${rows.slice(0, OW.shown).map(owRow).join("") || `<li class="ow-none">${t("ow_none")}</li>`}</ol>
-    ${rows.length > OW.shown ? `<button class="btn ow-more" type="button" id="owMore">${t("ow_more")} (${rows.length - OW.shown})</button>` : ""}
+    <ol class="ow-list" id="owList">${rows.map(owRow).join("") || `<li class="ow-none">${t("ow_none")}</li>`}</ol>
+    ${left ? `<button class="btn ow-more" type="button" id="owMore">${t("ow_more")} (${left})</button>` : ""}
   </div>`;
   if (first) { enter($("#owList"), ":scope > li"); countAll($("#owList"), ".ow-score b"); }
   requestAnimationFrame(() => slideSeg($("#owSeg")));
   $("#owGo").onclick = owScan;
   $("#owSeg").onclick = owSegClick;
-  $("#owDist").onchange = (e) => { OW.district = e.target.value; OW.shown = 40; drawOwners(true); };
-  $("#owSrc").onchange = (e) => { OW.src = e.target.value; OW.shown = 40; drawOwners(true); };
-  $("#owPrice").onchange = (e) => { OW.price = e.target.value; OW.shown = 40; try { localStorage.setItem("hermea_ow_price", OW.price); } catch (err) {} drawOwners(true); };
-  $("#owQ").oninput = (e) => { OW.q = e.target.value; clearTimeout(OW.qt); OW.qt = setTimeout(() => { drawOwners(); const i = $("#owQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  $("#owDist").onchange = (e) => { OW.district = e.target.value; OW.shown = 40; owReload(true); };
+  $("#owSrc").onchange = (e) => { OW.src = e.target.value; OW.shown = 40; owReload(true); };
+  $("#owPrice").onchange = (e) => { OW.price = e.target.value; OW.shown = 40; try { localStorage.setItem("hermea_ow_price", OW.price); } catch (err) {} owReload(true); };
+  $("#owQ").oninput = (e) => { OW.q = e.target.value; clearTimeout(OW.qt); OW.qt = setTimeout(async () => { OW.shown = 40; await owReload(); const i = $("#owQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
   $("#owF").onclick = () => { OW.fopen = !fOpen; drawOwners(); };
-  if ($("#owReset")) $("#owReset").onclick = () => { OW.district = ""; OW.src = ""; OW.price = ""; OW.fopen = false; try { localStorage.setItem("hermea_ow_price", ""); } catch (err) {} drawOwners(true); };
+  if ($("#owReset")) $("#owReset").onclick = () => { OW.district = ""; OW.src = ""; OW.price = ""; OW.fopen = false; OW.shown = 40; try { localStorage.setItem("hermea_ow_price", ""); } catch (err) {} owReload(true); };
   if ($("#owTl")) $("#owTl").onchange = (e) => { try { localStorage.setItem("hermea_ow_tl", e.target.value); } catch (err) {} drawOwners(); };
   if ($("#owName")) $("#owName").onchange = (e) => { try { localStorage.setItem("hermea_ow_name", e.target.value.trim() || "Paweł"); } catch (err) {} drawOwners(); };
-  if ($("#owMore")) $("#owMore").onclick = () => { OW.shown += 40; drawOwners(); };
+  if ($("#owMore")) $("#owMore").onclick = () => { OW.shown += 40; owReload(); };
   $("#owList").onclick = owClick;
   $("#owList").addEventListener("change", owNote);
 }
@@ -286,20 +300,22 @@ function owAgency(a) {
   const cp = a.copies, items = (cp && cp.items) || [], det = a.detail || {};
   const busy = OW.agBusy === a.id;
   const other = items.filter((c) => !c.ours);
+  // sites — кто ответил на поиск. До 1.18.7 отказ сайта записывался как «не нашли»: такие пустые записи — «ещё не искали»
+  const sites = !cp ? null : (cp.sites || []).length ? cp.sites : items.length ? ["otodom", "olx"] : null;
   let v, cls = "";
   if (other.some((c) => c.how === "photo")) { v = t("ag_yes"); cls = "good"; }
   else if (other.length) v = t("ag_maybe");
   else if (det.neg) { v = t("ag_no"); cls = "bad"; }
   else if (det.pos) { v = t("ag_pos"); cls = "good"; }
-  else v = cp ? t("ag_none") : t("ag_unk");
-  const when = cp && cp.checked ? t("ag_checked", { d: parseIso(cp.checked).toLocaleDateString(LOCALE[LANG], { day: "numeric", month: "long" }) }) : "";
+  else v = sites ? t("ag_none", { s: sites.map((x) => (x === "olx" ? "OLX" : "Otodom")).join(", ") }) : t("ag_unk");
+  const when = sites && cp.checked ? t("ag_checked", { d: parseIso(cp.checked).toLocaleDateString(LOCALE[LANG], { day: "numeric", month: "long" }) }) : "";
   const list = items.map((c) => `<li><button class="text-btn" type="button" data-act="agurl" data-url="${esc(c.url)}">${esc(c.agency || (c.src === "olx" ? "OLX" : "Otodom"))}</button>${c.src === "olx" ? `<i class="ow-src">OLX</i>` : ""}
     <span>${c.price ? zl(c.price) + " zł" : ""}</span><span class="hint">${esc(t(c.how === "photo" ? "ag_photo" : "ag_place"))}</span>${c.ours && c.how === "photo" ? `<i class="ow-ours">${t("ag_ours")}</i>` : ""}</li>`).join("");
   return `<section class="ow-ag">
     <h4>${t("ag_title")}${when ? ` <small>${esc(when)}</small>` : ""}</h4>
     <p class="ow-ag-v ${cls}">${esc(v)}</p>
     ${list ? `<ul class="ow-ag-list">${list}</ul><p class="ow-ag-note">${t("ag_note")}</p>` : ""}
-    <button class="btn sm" type="button" data-act="copies" ${busy ? "disabled" : ""}>${esc(busy ? t("ag_checking") : cp ? t("ag_again") : t("ag_check"))}</button>
+    <button class="btn sm" type="button" data-act="copies" ${busy ? "disabled" : ""}>${esc(busy ? t("ag_checking") : sites ? t("ag_again") : t("ag_check"))}</button>
   </section>`;
 }
 
@@ -343,7 +359,7 @@ function owRow(a) {
         ${owAgency(a)}
         <h4>${t("ow_obj")}</h4>
         <dl class="ow-obj">${owObjections(a).map(([q2, r]) => `<dt>${esc(q2)}</dt><dd>${esc(r)}</dd>`).join("")}</dl>
-        <textarea class="pop-in ow-note" data-note="${esc(a.id)}" rows="2" placeholder="${esc(t("ow_note"))}">${esc(a.note || "")}</textarea>
+        <textarea class="pop-in ow-note" data-note="${esc(a.id)}" rows="2" maxlength="2000" placeholder="${esc(t("ow_note"))}">${esc(a.note || "")}</textarea>
         <div class="ow-btns">${btns.map(btn).join("")}<button class="text-btn" type="button" data-act="tocall">${t("cl_to_calls")}</button></div>
         <div class="ow-fu"><button class="btn sm" type="button" data-act="fuweek">${t("ow_fu_week")}</button>
           <label>${t("ow_fu_rented")} <input class="pop-in" type="date" data-fu="rented"></label></div>
@@ -367,7 +383,7 @@ async function owClick(e) {
       try {
         const r = await api("/api/owners", { op: "copies", id });
         Object.assign(a, { copies: r.copies, score: r.score, why: r.why });
-        if (r.copies && r.copies.error && !(r.copies.items || []).length) toast(t("ag_err"), true);
+        if (r.error) toast(t("ag_err"), true);
       } catch (err) { toast(err.message, true); }
       OW.agBusy = ""; return drawOwners();
     }
@@ -395,8 +411,11 @@ async function owClick(e) {
       a.status = st;
       OW.data.counts[prev] = Math.max(0, (OW.data.counts[prev] || 0) - 1);
       OW.data.counts[st] = (OW.data.counts[st] || 0) + 1;
+      OW.data.found = Math.max(0, OW.data.found - 1);
       if (st !== "agreed") OW.open = "";
-      if (!RM) { li.classList.add("leaving"); setTimeout(drawOwners, 220); } else drawOwners();
+      if (!RM) li.classList.add("leaving");
+      await Promise.all([owLoad().catch(() => {}), new Promise((r) => setTimeout(r, RM ? 0 : 220))]);
+      drawOwners();
     } catch (err) { toast(err.message, true); }
     return;
   }
@@ -445,7 +464,7 @@ function owSegClick(e) {
   const b = e.target.closest("[data-g]"); if (!b) return;
   OW.filter = b.dataset.g; OW.shown = 40; OW.open = "";
   try { localStorage.setItem("hermea_ow_filter", OW.filter); } catch (err) {}
-  drawOwners(true);
+  if (OW.filter === "calls") drawOwners(true); else owReload(true);
 }
 
 // ---------------------------------------------------------------- перезвоны
@@ -477,7 +496,7 @@ function clRow(c) {
     </div>
     ${open ? `<div class="cl-edit">
       <label>${t("cl_phone")} <input class="pop-in" data-f="phone" value="${esc(c.phone_pretty || "")}" placeholder="535 016 721" inputmode="tel"></label>
-      <label class="cl-n">${t("cl_note")} <textarea class="pop-in" data-f="note" rows="2">${esc(c.note || "")}</textarea></label>
+      <label class="cl-n">${t("cl_note")} <textarea class="pop-in" data-f="note" rows="2" maxlength="2000">${esc(c.note || "")}</textarea></label>
       <div class="cl-dates">${t("cl_when")}
         ${["today", "tomorrow", "fri", "week"].map((k) => `<button class="cl-chip" type="button" data-when="${k}">${t("cl_w_" + k)}</button>`).join("")}
         <input class="pop-in" type="date" data-f="remind" value="${esc(c.remind || "")}">

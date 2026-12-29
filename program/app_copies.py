@@ -241,28 +241,35 @@ def _next_data(html):
     return app_owners._next_data(html)
 
 
+def refused(err):
+    """Сайт перестал пускать программу (а не «страницы нет» или «нет связи»): дальше стучаться бесполезно."""
+    return bool(re.search(r"\bHTTP (Error )?(401|403|405|429)\b", str(err or "")))
+
+
 def find(a, sess, get, pause=1.5, log=print):
     """Ищет копии объявления a. get(sess, url) -> текст (как app_owners._get).
-    -> {"checked": дата, "items": [...], "error": ""}"""
+    -> {"checked": дата, "items": [...], "sites": ["otodom", "olx"] — кто ответил, "error": "" — кто-то не ответил}"""
     import json
     import app_owners
-    cands, err = [], ""
+    cands, sites, err = [], [], ""
     u = otodom_url(a)
     if u:
         try:
             cands += parse_otodom(_next_data(get(sess, u)))
+            sites.append("otodom")
         except Exception as e:
-            err = str(e)[:120]
+            err = str(e)[:120] or "otodom"
             log("копии Otodom:", a.get("id"), e)
         time.sleep(pause)
     u = olx_url(a)
     if u:
         try:
             cands += parse_olx(json.loads(get(sess, u)))
+            sites.append("olx")
         except Exception as e:
-            err = err or str(e)[:120]
+            err = err or str(e)[:120] or "olx"
             log("копии OLX:", a.get("id"), e)
     own = _hashes(sess, a.get("imgs") or ([a["img"]] if a.get("img") else []))
     items = compare(a, cands, own, lambda c: _hashes(sess, c.get("imgs")))
-    return {"checked": app_owners._today(), "items": items, "error": err if not cands else "", "n": len(cands),
+    return {"checked": app_owners._today(), "items": items, "sites": sites, "error": err, "n": len(cands),
             "full": bool(a.get("imgs"))}            # False: у объявления ещё не было трёх фото и этажа (до 1.12)

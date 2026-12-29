@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import threading
 import time
 from collections import OrderedDict
 
@@ -185,34 +186,77 @@ def tg_send(token, chat, folder):
     if not caption:   # описание длиннее лимита подписи — отдельным сообщением
         tg_call(token, "sendMessage", {"chat_id": chat, "text": text})
 
+
+# ---------------------------------------------------------------- очередь неотправленного
 PENDING = os.path.join(PROG, "telegram_ne_otpravleno.txt")
+_QUEUE = threading.RLock()        # файл очереди читаем и пишем по одному
+_SEND = threading.Lock()          # отправка из очереди идёт одна: вторая ждёт, а не шлёт то же самое ещё раз
+
+
+def tg_pending():
+    """Папки квартир, которые ещё не ушли в Telegram."""
+    with _QUEUE:
+        if not os.path.exists(PENDING):
+            return []
+        return list(OrderedDict.fromkeys(l.strip() for l in read_text(PENDING).splitlines() if l.strip()))
+
+
+def _pending_write(items):
+    if items:
+        tmp = PENDING + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("\n".join(items) + "\n")
+        os.replace(tmp, PENDING)
+    elif os.path.exists(PENDING):
+        os.remove(PENDING)
+
+
+def _same(a, b):
+    return os.path.realpath(a) == os.path.realpath(b)
 
 
 def tg_pending_add(folder):
-    with open(PENDING, "a", encoding="utf-8") as f:
-        f.write(folder + "\n")
+    with _QUEUE:
+        _pending_write([i for i in tg_pending() if not _same(i, folder)] + [folder])
 
 
-def tg_pending_flush(token, chat):
-    """Досылает квартиры, которые не ушли в Telegram из-за обрыва связи."""
-    if not os.path.exists(PENDING):
-        return
-    items = [l.strip() for l in read_text(PENDING).splitlines() if l.strip()]
-    items = list(OrderedDict.fromkeys(i for i in items if os.path.isdir(i)))
-    if not items:
-        os.remove(PENDING)
-        return
-    print(f"Telegram: досылаю {len(items)} квартир(ы), которые не ушли в прошлый раз...")
-    left = []
-    for folder in items:
-        try:
-            tg_send(token, chat, folder)
+def tg_pending_done(folder):
+    """Квартира ушла в Telegram — убираем её из очереди сразу, не дожидаясь остальных."""
+    with _QUEUE:
+        _pending_write([i for i in tg_pending() if not _same(i, folder)])
+
+
+def tg_pending_has(folder):
+    return any(_same(i, folder) for i in tg_pending())
+
+
+def tg_send_now(token, chat, folder):
+    """Кнопка в карточке квартиры. Если эту же квартиру как раз дослала очередь — второй раз не шлём."""
+    queued = tg_pending_has(folder)
+    with _SEND:
+        if queued and not tg_pending_has(folder):
+            return
+        tg_send(token, chat, folder)
+        tg_pending_done(folder)
+
+
+def tg_pending_flush(token, chat, on_sent=None):
+    """Досылает квартиры, которые не ушли в Telegram из-за обрыва связи. on_sent(папка) — после каждой."""
+    with _SEND:
+        with _QUEUE:
+            items = [i for i in tg_pending() if os.path.isdir(i)]      # папку удалили — слать нечего
+            _pending_write(items)
+        if not items:
+            return
+        print(f"Telegram: досылаю {len(items)} квартир(ы), которые не ушли в прошлый раз...")
+        for folder in items:
+            try:
+                tg_send(token, chat, folder)
+            except Exception as e:
+                print(f"  ✗ {os.path.basename(folder)}: {e}")
+                continue
+            tg_pending_done(folder)
             print(f"  ✓ {os.path.basename(folder)}")
+            if on_sent:
+                on_sent(folder)
             time.sleep(2)
-        except Exception as e:
-            print(f"  ✗ {os.path.basename(folder)}: {e}")
-            left.append(folder)
-    if left:
-        open(PENDING, "w", encoding="utf-8").write("\n".join(left) + "\n")
-    else:
-        os.remove(PENDING)

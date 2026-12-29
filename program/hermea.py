@@ -36,7 +36,8 @@ from hermea_texts import NO_FEE_LINE, OPIS_T, TEXT_LANGS, opis, pln  # noqa: E40
 from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, tame_cast, tone,  # noqa: E402,F401
                        vibrance, watermark_mask, white_balance, _merge_boxes)
 from hermea_tg import (PENDING, TG_CAPTION_MAX, TG_CONF, TG_MAX_PHOTOS, _save_chat, tg_call,  # noqa: E402,F401
-                       tg_config, tg_find_chat, tg_pending_add, tg_pending_flush, tg_send, tg_setup)
+                       tg_config, tg_find_chat, tg_pending, tg_pending_add, tg_pending_done, tg_pending_flush,
+                       tg_send, tg_send_now, tg_setup)
 
 
 # ======================================================================= сеть

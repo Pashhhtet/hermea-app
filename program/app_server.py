@@ -38,7 +38,6 @@ import sys
 import threading
 import time
 import traceback
-from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -233,13 +232,15 @@ def tg_ready():
 
 
 def pending_list():
-    if not os.path.exists(hermea.PENDING):
-        return []
     try:
-        items = [l.strip() for l in hermea.read_text(hermea.PENDING).splitlines() if l.strip()]
+        return [os.path.basename(i) for i in hermea.tg_pending() if os.path.isdir(i)]
     except Exception:
         return []
-    return [os.path.basename(i) for i in OrderedDict.fromkeys(items) if os.path.isdir(i)]
+
+
+def tg_mark_sent(folder):
+    """Пометка «отправлено» в карточке квартиры."""
+    write_meta(folder, telegram={"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")})
 
 
 # ======================================================================= задания
@@ -372,6 +373,8 @@ def friendly(e):
     low = msg.lower()
     if "curl_cffi" in msg:
         return tr("err_lib")
+    if hermea.sites.GONE in msg:
+        return tr("err_gone")
     if "не нашёл данные" in msg or "капч" in msg:
         return tr("err_no_data")
     if "не пускает" in msg or " 403" in msg or " 429" in msg:
@@ -415,7 +418,7 @@ def run_job(job):
         token, chat = tg_ready()
         if token and job.telegram and pending_list():
             try:
-                hermea.tg_pending_flush(token, chat)
+                hermea.tg_pending_flush(token, chat, tg_mark_sent)
             except Exception as e:
                 log("pending:", e)
         if job.kind == "local":
@@ -435,7 +438,7 @@ def run_job(job):
                 try:
                     hermea.tg_send(token, chat, out)
                     job.tg = "sent"
-                    write_meta(out, telegram={"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")})
+                    tg_mark_sent(out)
                 except Exception as e:
                     job.tg, job.tg_error = "pending", str(e)
                     hermea.tg_pending_add(out)
@@ -675,12 +678,15 @@ def morning_digest():
             target = target or {"mode": "owners"}
     except Exception as e:
         app_store.skipped("сводка: собственники", e)
-    m = match_new_counts()
-    if m:
-        names = {c["id"]: (c.get("name") or "").split()[0] for c in app_clients.all_clients()}
-        lst = ", ".join(f"{names.get(cid) or '?'} {n}" for cid, n in sorted(m.items(), key=lambda kv: -kv[1])[:4])
-        parts.append(tr("dg_clients", list=lst))
-        target = target or {"mode": "clients"}
+    try:
+        m = match_new_counts()
+        if m:
+            names = {c["id"]: ((c.get("name") or "").split() or [tr("no_name")])[0] for c in app_clients.all_clients()}
+            lst = ", ".join(f"{names.get(cid) or '?'} {n}" for cid, n in sorted(m.items(), key=lambda kv: -kv[1])[:4])
+            parts.append(tr("dg_clients", list=lst))
+            target = target or {"mode": "clients"}
+    except Exception as e:
+        app_store.skipped("сводка: клиенты", e)
     if parts:
         txt = " · ".join(parts)
         notify(tr("dg_title"), txt[:1].upper() + txt[1:], target)
@@ -757,6 +763,8 @@ def update_public():
     st = dict(app_update.STATE)
     notes = st.get("notes") or {}
     st["notes"] = notes.get(SETTINGS.get("lang")) or notes.get("ru") or "" if isinstance(notes, dict) else str(notes)
+    if str(st.get("error") or "").startswith("sha256"):
+        st["error"] = tr("upd_bad_file")
     st["current"] = app_update.local_version()
     st["configured"] = bool(app_update.conf())
     return st
@@ -846,10 +854,15 @@ class Req:
 
 
 # --- GET: экраны окна
+def _js(data):
+    """JSON внутри <script>: текст с «</script>» (например, в имени агента) не закроет скрипт раньше времени."""
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
 def get_index(r):
     html = open(os.path.join(UI_DIR, "index.html"), encoding="utf-8").read().replace("__TOKEN__", r.h._key())
     boot = dict(SETTINGS, ipad=bool(SETTINGS.get("ipad")), ipad_client=r.h.lan)
-    html = html.replace("__BOOT__", json.dumps(boot, ensure_ascii=False))
+    html = html.replace("__BOOT__", _js(boot))
     return 200, html, "text/html; charset=utf-8"
 
 
@@ -875,6 +888,13 @@ def get_svk(r):
 
 def get_clients(r):
     return 200, {"clients": app_clients.summary(), "template": app_contract.available(), "match_new": match_new_counts()}
+
+
+def get_owners(r):
+    """Вкладка «Собственники»: group (new, called, agreed, refused, hidden) + фильтры и поиск по всей базе."""
+    lo, _, hi = _arg(r, "price").partition("-")
+    return 200, app_owners.public(min(max(int(_arg(r, "limit", "200")), 0), 3000), _arg(r, "group"), _arg(r, "district"),
+                                  _arg(r, "src"), int(lo or 0), int(hi or 0), _arg(r, "q"))
 
 
 def get_match(r):
@@ -933,7 +953,7 @@ GET_ROUTES = {
     "/api/client": get_client,
     "/api/match": get_match,
     "/api/market": lambda r: (200, app_market.summary()),
-    "/api/owners": lambda r: (200, app_owners.public()),
+    "/api/owners": get_owners,
     "/api/calls": lambda r: (200, app_calls.public()),
     "/api/today": lambda r: (200, today_view()),
     "/api/chrome_profiles": lambda r: (200, {"items": app_browser.profiles()}),
@@ -1040,10 +1060,10 @@ def post_telegram(r):
     if not os.path.exists(os.path.join(p, "opis.txt")) or not os.path.isdir(os.path.join(p, "hermea")):
         return _err(400, "no_opis")
     try:
-        hermea.tg_send(token, chat, p)
+        hermea.tg_send_now(token, chat, p)
     except Exception as e:
         return 502, {"error": "Telegram: " + str(e)}
-    write_meta(p, telegram={"ok": True, "at": time.strftime("%Y-%m-%d %H:%M")})
+    tg_mark_sent(p)
     return _ok()
 
 
@@ -1052,7 +1072,7 @@ def post_flush(r):
     token, chat = hermea.tg_config()
     if not (token and chat):
         return _err(400, "tg_not_set")
-    hermea.tg_pending_flush(token, chat)
+    hermea.tg_pending_flush(token, chat, tg_mark_sent)
     return 200, {"ok": True, "left": pending_list()}
 
 
@@ -1156,7 +1176,7 @@ def post_owners(r):
         except KeyError:
             return _err(404, "owner_not_found")
         a = app_owners.DATA["ads"].get(str(oid)) or {}
-        return 200, {"copies": res, "score": a.get("score"), "why": a.get("why")}
+        return 200, {"copies": a.get("copies"), "error": res.get("error") or "", "score": a.get("score"), "why": a.get("why")}
     return 400, {"error": "op"}
 
 
@@ -1192,13 +1212,20 @@ def post_update_check(r):
     return 200, update_public()
 
 
+UPDATE_LOCK = threading.Lock()
+
+
 def post_update_apply(r):
     if busy():
         return _err(409, "wait_busy")
-    if app_update.STATE.get("state") != "available":
-        app_update.check()
-    if app_update.STATE.get("state") != "available":
-        return 400, {"error": tr("upd_off") if not app_update.conf() else (update_public().get("error") or "—")}
+    with UPDATE_LOCK:                        # двойной щелчок по «Обновить» не запускает установку второй раз
+        if app_update.STATE.get("state") in ("installing", "restarting"):
+            return _ok()
+        if app_update.STATE.get("state") != "available":
+            app_update.check()
+        if app_update.STATE.get("state") != "available":
+            return 400, {"error": tr("upd_off") if not app_update.conf() else (update_public().get("error") or "—")}
+        app_update.STATE.update(state="installing", error="")
     threading.Thread(target=do_update, daemon=True).start()
     return _ok()
 
@@ -1454,8 +1481,7 @@ def shutdown():
 def match_pools():
     """Все объявления, которые программа уже собрала, — для подбора клиентам."""
     with app_owners.LOCK:
-        last = app_owners.DATA.get("last_scan")
-        live = [a for a in app_owners.DATA["ads"].values() if a.get("last_seen") == last or a.get("status") == "agreed"]
+        live = [a for a in app_owners.DATA["ads"].values() if app_owners.is_live(a) or a.get("status") == "agreed"]
     with app_searches.LOCK:
         srch = [i for s in app_searches.DATA.get("searches") or [] for i in (s.get("items") or [])]
     return [([a for a in live if a.get("src") != "olx"], "owner"), ([a for a in live if a.get("src") == "olx"], "olx"),

@@ -317,6 +317,7 @@ $("#flushBtn").addEventListener("click", async (e) => {
   try {
     const r = await api("/api/flush", {});
     toast(r.left && r.left.length ? t("flush_part") : t("flush_ok"), !!(r.left && r.left.length));
+    if (S.sel && S.sel.kind === "flat" && !S.dirty) loadFlat(S.sel.f);      // в открытой карточке стояло «не отправлено»
   } catch (err) { toast(err.message, true); }
   e.target.disabled = false;
 });

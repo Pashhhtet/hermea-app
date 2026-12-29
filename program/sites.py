@@ -153,11 +153,16 @@ def ld_json(html):
 
 
 # ----------------------------------------------------------------- Otodom
+GONE = "объявление снято с сайта"        # по этим словам app_server.friendly показывает понятный текст
+
+
 def parse_otodom(html, url):
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
     if not m:
         raise RuntimeError("не нашёл данные объявления (Otodom мог показать капчу)")
-    ad = json.loads(m.group(1))["props"]["pageProps"]["ad"]
+    ad = json.loads(m.group(1))["props"]["pageProps"].get("ad")
+    if not ad:                           # вместо снятого объявления Otodom открывает страницу поиска
+        raise RuntimeError(GONE)
     t = ad.get("target") or {}
     ch = {c.get("key"): c.get("value") for c in ad.get("characteristics") or []}
     locs = ((ad.get("location") or {}).get("reverseGeocoding") or {}).get("locations") or []
@@ -217,7 +222,9 @@ def parse_olx(html, url):
     m = re.search(r'window\.__PRERENDERED_STATE__\s*=\s*("(?:[^"\\]|\\.)*")', html)
     if not m:
         raise RuntimeError("не нашёл данные объявления OLX")
-    ad = json.loads(json.loads(m.group(1)))["ad"]["ad"]
+    ad = (json.loads(json.loads(m.group(1))).get("ad") or {}).get("ad")
+    if not ad:
+        raise RuntimeError(GONE)
     p = {x.get("key"): x for x in ad.get("params") or []}
     pv = lambda k: (p.get(k) or {}).get("value")
     pn = lambda k: (p.get(k) or {}).get("normalizedValue")
@@ -638,6 +645,8 @@ def get_listing(sess, url):
     r = sess.get(url, timeout=40)
     if r.status_code in (403, 429):
         raise RuntimeError(f"сайт временно не пускает программу (код {r.status_code}), попробуй позже")
+    if r.status_code in (404, 410):
+        raise RuntimeError(GONE)
     r.raise_for_status()
     final = str(getattr(r, "url", url) or url)   # OLX иногда перенаправляет на Otodom
     info = parser_for(final)(r.text, final)

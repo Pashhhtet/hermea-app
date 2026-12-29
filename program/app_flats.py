@@ -85,13 +85,15 @@ def tail_value(tail, key):
 
 
 def parse_facts(body):
+    """Цены из описания квартиры. Подписи берём из hermea_texts.OPIS_T: описание бывает на uk, pl, ru и en."""
     facts = []
     if not body:
         return facts
-    for key, label in (("Оренда", "Аренда"), ("Адмін. платіж", "Czynsz"), ("Разом", "Всего"), ("Застава", "Залог")):
-        m = re.search(re.escape(key) + r":\s*([^\n]+)", body)
+    for key, label in (("price", "Аренда"), ("rent", "Czynsz"), ("total", "Всего"), ("deposit", "Залог")):
+        words = "|".join(re.escape(tx[key]) for tx in hermea.OPIS_T.values())
+        m = re.search(r"(?<!\w)(?:" + words + r"):\s*([^\n]+)", body)
         if m and m.group(1).strip() not in ("—", "-", ""):
-            facts.append({"label": label, "value": m.group(1).strip(), "main": key == "Разом"})
+            facts.append({"label": label, "value": m.group(1).strip(), "main": key == "total"})
     return facts
 
 

@@ -16,6 +16,8 @@ LOCK = threading.RLock()
 TEXT = ("name", "phone", "email", "address", "id_doc", "pesel", "lang", "source", "package", "status",
         "type", "rooms", "location", "area", "parking", "budget", "residents", "children", "pets", "move_in", "term",
         "income", "okazjonalny", "must", "not_considered", "extra", "notes", "lost_reason", "commission")
+LONG = ("must", "not_considered", "extra", "notes", "lost_reason")    # свободный текст
+MAX, MAX_LONG = 400, 5000      # те же числа в окне (clients.js, F_MAX): лишнее видно сразу, а не пропадает при записи
 STATUSES = ("new", "search", "shows", "contract", "deal", "lost")
 ACTIVE = ("new", "search", "shows", "contract")          # с ними надо быть на связи
 # лента контактов: sent — написал/отправил варианты, reply — клиент ответил, call — созвонились,
@@ -43,7 +45,7 @@ def _clean(body):
     for k in TEXT:
         if k in body:
             v = body[k]
-            out[k] = (str(v).strip()[:400] if v is not None else "")
+            out[k] = (str(v).strip()[:MAX_LONG if k in LONG else MAX] if v is not None else "")
     if out.get("status") and out["status"] not in STATUSES:
         out.pop("status")
     if "package" in out and out["package"] not in ("", "SMART", "COMFORT"):
@@ -145,7 +147,7 @@ def viewed(cid, body):
                      "date": str(body.get("date") or dt.date.today().strftime("%d.%m.%Y"))[:20],
                      "address": str(body.get("address") or "")[:160], "rooms": str(body.get("rooms") or "")[:4],
                      "rent": str(body.get("rent") or "")[:10], "admin": str(body.get("admin") or "")[:10],
-                     "link": str(body.get("link") or "")[:400]}
+                     "link": str(body.get("link") or "")[:1000]}
                 lst.append(o)
                 if c.get("status") in ("new", "search"):
                     c["status"] = "shows"

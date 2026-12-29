@@ -19,6 +19,7 @@ import app_store
 
 import app_copies
 import app_market
+import app_match
 import app_searches
 
 FILE = None
@@ -40,6 +41,9 @@ COPIES_TTL = 3           # дней — потом ищем копии снов�
 GONE_KEEP = 45           # снятые объявления храним столько дней (чтобы узнать повторную публикацию)
 STATUSES = ("new", "called", "nocall", "agreed", "refused", "hidden")
 CALL_STATUSES = ("called", "nocall", "agreed", "refused")
+GROUPS = {"new": ("new",), "called": ("called", "nocall"), "agreed": ("agreed",), "refused": ("refused",),
+          "hidden": ("hidden",)}                  # вкладки в окне (owners.js, OW_GROUP)
+NOTE_MAX = 2000          # столько же в окне (owners.js)
 
 NEG = [r"bez\s+po[sś]rednik", r"bez\s+biur", r"bez\s+agencj", r"biura\s+(nieruchomo[sś]ci\s+)?prosz[eę]\s+(o\s+)?nie",
        r"agencj\w*\s+prosz[eę]\s+(o\s+)?nie", r"po[sś]rednik\w*\s+prosz[eę]\s+(o\s+)?nie",
@@ -337,10 +341,23 @@ def merge(items, today=None):
                 a["market"] = app_market.compare_total(a)
             except Exception:
                 a["market"] = None
-        # давно снятые — убираем
-        for k in [k for k, a in ads.items() if (_days(a.get("last_seen"), today) or 0) > GONE_KEEP]:
+        # давно снятые — убираем; с кем агент уже говорил или оставил заметку, остаются навсегда
+        for k in [k for k, a in ads.items() if (_days(a.get("last_seen"), today) or 0) > GONE_KEEP
+                  and a.get("status") not in CALL_STATUSES and not a.get("note")]:
             ads.pop(k, None)
         _rescore(today)
+
+
+def _part(a):
+    """Часть обхода, из которой пришло объявление: район Otodom или весь OLX."""
+    return "olx" if a.get("src") == "olx" else app_market.slug(a.get("district"))
+
+
+def is_live(a):
+    """Объявление ещё на сайте: было в последнем удачном обходе своей части. Если район в этот раз не открылся,
+    его объявления не считаются снятыми."""
+    ok = (DATA.get("parts") or {}).get(_part(a)) or DATA.get("last_scan")
+    return bool(ok) and (a.get("last_seen") or "") >= ok
 
 
 def _print(a):
@@ -356,10 +373,10 @@ def scan(http_factory, log=print, pause=3.5):
         return
     STATE.update(state="running", done=0, total=len(app_market.DISTRICTS), error="", phase="list")
     sess = http_factory()
-    items, ok = [], 0
+    items, ok, full, stop = [], 0, [], False       # full — части, пройденные целиком; stop — Otodom перестал пускать
     try:
         for d in app_market.DISTRICTS:
-            p, pages = 1, 1
+            p, pages, whole, n = 1, 1, True, len(items)
             while p <= min(pages, MAX_PAGES):
                 try:
                     got, pages = parse_list(_get(sess, BASE.format(d=app_market.url_slug(d), p=p)))
@@ -367,15 +384,20 @@ def scan(http_factory, log=print, pause=3.5):
                     ok += 1
                 except Exception as e:
                     log("собственники:", d, p, e)
-                    STATE["error"] = str(e)[:120]
-                    if "HTTP 4" in str(e):
+                    STATE["error"], whole = str(e)[:120], False
+                    if app_copies.refused(e):
+                        stop = True
                         break
                 p += 1
                 time.sleep(pause)
+            if whole and len(items) > n:
+                full.append(d)
             STATE["done"] += 1
+            if stop:
+                break
         # OLX: частные объявления всей Варшавы
         STATE.update(phase="olx", done=0, total=OLX_PAGES)
-        olx = []
+        olx, whole = [], True
         for k in range(OLX_PAGES):
             try:
                 got = parse_olx(json.loads(_get(sess, OLX_API.format(o=k * 50))))
@@ -385,10 +407,12 @@ def scan(http_factory, log=print, pause=3.5):
                     break
             except Exception as e:
                 log("собственники OLX:", k, e)
-                STATE["error"] = str(e)[:120]
+                STATE["error"], whole = str(e)[:120], False
                 break
             STATE["done"] += 1
             time.sleep(pause)
+        if whole and olx:
+            full.append("olx")
         users = {}
         for i in olx:
             if i["_user"]:
@@ -402,7 +426,14 @@ def scan(http_factory, log=print, pause=3.5):
             items.append(i)
         if ok:
             merge(items)
-            DATA["last_scan"] = _today()
+            with LOCK:
+                parts, before = DATA.setdefault("parts", {}), DATA.get("last_scan")
+                for d in list(app_market.DISTRICTS) + ["olx"]:
+                    if d in full:
+                        parts[d] = _today()
+                    elif before:
+                        parts.setdefault(d, before)
+                DATA["last_scan"] = _today()
             _save()
         # страницы объявлений: самые перспективные, у кого текст ещё не читали (или давно)
         STATE.update(phase="detail", done=0)
@@ -411,7 +442,7 @@ def scan(http_factory, log=print, pause=3.5):
                     and a.get("src") != "olx"
                     and (not a.get("detail") or (_days(a["detail"].get("checked")) or 0) > DETAIL_TTL)]
             cand.sort(key=lambda a: -a.get("score", 0))
-            cand = cand[:DETAIL_PER_DAY]
+            cand = [] if stop else cand[:DETAIL_PER_DAY]
         STATE["total"] = len(cand)
         for a in cand:
             try:
@@ -421,7 +452,8 @@ def scan(http_factory, log=print, pause=3.5):
                     a["score"], a["why"] = score(a)
             except Exception as e:
                 log("собственники: объявление", a.get("id"), e)
-                if "HTTP 4" in str(e):
+                if app_copies.refused(e):
+                    stop = True
                     break
             STATE["done"] += 1
             time.sleep(pause)
@@ -431,7 +463,7 @@ def scan(http_factory, log=print, pause=3.5):
             cand = [a for a in DATA["ads"].values() if a.get("last_seen") == _today() and a.get("status") in ("new", None)
                     and _stale(a, COPIES_TTL)]
             cand.sort(key=lambda a: -a.get("score", 0))
-            cand = cand[:COPIES_PER_DAY]
+            cand = [] if stop else cand[:COPIES_PER_DAY]
         STATE.update(phase="copies", done=0, total=len(cand))
         for a in cand:
             if not _copies(a, sess, log, pause):
@@ -444,10 +476,21 @@ def scan(http_factory, log=print, pause=3.5):
 
 
 def _stale(a, ttl):
-    """Пора искать копии снова: не искали, давно, или искали без фото и этажа (объявление собрано до 1.12)."""
+    """Пора искать копии снова: не искали, давно, не все сайты ответили (или неизвестно, ответили ли: до 1.18.7
+    отказ записывался как «не нашли»), либо искали без фото и этажа (объявление собрано до 1.12)."""
     res = a.get("copies") or {}
     d = _days(res.get("checked"))
-    return d is None or d > ttl or (not res.get("full") and bool(a.get("imgs")))
+    return (d is None or d > ttl or not res.get("sites") or bool(res.get("error"))
+            or (not res.get("full") and bool(a.get("imgs"))))
+
+
+def _remember(a, res):
+    """Записать итог поиска копий. Сайт не ответил и ничего не нашли — оставляем как было: «не проверено»
+    не должно выглядеть как «у агентств нет»."""
+    if not res.get("items") and (res.get("error") or not res.get("sites")):
+        return
+    a["copies"] = res
+    a["score"], a["why"] = score(a)
 
 
 def _copies(a, sess, log=print, pause=3.5):
@@ -457,12 +500,9 @@ def _copies(a, sess, log=print, pause=3.5):
     except Exception as e:                # ошибка в поиске копий не должна ломать сбор собственников
         log("копии:", a.get("id"), e)
         return True
-    if "HTTP 4" in (res.get("error") or ""):
-        return False
     with LOCK:
-        a["copies"] = res
-        a["score"], a["why"] = score(a)
-    return True
+        _remember(a, res)
+    return not app_copies.refused(res.get("error"))
 
 
 def check_copies(ad_id, http_factory, log=print):
@@ -473,8 +513,7 @@ def check_copies(ad_id, http_factory, log=print):
         raise KeyError(ad_id)
     res = app_copies.find(a, http_factory(), _get, pause=1.0, log=log)
     with LOCK:
-        a["copies"] = res
-        a["score"], a["why"] = score(a)
+        _remember(a, res)
         _save()
     return res
 
@@ -493,19 +532,32 @@ def loop(http_factory, log):
 
 
 # ---------------------------------------------------------------- для окна
-def public(limit=200):
-    today = _today()
+def public(limit=200, group="", district="", src="", lo=0, hi=0, q=""):
+    """Вкладка «Собственники». Поиск и фильтры идут по всей базе, в окно уходят первые limit карточек.
+    found — сколько подошло всего; counts — сколько карточек в каждой вкладке (только те, что можно увидеть)."""
+    def text(a):
+        return app_match.norm(f"{a.get('street')} {a.get('district')} {a.get('sub')} {a.get('title')}")
     with LOCK:
-        ads = [dict(a) for a in DATA["ads"].values()]
-    live = [a for a in ads if a.get("last_seen") == DATA.get("last_scan") or a.get("status") in ("called", "agreed")]
-    live.sort(key=lambda a: (a.get("status") == "hidden", -(a.get("score") or 0)))
-    for a in live:
-        a.pop("prices", None)
-        a.pop("imgs", None)
-        a["gone"] = a.get("last_seen") != DATA.get("last_scan")
-    counts = {s: sum(1 for a in ads if a.get("status") == s) for s in STATUSES}
-    return {"items": live[:limit], "total": len(live), "counts": counts, "last_scan": DATA.get("last_scan"),
-            "today": today, "state": STATE, "districts": app_market.DISTRICTS, "stats": stats(7)}
+        # «К звонку» — то, что ещё на сайте; с кем агент уже работал, видно всегда (снятые — с пометкой)
+        shown = [(a, live) for a, live in ((a, is_live(a)) for a in DATA["ads"].values())
+                 if live or a.get("status") not in (None, "new")]
+        counts = {s: sum(1 for a, _ in shown if (a.get("status") or "new") == s) for s in STATUSES}
+        rows = [x for x in shown if not group or (x[0].get("status") or "new") in GROUPS.get(group, ())]
+        dists = sorted({a["district"] for a, _ in rows if a.get("district")}, key=app_market.slug)
+        if district:
+            rows = [x for x in rows if x[0].get("district") == district]
+        if src:
+            rows = [x for x in rows if (x[0].get("src") == "olx") == (src == "olx")]
+        if lo or hi:
+            rows = [x for x in rows if lo <= (x[0].get("total") or x[0].get("price") or 0) <= (hi or 10 ** 9)]
+        words = app_match.norm(q).split()
+        if words:
+            rows = [x for x in rows if all(w in text(x[0]) for w in words)]
+        rows.sort(key=lambda x: (x[0].get("status") == "hidden", not x[1], -(x[0].get("score") or 0)))
+        items = [{k: v for k, v in dict(a, gone=not live).items() if k not in ("prices", "imgs")} for a, live in rows[:limit]]
+    return {"items": items, "found": len(rows), "total": len(shown), "counts": counts, "dists": dists,
+            "last_scan": DATA.get("last_scan"), "today": _today(), "state": STATE, "districts": app_market.DISTRICTS,
+            "stats": stats(7)}
 
 
 def set_status(ad_id, status=None, note=None):
@@ -523,7 +575,7 @@ def set_status(ad_id, status=None, note=None):
                 DATA.setdefault("log", []).append([_today(), status, a.get("district") or "", a.get("src") or "otodom", str(ad_id)])
                 DATA["log"] = DATA["log"][-5000:]
         if note is not None:
-            a["note"] = str(note)[:500]
+            a["note"] = str(note)[:NOTE_MAX]
         _save()
         return prev, a.get("status")
 
@@ -565,16 +617,15 @@ def hot_to_call(threshold=70):
     """Сколько горячих собственников ещё ждут звонка (для экрана «Сегодня»; ничего не меняет)."""
     with LOCK:
         return sum(1 for a in DATA["ads"].values()
-                   if a.get("status") in (None, "new") and (a.get("score") or 0) >= threshold and not a.get("gone"))
+                   if a.get("status") in (None, "new") and (a.get("score") or 0) >= threshold and is_live(a))
 
 
 def new_strong(threshold=75):
     """Сколько сильных собственников (оценка ≥ 75) появилось с прошлого утра. Первый раз (и при первом
     появлении OLX) только запоминаем, чтобы не объявить сразу сотни «новых»."""
     with LOCK:
-        last = DATA.get("last_scan")
-        strong = {k: a for k, a in DATA["ads"].items() if a.get("last_seen") == last
-                  and (a.get("score") or 0) >= threshold and a.get("status") in (None, "new")}
+        strong = {k: a for k, a in DATA["ads"].items() if a.get("status") in (None, "new")
+                  and (a.get("score") or 0) >= threshold and is_live(a)}
         first = "announced" not in DATA
         ann = set(DATA.get("announced") or [])
         olx_first = not DATA.get("olx_seen") and any(a.get("src") == "olx" for a in strong.values())
