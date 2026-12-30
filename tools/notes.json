@@ -278,5 +278,10 @@
     "ru": "Исправлены ошибки «torch.jit has no attribute load» и «No such file or directory … big-lama.pt» на Windows. Фото больше не превращаются в серый прямоугольник, если в объявлении скриншоты. Если нейросеть не загрузилась, объявление всё равно обрабатывается.",
     "uk": "Виправлено помилки «torch.jit has no attribute load» і «No such file or directory … big-lama.pt» на Windows. Фото більше не перетворюються на сірий прямокутник, якщо в оголошенні скриншоти. Якщо нейромережа не завантажилась, оголошення все одно обробляється.",
     "pl": "Naprawiono błędy „torch.jit has no attribute load” i „No such file or directory … big-lama.pt” na Windows. Zdjęcia nie zamieniają się już w szary prostokąt, gdy w ogłoszeniu są zrzuty ekranu. Jeśli sieć neuronowa się nie wczyta, ogłoszenie i tak zostaje przetworzone."
+  },
+  "1.18.7": {
+    "ru": "Фото в готовой квартире можно перетащить, сделать обложкой или убрать. Удалённое возвращает кнопка «Вернуть». Тёмные комнаты осветляются, цвета с iPhone не блёкнут, знак виден и на светлом фоне. В Telegram можно слать все фото, а не только первые 10 (в настройках). «Мои цели» считаются сами из СВК. Нажатия и удаления стали плавнее. Исправлены ошибки в договоре, у собственников и в отправке в Telegram.",
+    "uk": "Фото в готовій квартирі можна перетягнути, зробити обкладинкою або прибрати. Видалене повертає кнопка «Повернути». Темні кімнати освітлюються, кольори з iPhone не бліднуть, знак видно й на світлому тлі. У Telegram можна надсилати всі фото, а не лише перші 10 (у налаштуваннях). «Мої цілі» рахуються самі із СВК. Натискання й видалення стали плавнішими. Виправлено помилки в договорі, у власників і в надсиланні в Telegram.",
+    "pl": "Zdjęcia w gotowym mieszkaniu można przeciągnąć, ustawić jako okładkę albo ukryć. Usunięte przywraca przycisk „Cofnij”. Ciemne pokoje są rozjaśniane, kolory z iPhone’a nie bledną, a logo widać też na jasnym tle. Do Telegrama można wysyłać wszystkie zdjęcia, nie tylko pierwsze 10 (w ustawieniach). „Moje cele” liczą się same z SVK. Kliknięcia i usuwanie są płynniejsze. Naprawiono błędy w umowie, u właścicieli i w wysyłce do Telegrama."
   }
 }

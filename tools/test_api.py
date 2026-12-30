@@ -132,7 +132,7 @@ def main():
         # общие экраны
         s, st = req("/api/state")
         s2, td = req("/api/today")
-        check("сегодня", s2 == 200 and {"calls", "silent", "shows", "matches", "svk_done"} <= set(td), str(td)[:200])
+        check("сегодня", s2 == 200 and {"calls", "silent", "shows", "matches", "svk_done", "goals"} <= set(td), str(td)[:200])
         check("счётчик «Сегодня» в state", isinstance(st.get("today_n"), int))
         check("битый файл виден окну", [b["file"] for b in st.get("broken", [])] == ["app_calls.json"])
         check("битый файл отложен", any(n.startswith("app_calls.broken-") for n in os.listdir(os.path.join(root, "_program"))))
@@ -144,6 +144,20 @@ def main():
         check("flat", s == 200 and len(fd.get("photos", [])) == 2 and fd.get("facts"), str(fd)[:200])
         check("img", req("/img?w=200&f=" + urllib.request.quote(fd["photos"][0]["f"]), raw=True)[0] == 200)
         check("img вне папки 403/404", req("/img?f=../../etc/passwd", raw=True)[0] in (403, 404))
+        # порядок фото, обложка, убрать и вернуть
+        ids = [x["id"] for x in fd["photos"]]
+        check("порядок фото можно менять", fd.get("edit") is True and len(ids) == 2)
+        s, r = req("/api/photos", {"f": f, "order": ids[::-1]})
+        check("photos: порядок", s == 200 and [x["id"] for x in r["photos"]] != [] and r.get("undo"), str(r)[:200])
+        s, u = req("/api/undo", {"id": r.get("undo")})
+        check("photos: вернуть", s == 200 and len(u["flat"]["photos"]) == 2, str(u)[:200])
+        check("вернуть второй раз нельзя", req("/api/undo", {"id": r.get("undo")})[0] == 410)
+        s, r = req("/api/photos", {"f": f, "order": [req("/api/flat?f=" + urllib.request.quote(f))[1]["photos"][0]["id"]]})
+        check("photos: убрать", s == 200 and len(r["photos"]) == 1 and len(r["removed"]) == 1, str(r)[:200])
+        check("photos: вернуть убранное", req("/api/undo", {"id": r.get("undo")})[0] == 200
+              and len(req("/api/flat?f=" + urllib.request.quote(f))[1]["photos"]) == 2)
+        check("photos: чужие фото 409", req("/api/photos", {"f": f, "order": ["нет"]})[0] == 409)
+        check("photos: вне папки 403/404", req("/api/photos", {"f": "../_program", "order": ["x"]})[0] in (403, 404))
         s, _ = req("/api/opis", {"f": f, "text": "Новый текст\nОренда: 3 900 zł"})
         check("opis сохранить", s == 200)
         check("opis прочитать", "Новый текст" in (req("/api/flat?f=" + urllib.request.quote(f))[1].get("opis") or ""))
@@ -174,7 +188,11 @@ def main():
         s, r = req("/api/client", {"op": "viewed", "id": cid, "data": {"date": "25.11.2026", "address": "ul. Test 1",
                                                                        "rooms": "2", "rent": "3500"}})
         check("client viewed", s == 200, str(r)[:200])
-        check("client delete", req("/api/client", {"op": "delete", "id": cid})[0] == 200)
+        s, r = req("/api/client", {"op": "delete", "id": cid})
+        check("client delete", s == 200 and r.get("undo") and not req("/api/clients")[1]["clients"], str(r)[:200])
+        s, r = req("/api/undo", {"id": r.get("undo")})
+        check("client вернулся", s == 200 and r["client"]["id"] == cid and len(req("/api/clients")[1]["clients"]) == 1, str(r)[:200])
+        check("client delete навсегда", req("/api/client", {"op": "delete", "id": cid})[0] == 200)
         # рынок, собственники, перезвоны
         check("market", req("/api/market")[0] == 200)
         s, o = req("/api/owners")
@@ -190,7 +208,10 @@ def main():
         check("calls list", s == 200 and len(c.get("items", [])) == 1, str(c)[:200])
         k = c["items"][0]["id"]
         check("calls update", req("/api/calls", {"op": "update", "id": k, "note": "ok", "status": "done"})[0] == 200)
-        check("calls delete", req("/api/calls", {"op": "delete", "id": k})[0] == 200)
+        s, r = req("/api/calls", {"op": "delete", "id": k})
+        check("calls delete", s == 200 and not r["items"] and r.get("undo"), str(r)[:200])
+        check("calls вернулся", len(req("/api/undo", {"id": r.get("undo")})[1].get("items", [])) == 1)
+        check("отмена неизвестного задания 404", req("/api/cancel", {"id": "нет"})[0] == 404)
         check("ping", req("/api/ping", {})[0] == 200)
         check("неизвестный адрес 404", req("/api/nothing")[0] == 404)
         s, w = req("/api/window")

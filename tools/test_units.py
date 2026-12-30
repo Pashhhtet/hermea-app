@@ -9,6 +9,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "program"))
@@ -16,12 +17,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import app_calls  # noqa: E402
 import app_clients  # noqa: E402
 import app_copies  # noqa: E402
+import app_flats  # noqa: E402
 import app_i18n  # noqa: E402
 import app_match  # noqa: E402
 import app_owners  # noqa: E402
 import app_store  # noqa: E402
+import app_svk  # noqa: E402
+import app_undo  # noqa: E402
 import app_browser  # noqa: E402
 import hermea_fx  # noqa: E402
+import hermea_tg  # noqa: E402
 import quality  # noqa: E402
 import app_update  # noqa: E402
 import app_searches  # noqa: E402
@@ -121,8 +126,18 @@ try:
     eq("клиент: показ без даты не записывается", False, True)
 except ValueError:
     eq("клиент: показ без даты не записывается", True, True)
-_c = app_clients.contact_remove(_cid, _c["log"][0]["id"])
+_was = json.dumps(app_clients.get(_cid), sort_keys=True)
+_c, _back = app_clients.contact_remove(_cid, _c["log"][0]["id"])
 eq("клиент: удалил показ — его больше нет", app_clients.next_show(_c), None)
+_c = _back()
+eq("клиент: вернул показ — карточка как была", json.dumps(app_clients.get(_cid), sort_keys=True), _was)
+_c, _ = app_clients.contact_remove(_cid, _c["log"][0]["id"])
+eq("клиент: второе удаление того же — возвращать нечего", app_clients.contact_remove(_cid, "нет")[1], None)
+_two, _ = app_clients.create({"name": "Вторая", "status": "search"})
+_back = app_clients.delete(_cid)
+eq("клиент: удалён целиком", [c["id"] for c in app_clients.all_clients()], [_two["id"]])
+_back()
+eq("клиент: вернулся на своё место", [c["id"] for c in app_clients.all_clients()], [_cid, _two["id"]])
 _c, _ = app_clients.update(_cid, {"status": "deal"})
 eq("клиент: сделка — «молчит» не считается", app_clients.silent_days(_c), None)
 shutil.rmtree(_tc, ignore_errors=True)
@@ -311,9 +326,15 @@ eq("копии: «уже у нас» не агентство; только ул�
 a = {"why": [], "copies": {"items": [dict(next(c for c in got if not c["ours"]), how="photo")]}}
 today = dt.date.today().isoformat()
 eq("копии: проверка без фото и этажа повторяется, когда они появились",
-   [app_owners._stale(x, 3) for x in ({"copies": {"checked": today, "full": True}, "imgs": ["u"]},
-                                      {"copies": {"checked": today}, "imgs": ["u"]}, {"copies": {"checked": today}}, {})],
+   [app_owners._stale(x, 3) for x in ({"copies": {"checked": today, "full": True, "sites": ["otodom", "olx"]}, "imgs": ["u"]},
+                                      {"copies": {"checked": today, "sites": ["otodom", "olx"]}, "imgs": ["u"]},
+                                      {"copies": {"checked": today, "sites": ["otodom", "olx"]}}, {})],
    [False, True, False, True])
+eq("копии: отказ сайта и старые записи без ответа сайтов — «не проверено», ищем снова",
+   [app_owners._stale({"copies": c}, 3) for c in ({"checked": today}, {"checked": today, "sites": ["olx"], "error": "HTTP Error 405: "})],
+   [True, True])
+eq("копии: отказ отличаем от «нет связи»", [app_copies.refused(x) for x in ("HTTP Error 405: ", "HTTP 403", "timed out", "", None)],
+   [True, True, False, False, False])
 eq("копии: те же фото — с агентствами работает", [w for w in app_owners.score(a, "2026-11-25")[1] if w[0].startswith("agency")], [["agency", 1]])
 otod = {"data": {"searchAds": {"items": [
     {"id": 5, "slug": "x-ID5", "isPrivateOwner": False, "areaInSquareMeters": 80, "roomsNumber": "THREE", "totalPrice": {"value": 6100},
@@ -354,8 +375,8 @@ for k, v in app_i18n.MSG.items():
 # ---- профиль Chrome для ссылок: список из «Local State» и команда открытия
 _ls = os.path.join(tempfile.mkdtemp(), "Local State")
 with open(_ls, "w", encoding="utf-8") as _f:
-    json.dump({"profile": {"info_cache": {"Default": {"name": "Павел", "user_name": "toto@gmail.com"},
-                                          "Profile 2": {"name": "Pavel", "user_name": "zavidnyipavel@gmail.com"}}}}, _f)
+    json.dump({"profile": {"info_cache": {"Default": {"name": "Павел", "user_name": "one@example.com"},
+                                          "Profile 2": {"name": "Pavel", "user_name": "two@example.com"}}}}, _f)
 eq("chrome: профили читаются", [p["dir"] for p in app_browser.profiles(_ls)], ["Profile 2", "Default"])
 eq("chrome: битый файл — пустой список", app_browser.profiles(_ls + "-нет"), [])
 if sys.platform == "darwin":
@@ -396,6 +417,118 @@ _t = cv2.warpAffine(_g, cv2.getRotationMatrix2D((600, 450), 2.5, 1.0), (1200, 90
 _how = quality.straighten(_t, verbose=True)[1]
 _m = re.search(r"поворот ([+-][\d.]+)°", _how)
 eq("горизонт: наклон 2.5° выровнен полностью", bool(_m) and abs(abs(float(_m.group(1))) - 2.5) < 0.4, True)
+
+# ---- недосвеченная комната: стены становятся светлее, нормальное фото не меняется вовсе
+def _dim(k):
+    room = np.full((600, 900, 3), 225 * k, np.float32)          # нейтральные стены и потолок
+    room[380:, :420] = (60 * k, 80 * k, 110 * k)                # мебель
+    room[430:560, 500:760] = (120 * k, 100 * k, 90 * k)
+    return np.clip(room, 0, 255).astype(np.uint8)
+
+
+_dark, _k = hermea_fx.lift_dark(_dim(.42))
+eq("свет: тёмная комната осветлена", _k > 0 and _dark[:200].mean() > _dim(.42)[:200].mean() * 1.3, True)
+_norm, _k = hermea_fx.lift_dark(_dim(1.0))
+eq("свет: нормальное фото не тронуто", (_k, bool(np.array_equal(_norm, _dim(1.0)))), (0, True))
+
+# ---- Telegram: альбомы по 10, последний не остаётся из одного фото; оборвалось — продолжаем с того же места
+eq("альбомы", [[len(a) for a in hermea_tg._albums(list(range(n)))] for n in (1, 6, 10, 11, 18, 21)],
+   [[1], [6], [10], [9, 2], [10, 8], [10, 9, 2]])
+_fl = os.path.join(tempfile.mkdtemp(), "Kvartira")
+os.makedirs(os.path.join(_fl, "hermea"))
+for _i in range(12):
+    open(os.path.join(_fl, "hermea", f"p{_i + 1}_hermea.jpg"), "wb").write(b"%d" % (_i + 1))
+open(os.path.join(_fl, "opis.txt"), "w", encoding="utf-8").write("Описание\n---\nхвост\n")
+_sent, _fail, _call = [], [2], hermea_tg.tg_call
+
+
+def _tg(token, method, fields=None, files=None):
+    if len(_sent) + 1 == _fail[0]:
+        _fail[0] = 0
+        raise RuntimeError("нет связи")
+    _sent.append([b.decode() for _, b in (files or {}).values()])
+
+
+hermea_tg.tg_call = _tg
+try:
+    hermea_tg.tg_send("t", "1", _fl, every=True)
+    eq("Telegram: обрыв виден", False, True)
+except RuntimeError:
+    pass
+hermea_tg.tg_send("t", "1", _fl, every=True)
+eq("Telegram: после обрыва фото не повторяются", _sent, [[str(i) for i in range(1, 11)], ["11", "12"]])
+_sent.clear()
+hermea_tg.tg_send("t", "1", _fl)
+eq("Telegram: по умолчанию первые 10", _sent, [[str(i) for i in range(1, 11)]])
+hermea_tg.tg_call = _call
+
+# ---- порядок фото: имена файлов под порядок, убранные рядом, всё можно вернуть
+app_flats.KV = os.path.realpath(tempfile.mkdtemp())
+_fl = os.path.join(app_flats.KV, "Flat")
+for _d in ("hermea", "oryginal"):
+    os.makedirs(os.path.join(_fl, _d))
+for _i in range(1, 5):
+    open(os.path.join(_fl, "hermea", f"p{_i}_hermea.jpg"), "wb").write(b"foto%d" % _i)
+    open(os.path.join(_fl, "oryginal", f"0{_i}.webp"), "wb").write(b"o")
+app_flats.write_meta(_fl, photos={f"p{i}_hermea.jpg": f"0{i}.webp" for i in range(1, 5)})
+
+
+def _files():
+    return [open(os.path.join(_fl, p), "rb").read().decode()[-1] for p in app_flats.flat_photos(_fl)]
+
+
+_was = app_flats.photos_set("Flat", ["03.webp", "01.webp", "02.webp", "04.webp"])
+eq("фото: обложка и порядок", (_files(), _was[0]), (["3", "1", "2", "4"], "01.webp"))
+app_flats.photos_set("Flat", ["03.webp", "02.webp", "04.webp"])
+_det = app_flats.flat_detail("Flat")
+eq("фото: убранное лежит отдельно", (_files(), [p["id"] for p in _det["removed"]]), (["3", "2", "4"], ["01.webp"]))
+eq("фото: «до/после» идёт за своим оригиналом", [p["orig"] for p in _det["photos"]],
+   ["Flat/oryginal/03.webp", "Flat/oryginal/02.webp", "Flat/oryginal/04.webp"])
+app_flats.photos_set("Flat", _was)
+eq("фото: вернули всё", (_files(), os.path.exists(os.path.join(_fl, app_flats.ASIDE))), (["1", "2", "3", "4"], False))
+for _bad in ([], ["01.webp", "01.webp"], ["чужое"]):
+    try:
+        app_flats.photos_set("Flat", _bad)
+        eq(f"фото: неверный порядок {_bad} отклонён", False, True)
+    except ValueError:
+        pass
+eq("фото: после отказов всё на месте", _files(), ["1", "2", "3", "4"])
+_held = open(os.path.join(_fl, "hermea", "p2_hermea.jpg"), "rb")       # на Windows занятый файл не переименовать
+threading.Timer(0.4, _held.close).start()
+app_flats.photos_set("Flat", _was[::-1])
+eq("фото: файл ненадолго занят — порядок всё равно меняется", _files(), ["4", "3", "2", "1"])
+
+# ---- «Вернуть», перезвоны, СВК и цели
+_log = []
+_id = app_undo.add(lambda: "вернул", lambda: _log.append("забыл"))
+eq("вернуть: один раз", app_undo.run(_id), "вернул")
+try:
+    app_undo.run(_id)
+    eq("вернуть: второй раз нельзя", False, True)
+except KeyError:
+    pass
+app_undo.add(lambda: None, lambda: _log.append("забыл"))
+app_undo.sweep(everything=True)
+eq("вернуть: при закрытии отложенное стирается", _log, ["забыл"])
+_tc = tempfile.mkdtemp()
+app_calls.init(_tc)
+app_calls.DATA["items"] = [{"id": "a", "img": {"url": "https://x/1.jpg", "plan": False}, "status": "open"}, {"id": "b", "status": "open"}]
+eq("перезвон: фото старых записей", [x["img"] for x in app_calls.public()["items"]], ["https://x/1.jpg", ""])
+_back = app_calls.delete("a")
+eq("перезвон: удалён", [x["id"] for x in app_calls.DATA["items"]], ["b"])
+_back()
+eq("перезвон: вернулся на место", [x["id"] for x in app_calls.DATA["items"]], ["a", "b"])
+app_svk.init(_tc)
+_day = dt.date.today().isoformat()
+for _m in ("duty", "leads", "ads", "base"):
+    app_svk.apply({"op": "add", "date": _day, "m": _m, "d": 1})
+eq("цели: те же цифры, что в СВК", app_svk.goals(_day), {"pub": 1, "own": 0, "leads": 2, "shows": 0, "base": 1})
+_v, _back = app_svk.undo_event(_day, app_svk.get(_day, _day)["days"][0]["log"][0]["id"])
+eq("СВК: запись удалена", _v["v"]["duty"], 0)
+eq("СВК: запись вернулась первой", _back()["log"][0]["m"], "duty")
+app_svk.apply({"op": "add", "date": _day, "m": "leads", "d": -1})
+eq("цели: «−» убирает последний лид", app_svk.goals(_day)["leads"], 1)
+shutil.rmtree(_tc, ignore_errors=True)
 
 print("UNITS OK" if not FAILS else f"UNITS: ошибок {len(FAILS)}")
 sys.exit(1 if FAILS else 0)

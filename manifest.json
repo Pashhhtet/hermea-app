@@ -1,9 +1,9 @@
 {
- "version": "1.18.6",
+ "version": "1.18.7",
  "notes": {
-  "ru": "Исправлены ошибки «torch.jit has no attribute load» и «No such file or directory … big-lama.pt» на Windows. Фото больше не превращаются в серый прямоугольник, если в объявлении скриншоты. Если нейросеть не загрузилась, объявление всё равно обрабатывается.",
-  "uk": "Виправлено помилки «torch.jit has no attribute load» і «No such file or directory … big-lama.pt» на Windows. Фото більше не перетворюються на сірий прямокутник, якщо в оголошенні скриншоти. Якщо нейромережа не завантажилась, оголошення все одно обробляється.",
-  "pl": "Naprawiono błędy „torch.jit has no attribute load” i „No such file or directory … big-lama.pt” na Windows. Zdjęcia nie zamieniają się już w szary prostokąt, gdy w ogłoszeniu są zrzuty ekranu. Jeśli sieć neuronowa się nie wczyta, ogłoszenie i tak zostaje przetworzone."
+  "ru": "Фото в готовой квартире можно перетащить, сделать обложкой или убрать. Удалённое возвращает кнопка «Вернуть». Тёмные комнаты осветляются, цвета с iPhone не блёкнут, знак виден и на светлом фоне. В Telegram можно слать все фото, а не только первые 10 (в настройках). «Мои цели» считаются сами из СВК. Нажатия и удаления стали плавнее. Исправлены ошибки в договоре, у собственников и в отправке в Telegram.",
+  "uk": "Фото в готовій квартирі можна перетягнути, зробити обкладинкою або прибрати. Видалене повертає кнопка «Повернути». Темні кімнати освітлюються, кольори з iPhone не бліднуть, знак видно й на світлому тлі. У Telegram можна надсилати всі фото, а не лише перші 10 (у налаштуваннях). «Мої цілі» рахуються самі із СВК. Натискання й видалення стали плавнішими. Виправлено помилки в договорі, у власників і в надсиланні в Telegram.",
+  "pl": "Zdjęcia w gotowym mieszkaniu można przeciągnąć, ustawić jako okładkę albo ukryć. Usunięte przywraca przycisk „Cofnij”. Ciemne pokoje są rozjaśniane, kolory z iPhone’a nie bledną, a logo widać też na jasnym tle. Do Telegrama można wysyłać wszystkie zdjęcia, nie tylko pierwsze 10 (w ustawieniach). „Moje cele” liczą się same z SVK. Kliknięcia i usuwanie są płynniejsze. Naprawiono błędy w umowie, u właścicieli i w wysyłce do Telegrama."
  },
  "pip": [
   "pypdf>=4",
@@ -43,25 +43,25 @@
   {
    "path": "app/base.css",
    "src": "program/app/base.css",
-   "sha256": "5adeea4f2a5a0724ea0d75b4532c7a51fbd2756e54f3a308c8c39530e6b29a6a",
+   "sha256": "7e92c68e420158a2b08e66accda4f34687cf61e8319227783deb69f4a4ab5d42",
    "exec": false
   },
   {
    "path": "app/clients.css",
    "src": "program/app/clients.css",
-   "sha256": "893a25854878061a88dc9e0433efefe0e85e8529cd6a95b86c45fde881ad95fc",
+   "sha256": "7380196e00fe646e66a6b8756545454207d0a317368c57895c0d39d8113e6d6e",
    "exec": false
   },
   {
    "path": "app/clients.js",
    "src": "program/app/clients.js",
-   "sha256": "308239fba122334ab9d01bb66e6ef9ab47e2ee991ea28aa1fb30fb1f27d19ba3",
+   "sha256": "9d893f90d589f993ef87a840bf01281f5dbad84d39d4333cdef1ab3fcc8b226c",
    "exec": false
   },
   {
    "path": "app/core.js",
    "src": "program/app/core.js",
-   "sha256": "e01b6f08a7bc594ac0bd1a1f5403d546a330cd2679bf1b371a3af065faceb61b",
+   "sha256": "a82856299222c23889f0d6fb6658c390bbc386fd46cd25abbdd9d2d907387bb0",
    "exec": false
   },
   {
@@ -79,19 +79,19 @@
   {
    "path": "app/i18n.js",
    "src": "program/app/i18n.js",
-   "sha256": "dad95baebeb116ef70beab05424b368335a4db28da2c1f3261852380a9554669",
+   "sha256": "7033b38a68e6215e2e8b2691c8007476b89bc34a01862effed99e13c3ae48425",
    "exec": false
   },
   {
    "path": "app/index.html",
    "src": "program/app/index.html",
-   "sha256": "f3903d75712e082067df76c2f18ee0351fa8ecc2c22e110e6c483296005d6a5b",
+   "sha256": "2cc68b20dc7503a18785803794bb7c914d13520c9adbd3c858088ce53e3935a1",
    "exec": false
   },
   {
    "path": "app/ipad.css",
    "src": "program/app/ipad.css",
-   "sha256": "7b3f2f6af8d3cf56d9f17264b1000bc843c46a0225f7e8b3dcf099c702601ca4",
+   "sha256": "c45051875983655cd4fda2274a381e20be55990e7f76a2c6c36a086694b0c048",
    "exec": false
   },
   {
@@ -119,6 +119,18 @@
    "exec": false
   },
   {
+   "path": "app/motion.css",
+   "src": "program/app/motion.css",
+   "sha256": "e74a4d8ab36c6b21ff17ebaeb098534e5b699ceec8a0bc0a977d97f9de4c5380",
+   "exec": false
+  },
+  {
+   "path": "app/motion.js",
+   "src": "program/app/motion.js",
+   "sha256": "882dac453f17ce588d738af5dd759d024b8c01ea96c3989a15367a5cdf6fae2d",
+   "exec": false
+  },
+  {
    "path": "app/owner_texts.js",
    "src": "program/app/owner_texts.js",
    "sha256": "08756753caffc3b712c58614a32dbca28d167c6805502bd0c4ebe93f93a7d156",
@@ -127,37 +139,37 @@
   {
    "path": "app/owners.css",
    "src": "program/app/owners.css",
-   "sha256": "d07f6725d3b774d2e3656e77922857794db233b9efbfd51d5061eaa3b31cf661",
+   "sha256": "d148cb79d29578169ead6ea06925c38fd87008c6fa5f12abced04168217a6263",
    "exec": false
   },
   {
    "path": "app/owners.js",
    "src": "program/app/owners.js",
-   "sha256": "cc7ff6cd98bb738f276293f93e755ef30997991dde0500afbdbe597371ecaceb",
+   "sha256": "36a2d4029fcf0cca49db3c01ee87229f31a14e44b0888b622391f8275d23a58a",
    "exec": false
   },
   {
    "path": "app/photo.css",
    "src": "program/app/photo.css",
-   "sha256": "64b702bb4323c1f87cf0cae004962018b075974bf01dba0c9cb7fb3e827cd0ff",
+   "sha256": "7e6aaae01c42224a2d5965b23a0a8ae7bb2c69a327a70da111b9c6ab282db2d2",
    "exec": false
   },
   {
    "path": "app/photo.js",
    "src": "program/app/photo.js",
-   "sha256": "fbfe87da747f80352df81f48a06bcb64d8a07c68a0bf4fd2fb145a27a86dab5a",
+   "sha256": "52f40b88c2c363a57bc6e929d289dd0db1456ede0c47a57dc91e0dae8dfad932",
    "exec": false
   },
   {
    "path": "app/svk.css",
    "src": "program/app/svk.css",
-   "sha256": "2e9bca0e48f07e8abe379f88ba00c63a0832048a8529401bfff4eec3cbf34703",
+   "sha256": "d0c80b72b295b6e2cf4988aba52f1057148f0ce71f3e004923c417db1b2c2888",
    "exec": false
   },
   {
    "path": "app/svk.js",
    "src": "program/app/svk.js",
-   "sha256": "38e3bba3c0436d0c7f696d0e42f87f984853a4099125c9c5b4c92d9ec6165adc",
+   "sha256": "8755a38e1a53672ae715724486fd7c2f3ded890e9427940edf6c5e64569d4d33",
    "exec": false
   },
   {
@@ -169,13 +181,19 @@
   {
    "path": "app/today.css",
    "src": "program/app/today.css",
-   "sha256": "d5f9992cb452412fc3415b6488a1bbfbc119249bcdfc4d4101555fc0b9929a4d",
+   "sha256": "b11609bf4d89ce2162d419a83dcec5b6ff6571a649ebdfe4c9fd601afb52f0fd",
    "exec": false
   },
   {
    "path": "app/today.js",
    "src": "program/app/today.js",
-   "sha256": "9ced091a77a2948fa727c54eaa73863a53843093b603b1f5302855881ac5da2a",
+   "sha256": "51e9b72ebabd17cfa9e96615c42a18278c9b16dee0d5f9daadb99797a774b051",
+   "exec": false
+  },
+  {
+   "path": "app/tray.js",
+   "src": "program/app/tray.js",
+   "sha256": "f310a2987100f518e3aabdc1817efc0d71eb704aee101a9a0fe89e10d629fade",
    "exec": false
   },
   {
@@ -187,37 +205,37 @@
   {
    "path": "app_calls.py",
    "src": "program/app_calls.py",
-   "sha256": "d9ef448af379e2623b1b9092685493679d37b996cc1a48ef33aa242fa15dca58",
+   "sha256": "521c80d3007e5f27c17ef7409061e690904617d94524f1492427fc96f3bc012b",
    "exec": false
   },
   {
    "path": "app_clients.py",
    "src": "program/app_clients.py",
-   "sha256": "6362dd9304b16e9c85d4788c20f863e3506e16e80da9eccf7eabc53aaec683c2",
+   "sha256": "29c20cbfda28b55c9e5c347dc8c170e62f9d5bc48a4754e008050daf142ce879",
    "exec": false
   },
   {
    "path": "app_contract.py",
    "src": "program/app_contract.py",
-   "sha256": "73093d53d1d6ac5f338a2655f4c17414f9f54fd8388c5e0230c89aff59e0ef6f",
+   "sha256": "bd78d14073e2dc3c6689d8edb2e9fbf4c6624885a5439398dd72a5cac8e5066a",
    "exec": false
   },
   {
    "path": "app_copies.py",
    "src": "program/app_copies.py",
-   "sha256": "6792bf0154bc9156bf198ce3f058b307ce423c191356843b852d86a0c4acea85",
+   "sha256": "cec1c6b5acad25f57b0109961b5224e570a3a0990ce7b0277b20eb973b1c28e4",
    "exec": false
   },
   {
    "path": "app_flats.py",
    "src": "program/app_flats.py",
-   "sha256": "011f1e634453e1583725ff0cccc8966305a251ca442a6d708f4964c1e628c5a8",
+   "sha256": "2cedf93d5ace70c9cd23044b21098203ce1e40fdf3f059cba31a9feab858bcc5",
    "exec": false
   },
   {
    "path": "app_i18n.py",
    "src": "program/app_i18n.py",
-   "sha256": "f2b481cfcfaa6447349aad5a92c8236e661d597768b8a798e8fbef15a9e24563",
+   "sha256": "5b0a9781e35a832b6e49017078a095dc5c40bba69cf9590a6cb08ff4ff00ac60",
    "exec": false
   },
   {
@@ -241,37 +259,43 @@
   {
    "path": "app_owners.py",
    "src": "program/app_owners.py",
-   "sha256": "c86429c6e0279590a39a9e476a13fa56a89527a481ea8c302a3b33800c667a69",
+   "sha256": "9b4552237756a63b2515ac5fe6d02bab963262f89c9c16b8835abc9ad1e2dcf5",
    "exec": false
   },
   {
    "path": "app_searches.py",
    "src": "program/app_searches.py",
-   "sha256": "c3686ea2c3def129fbde1314c24ab6cdc8bac4bfc36ee081211bcf0c926096e5",
+   "sha256": "b3935c48537ab80c6f20cc54d316621d10292bae10aa031aab529f9bda49a2f2",
    "exec": false
   },
   {
    "path": "app_server.py",
    "src": "program/app_server.py",
-   "sha256": "16e071401b86bc8c257abafc99f043f0e9147d3b30a1d6d3b881ec61c2f81bd1",
+   "sha256": "213a9c1686447ae2f9796b2b951b7385fccfaf81c883392dab187457fc8201e3",
    "exec": false
   },
   {
    "path": "app_store.py",
    "src": "program/app_store.py",
-   "sha256": "afbe720d076dabcf7bcc88c06f802cb4593f96797df4ff11817ee959de4e3d6f",
+   "sha256": "551bd70f4942a22339c0c516ff4f0396f9fe5eba69e88ea3dbdaa49c45b9d905",
    "exec": false
   },
   {
    "path": "app_svk.py",
    "src": "program/app_svk.py",
-   "sha256": "ec45cad59e42cec27408cf9920edb5ce9bd7ad7bd305bd13ebe38cbdbe637a8a",
+   "sha256": "bd5ad19ffcdbcd5933318c486069f147cb23556a8a3b754806827dbb3b602904",
+   "exec": false
+  },
+  {
+   "path": "app_undo.py",
+   "src": "program/app_undo.py",
+   "sha256": "745443b52c24e705df373749e1ecc762c3c8113c6535febff45a56a60a0ef730",
    "exec": false
   },
   {
    "path": "app_update.py",
    "src": "program/app_update.py",
-   "sha256": "be0ce4fb09818cb11c8cce7263ba92322126f974f7dc0fdea31338bb289cf0fd",
+   "sha256": "8c5c494fdf98c50d7768e37e97bf054f7a2fed25380a1fc430c8b0ed963bfe14",
    "exec": false
   },
   {
@@ -289,7 +313,7 @@
   {
    "path": "hermea.py",
    "src": "program/hermea.py",
-   "sha256": "6c8b76ae103ecd5e611e68b9f3eb1deb54fb074834ff896eae1402d3154af8ca",
+   "sha256": "c6e8da3ed6740a5ed8d0b698add96bd0994763942dc6383f3ff2e0455e8a5445",
    "exec": false
   },
   {
@@ -301,13 +325,13 @@
   {
    "path": "hermea_fx.py",
    "src": "program/hermea_fx.py",
-   "sha256": "28cf6b45d05dd1c782b7a7ae11e988e648eb42b3168707650330aff596128cba",
+   "sha256": "cca0d3cf8db0b1910bbc569ec0d455b0c2f608ae741df4ab9d325cfc4c156947",
    "exec": false
   },
   {
    "path": "hermea_paths.py",
    "src": "program/hermea_paths.py",
-   "sha256": "760717676eb7fd21888a7e05438a7227dbccd698e420939b1c5de92c7f09e92a",
+   "sha256": "daadcd21771fea87d687fb2b5400533814d5ab5ac7f2b3910af3e3f9dc19a3b7",
    "exec": false
   },
   {
@@ -319,7 +343,7 @@
   {
    "path": "hermea_tg.py",
    "src": "program/hermea_tg.py",
-   "sha256": "c0c4699fbb975080d289580a293f798e74b5c9e0afeed11fd45366b433be7be7",
+   "sha256": "7384e3df27879ccc594bd8116091e54bffe64d7793a68cdbce01addccf8c36c2",
    "exec": false
   },
   {
@@ -343,13 +367,13 @@
   {
    "path": "quality.py",
    "src": "program/quality.py",
-   "sha256": "48dad50b5f00fe9345df73cbe4d89a42a3fa4ca629374d3b85ba8fd9e10b0355",
+   "sha256": "c052fa0e5c2aee6bdeb5ac44447d4d60203cc294f10454682458b70cbbf0fb30",
    "exec": false
   },
   {
    "path": "sites.py",
    "src": "program/sites.py",
-   "sha256": "7f402f46222a2dbd5f1b8034f0161219d4bd8a62c10c299dad2d264ca5e8d0bc",
+   "sha256": "ae7ea8369e81b652b4b4ca0183d603051576f3fa9fe47bf07a08f7257cd70015",
    "exec": false
   },
   {
@@ -361,13 +385,13 @@
   {
    "path": "КАК ПОЛЬЗОВАТЬСЯ.txt",
    "src": "program/КАК ПОЛЬЗОВАТЬСЯ.txt",
-   "sha256": "c10ebe7e308097de1de09b744f9e251453ee5eca903455d72a082aa96ece8d5f",
+   "sha256": "c17b338d592e450ef82de711025528f407e9a2a58c1f011e803d5f6251df49e3",
    "exec": false
   },
   {
    "path": "КАРТА_КОДА.md",
    "src": "program/КАРТА_КОДА.md",
-   "sha256": "f52530fcde20ab8e1680ddad31cd0ffaa0b1717f0427e78cc0055a25205fdc7f",
+   "sha256": "8a22b91de7ec25397a94568c8e16443ee0e4361c01cd23ba7290f35dc99b8a62",
    "exec": false
   },
   {
@@ -385,7 +409,7 @@
   {
    "path": "Установка.command",
    "src": "program/Установка.command",
-   "sha256": "7bad506a5e7c157b538aec1ca20e28ec58e54361cb8267919155b2d06ddbdf98",
+   "sha256": "d9f5ad3ef95c54ae151670d25edd2f39b2586de9f93b0c36e6cb2adca97b5388",
    "exec": true
   }
  ]

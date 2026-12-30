@@ -20,7 +20,7 @@ fi
 python3 -m venv .venv || { echo "Ошибка создания окружения"; read -p "Enter..."; exit 1; }
 .venv/bin/python -m pip install --upgrade pip -q
 echo "Ставлю библиотеки (несколько минут)..."
-.venv/bin/python -m pip install -q torch opencv-python-headless pillow numpy curl_cffi certifi pypdf reportlab || { echo "Ошибка установки библиотек"; read -p "Enter..."; exit 1; }
+.venv/bin/python -m pip install -q "torch<2.16" opencv-python-headless pillow numpy curl_cffi certifi pypdf "reportlab>=4,<4.3" || { echo "Ошибка установки библиотек"; read -p "Enter..."; exit 1; }
 if [ ! -s big-lama.pt ]; then
   echo "Скачиваю нейросеть для удаления водяного знака (~200 МБ)..."
   curl -L --fail -o big-lama.pt https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt || { echo "Не удалось скачать модель"; read -p "Enter..."; exit 1; }

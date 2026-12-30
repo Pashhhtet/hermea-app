@@ -63,7 +63,7 @@ st = json.loads(get("/api/state"))
 assert st["version"], st
 html = get(f"/?t={tok}").decode("utf-8")
 assert "clients.js" in html and "__TOKEN__" not in html
-for f in ("svk.js", "clients.js", "templates.js", "svk.css", "clients.css", "hermea.ico"):
+for f in ("motion.js", "tray.js", "photo.js", "svk.js", "clients.js", "templates.js", "motion.css", "svk.css", "clients.css", "hermea.ico"):
     assert len(get("/app/" + f)) > 500, f
 c = post("/api/client", {"op": "create", "data": {"name": "Test", "source": "direct"}})
 assert c["svk"] == ["direct"], c

@@ -126,18 +126,29 @@ def photo_state(path):
     return shown, aside
 
 
+def _rename(a, b):
+    """Windows не переименует файл, пока его кто-то читает (окно, проводник, антивирус): пробуем ещё пару секунд."""
+    for left in range(20, -1, -1):
+        try:
+            return os.replace(a, b)
+        except PermissionError:
+            if os.name != "nt" or not left:
+                raise
+            time.sleep(0.1)
+
+
 def _move_all(steps, then):
     """Переименовать и записать пометки (then) — всё или ничего: не вышло — возвращаем имена, как были."""
     done = []
     try:
         for a, b in steps:
-            os.replace(a, b)
+            _rename(a, b)
             done.append((a, b))
         then()
     except OSError:
         for a, b in reversed(done):
             try:
-                os.replace(b, a)
+                _rename(b, a)
             except OSError:
                 pass
         raise

@@ -51,18 +51,16 @@ if [ -d "$PROG/.venv" ] && ! "$PROG/.venv/bin/python" -m pip --version >/dev/nul
 [ -d "$PROG/.venv" ] || "$PY" -m venv "$PROG/.venv"
 VPY="$PROG/.venv/bin/python"
 "$VPY" -m pip install --upgrade pip -q --disable-pip-version-check
-"$VPY" -m pip install -q --disable-pip-version-check "torch<2.16" opencv-python-headless pillow numpy curl_cffi certifi open_clip_torch pypdf "reportlab>=4,<4.3"
+"$VPY" -m pip install -q --disable-pip-version-check "torch<2.16" opencv-python-headless pillow numpy curl_cffi certifi pypdf "reportlab>=4,<4.3"
 
 if [ -z "$HERMEA_SKIP_MODELS" ]; then
-  step "Нейросети (около 600 МБ, один раз)"
+  step "Нейросеть для водяного знака (около 200 МБ, один раз)"
   fetch_model() {   # имя, ссылка
     if [ -s "$PROG/$1" ] && [ "$(stat -f%z "$PROG/$1" 2>/dev/null || stat -c%s "$PROG/$1")" -gt 1000000 ]; then return; fi
     echo "Скачиваю $1..."
     get "$2" "$PROG/$1" || { rm -f "$PROG/$1"; echo "Не скачалось: $1 (программа будет работать без него)"; }
   }
   fetch_model big-lama.pt https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt
-  fetch_model realesr-general-x4v3.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
-  fetch_model clip-rn50-cc12m.pt https://github.com/mlfoundations/open_clip/releases/download/v0.2-weights/rn50-quickgelu-cc12m-f000538c.pt
 fi
 
 xattr -dr com.apple.quarantine "$ROOT" 2>/dev/null || true

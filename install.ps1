@@ -80,24 +80,20 @@ if ((Test-Path $venv) -and -not (Test-Path (Join-Path $venv "Scripts\python.exe"
 if (-not (Test-Path $venv)) { & $py -m venv $venv; if ($LASTEXITCODE -ne 0) { throw "Не получилось создать окружение Python" } }
 $vpy = Join-Path $venv "Scripts\python.exe"
 & $vpy -m pip install --upgrade pip -q --disable-pip-version-check
-& $vpy -m pip install -q --disable-pip-version-check "torch<2.16" torchvision --index-url https://download.pytorch.org/whl/cpu
+& $vpy -m pip install -q --disable-pip-version-check "torch<2.16" --index-url https://download.pytorch.org/whl/cpu
 if ($LASTEXITCODE -ne 0) { throw "Не установилась библиотека torch" }
-& $vpy -m pip install -q --disable-pip-version-check opencv-python-headless pillow numpy curl_cffi certifi open_clip_torch pypdf "reportlab>=4,<4.3" pillow-heif
+& $vpy -m pip install -q --disable-pip-version-check opencv-python-headless pillow numpy curl_cffi certifi pypdf "reportlab>=4,<4.3" pillow-heif
 if ($LASTEXITCODE -ne 0) { throw "Не установились библиотеки" }
 
-# ---------------------------------------------------------------- нейросети
+# ---------------------------------------------------------------- нейросеть
 if (-not $env:HERMEA_SKIP_MODELS) {
-    Step "Нейросети (около 600 МБ, один раз)"
-    $models = @(
-        @("big-lama.pt", "https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt"),
-        @("realesr-general-x4v3.pth", "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth"),
-        @("clip-rn50-cc12m.pt", "https://github.com/mlfoundations/open_clip/releases/download/v0.2-weights/rn50-quickgelu-cc12m-f000538c.pt")
-    )
-    foreach ($m in $models) {
-        $out = Join-Path $Prog $m[0]
-        if ((Test-Path $out) -and ((Get-Item $out).Length -gt 1MB)) { continue }
-        Write-Host "Скачиваю $($m[0])..."
-        try { Get-File $m[1] $out } catch { Write-Host "Не скачалось: $($m[0]) (программа будет работать без него)" -ForegroundColor Red }
+    Step "Нейросеть для водяного знака (около 200 МБ, один раз)"
+    $name = "big-lama.pt"
+    $out = Join-Path $Prog $name
+    if (-not ((Test-Path $out) -and ((Get-Item $out).Length -gt 1MB))) {
+        Write-Host "Скачиваю $name..."
+        try { Get-File "https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/$name" $out }
+        catch { Write-Host "Не скачалось: $name (программа будет работать без него)" -ForegroundColor Red }
     }
 }
 

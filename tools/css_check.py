@@ -12,6 +12,8 @@ APP = Path(__file__).resolve().parent.parent / "program" / "app"
 
 # классы, которые намеренно стилизуются в нескольких файлах (контекстные правки)
 SHARED = {"seg", "tag", "pop"}
+# общий слой: motion.css подключается последним и добавляет кнопкам и строкам всех вкладок отклик на нажатие
+LAYERS = {"motion.css"}
 
 
 def blocks(text):
@@ -39,7 +41,8 @@ def first_classes(sel):
 
 def sources():
     for p in sorted(APP.glob("*.css")):
-        yield p.name, p.read_text(encoding="utf-8")
+        if p.name not in LAYERS:
+            yield p.name, p.read_text(encoding="utf-8")
     html = (APP / "index.html").read_text(encoding="utf-8")
     for i, m in enumerate(re.finditer(r"<style[^>]*>(.*?)</style>", html, flags=re.S)):
         yield "index.html", m.group(1)

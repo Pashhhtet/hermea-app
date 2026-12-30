@@ -10,8 +10,10 @@
 
 - Python 3.9 (у коллег системный Python на Mac и Windows): без `match`, без `X | Y` в аннотациях.
 - Окно — Chrome в режиме приложения; классические скрипты с общим глобальным пространством
-  (`i18n.js → core.js → photo.js → svk.js → templates.js → clients.js → owner_texts.js → today.js → owners.js`).
+  (`i18n.js → core.js → motion.js → ipad.js → tray.js → photo.js → svk.js → templates.js → clients.js → owner_texts.js → today.js → owners.js`).
 - CSS: у каждой вкладки свои приставки классов; общий класс в двух файлах ломает чужую вкладку.
+  `motion.css` — общий слой откликов и движения, подключается последним; вид элементов в нём не меняем.
+- Удаление в окне — без вопроса, но с «Вернуть»: функция удаления отдаёт `back()`, сервер — его номер (`app_undo.py`).
 - Тексты окна: ключ добавлять сразу в ru, uk и pl.
 - Не коммитить: `telegram.txt`, `app_*.json`, `templates/` (шаблон договора с паспортными данными
   директора), модели `*.pt`/`*.pth`, `.venv`. Не печатать токены (`.app_port`, `telegram.txt`).
