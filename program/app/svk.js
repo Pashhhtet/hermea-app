@@ -4,6 +4,7 @@
 
 // ================================================================ тексты
 Object.assign(L.ru, {
+  sv_deleted: "Запись удалена", j_base: "Квартира в базу",
   m_photo: "Обработка фото", m_svk: "СВК",
   sv_day: "День", sv_week: "Неделя", sv_month: "Месяц", sv_report: "Отчёт",
   sv_today: "сегодня", sv_hi: ["Доброй ночи", "Доброе утро", "Добрый день", "Добрый вечер"], sv_yesterday: "вчера", sv_plan_done: "план дня выполнен на {p}%", sv_weekend: "выходной",
@@ -50,6 +51,7 @@ Object.assign(L.ru, {
   s_leads: "Лиды", s_ads: "Публикации", s_shows: "Показы", s_comm: "Комиссия",
 });
 Object.assign(L.uk, {
+  sv_deleted: "Запис видалено", j_base: "Квартира в базу",
   m_photo: "Обробка фото", m_svk: "СВК",
   sv_day: "День", sv_week: "Тиждень", sv_month: "Місяць", sv_report: "Звіт",
   sv_today: "сьогодні", sv_hi: ["Доброї ночі", "Доброго ранку", "Добрий день", "Добрий вечір"], sv_yesterday: "вчора", sv_plan_done: "план дня виконано на {p}%", sv_weekend: "вихідний",
@@ -96,6 +98,7 @@ Object.assign(L.uk, {
   s_leads: "Ліди", s_ads: "Публікації", s_shows: "Покази", s_comm: "Комісія",
 });
 Object.assign(L.pl, {
+  sv_deleted: "Wpis usunięty", j_base: "Mieszkanie do bazy",
   m_photo: "Obróbka zdjęć", m_svk: "Raport",
   sv_day: "Dzień", sv_week: "Tydzień", sv_month: "Miesiąc", sv_report: "Raport",
   sv_today: "dzisiaj", sv_hi: ["Dobrej nocy", "Dzień dobry", "Dzień dobry", "Dobry wieczór"], sv_yesterday: "wczoraj", sv_plan_done: "plan dnia wykonany w {p}%", sv_weekend: "weekend",
@@ -623,7 +626,10 @@ $("#svk").addEventListener("click", async (e) => {
   if (ds.undo) {
     const r = el.closest(".jrow");
     if (r && !RM) { r.classList.add("out"); await new Promise((ok) => setTimeout(ok, 220)); }
-    try { await op({ op: "undo", id: ds.undo }); } catch (err) { toast(err.message, true); }
+    try {
+      const v = await op({ op: "undo", id: ds.undo });
+      toastUndo(t("sv_deleted"), v.undo, (u) => { if (u.day && u.day.date === SV.date) { SV.data = u.day; patchDay(); } });
+    } catch (err) { toast(err.message, true); }
     return;
   }
   if (ds.note) return editNote(el, ds.note);

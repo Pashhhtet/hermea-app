@@ -1,6 +1,5 @@
 /* ================================================================ Сегодня */
 body:not(.mode-today) #todayTab { display: none; }
-.td-wrap { max-width: 1100px; }
 .td-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; align-items: start; }
 .td-sec h3 small { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--accent-ink, var(--accent)); }
 .td-list { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -38,4 +37,5 @@ body:not(.mode-today) #todayTab { display: none; }
 .gl-ok .gl-name { color: var(--muted); }
 .gl-ok .gl-bar i { background: var(--ok, #4caf7d); }
 .gl-done { margin: 12px 0 0; font-weight: 600; }
+.gl-svk { margin-left: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .gl-all { animation: tdBump .6s cubic-bezier(.2, 1.6, .4, 1); }

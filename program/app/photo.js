@@ -5,14 +5,21 @@
 function jobStatusText(j) {
   if (j.status === "queued") return S.st.warm === "loading" ? t("st_prep") : t("st_queued");
   if (j.status === "running") {
-    if (j.step === "listing") return t("st_listing");
-    if (j.step === "photos") return t("st_photos", { k: j.k, t: j.total });
+    if (j.step === "listing") return t(j.kind === "local" ? "st_own" : "st_listing");
+    if (j.step === "download") return t(j.kind === "local" ? "st_open" : "st_download", { k: j.k, t: j.total });
+    if (j.step === "photos") return j.k ? t("st_photos", { k: j.k, t: j.total }) : t("st_logos");
     if (j.step === "saving") return t("st_saving");
     if (j.step === "telegram") return t("st_tg");
   }
   if (j.status === "error") return t("st_error");
   if (j.status === "cancelled") return t("st_cancelled");
   return t("st_done");
+}
+// сколько пройдено целиком: скачивание — первая четверть полоски, обработка — остальное
+function jobPct(j) {
+  if (j.status !== "running" || !j.total) return 0;
+  if (j.step === "download") return Math.round((j.k / j.total) * 25);
+  return j.step === "photos" ? 25 + Math.round((Math.max(0, j.k - 1) / j.total) * 75) : 100;
 }
 function jobName(j) { return j.name ? nice(j.name).title : (j.kind === "local" ? (j.title || t("own_title")) : shortUrl(j.url)); }
 function renderList() {
@@ -22,7 +29,7 @@ function renderList() {
   const q = S.filter.trim().toLowerCase();
   const flats = q ? S.flats.filter((f) => f.name.toLowerCase().includes(q)) : S.flats;
   const selKey = S.sel ? S.sel.kind + ":" + (S.sel.id || S.sel.f || "") : "";
-  const sig = JSON.stringify([jobs.map((j) => [j.id, j.status, j.step, j.k, j.name, j.thumbs > 0]), failed.map((j) => j.id),
+  const sig = JSON.stringify([jobs.map((j) => [j.id, j.status, j.step, j.k, j.name, j.raw > 0, j.thumbs > 0]), failed.map((j) => j.id),
     searches.map((s) => [s.id, s.title, s.new, !!s.error]), S.flatsVersion, q, selKey, LANG]);
   if (sig === S.listSig) return;
   S.listSig = sig;
@@ -30,13 +37,12 @@ function renderList() {
   let h = "";
   const jobItem = (j) => {
     const cur = S.sel && S.sel.kind === "job" && S.sel.id === j.id;
-    const pct = j.status === "running" && j.total ? Math.round((j.k / j.total) * 100) : 0;
     const err = j.status === "error";
     return `<button class="item" type="button" data-job="${j.id}" aria-current="${cur}">
-      <span class="thumb job${err ? " err" : ""}">${err ? "!" : j.thumbs ? `<img class="thumb" src="${live(j.id, 0)}" alt="">` : ""}</span>
+      <span class="thumb job${err ? " err" : ""}">${err ? "!" : j.thumbs || j.raw ? `<img class="thumb" src="${live(j.id, 0, !j.thumbs)}" alt="">` : ""}</span>
       <span><span class="t">${esc(jobName(j))}</span>
       <span class="s"><span class="${err ? "err" : ""}">${esc(jobStatusText(j))}</span></span>
-      ${j.status === "running" ? `<span class="mini"><i style="width:${pct}%"></i></span>` : ""}</span></button>`;
+      ${j.status === "running" ? `<span class="mini"><i style="width:${jobPct(j)}%"></i></span>` : ""}</span></button>`;
   };
   if (jobs.length) h += `<div class="group">${t("g_work")}</div>` + jobs.map(jobItem).join("");
   if (failed.length) h += `<div class="group">${t("g_failed")}</div>` + failed.map(jobItem).join("");
@@ -64,7 +70,7 @@ function renderList() {
       const d = new Date(f.when * 1000);
       const when = gi < 2 ? hm(d) : d.toLocaleDateString(LOCALE[LANG], { day: "numeric", month: "short" });
       h += `<button class="item" type="button" data-flat="${esc(f.f)}" aria-current="${cur}">
-        ${f.cover ? `<img class="thumb" loading="lazy" src="${img(f.cover, 160)}" alt="">` : `<span class="thumb"></span>`}
+        ${f.cover ? `<img class="thumb" loading="lazy" src="${img(f.cover, 160, f.cv)}" alt="">` : `<span class="thumb"></span>`}
         <span><span class="t">${esc(n.title)}</span>
         <span class="s"><span>${esc(t("photos_n", { n: f.count }))}</span><span>${esc(when)}</span>${n.manual ? `<span>${t("manual")}</span>` : ""}</span></span></button>`;
     }
@@ -83,8 +89,20 @@ $("#list").addEventListener("click", (e) => {
 });
 $("#search").addEventListener("input", (e) => { S.filter = e.target.value; S.listSig = ""; renderList(); });
 
-function select(sel) {
-  if (S.dirty && !confirm(t("unsaved_confirm"))) return;
+// уходим с правками в описании: сохраняем их сами, а прежний текст можно вернуть из сообщения
+async function keepOpis() {
+  const d = S.flat, ta = $("#fOpis");
+  if (!d || !ta || ta.value === d.opis) return true;
+  const was = d.opis, put = (text) => api("/api/opis", { f: d.f, text });
+  try { await put(ta.value); } catch (e) { toast(e.message, true); return false; }
+  toast(t("opis_kept"), false, { label: t("opis_back"), undo: async () => {
+    try { await put(was); toast(t("undone")); if (S.sel && S.sel.kind === "flat" && S.sel.f === d.f && !S.dirty) { S.view = ""; loadFlat(d.f); } }
+    catch (e) { toast(e.message, true); }
+  } });
+  return true;
+}
+async function select(sel) {
+  if (S.dirty && !(await keepOpis())) return;
   S.dirty = false;
   S.sel = sel;
   S.selSince = Date.now();
@@ -138,17 +156,18 @@ function renderWork() {
   }
 }
 
-const STEPS = ["listing", "photos", "saving", "telegram"];
+const STEPS = ["listing", "download", "photos", "saving", "telegram"];
+const STEP_TEXT = { listing: "step_listing", download: "step_download", photos: "step_photos", saving: "step_saving", telegram: "step_tg" };
 function stepsHtml(j) {
   const idx = j.status === "queued" ? -1 : STEPS.indexOf(j.step);
   return STEPS.map((key, i) => {
     let fill = 0, cls = "";
-    let text = t(key === "listing" ? (j.kind === "local" ? "step_own" : "step_listing") : key === "photos" ? "step_photos" : key === "saving" ? "step_saving" : "step_tg");
+    let text = t(j.kind === "local" && i < 2 ? (i ? "step_open" : "step_own") : STEP_TEXT[key]);
     if (i < idx) { fill = 100; cls = "done"; }
     if (i === idx) {
       cls = "on";
-      fill = key === "photos" && j.total ? Math.max(4, Math.round(((j.k - 1) / j.total) * 100)) : 40;
-      if (key === "photos" && j.total) text = t("st_photos", { k: j.k, t: j.total });
+      fill = j.total && (key === "photos" || key === "download") ? Math.max(4, Math.round((Math.max(0, j.k - 1) / j.total) * 100)) : 40;
+      if (key === "photos" || key === "download") text = jobStatusText(j);
     }
     if (key === "telegram" && !j.telegram) { text = t("step_tg_off"); fill = 0; cls = ""; }
     return `<div class="step ${cls}"><div class="rail"><i style="width:${fill}%"></i></div><div class="lbl">${esc(text)}</div></div>`;
@@ -164,10 +183,17 @@ function factsHtml(facts) {
 
 function drawJob(j) {
   const w = $("#work");
+  // после скачивания фото может стать меньше (повтор, не открылось): лишние места убираем, а не рисуем всё заново
+  if (S.jobN && S.view === "job:" + j.id + ":" + S.jobN + ":" + LANG && j.total && j.total < S.jobN) {
+    w.querySelectorAll("#jTray .frame").forEach((f) => { if (+f.dataset.i >= j.total) f.remove(); });
+    S.jobN = j.total;
+    S.view = "job:" + j.id + ":" + j.total + ":" + LANG;
+  }
   const key = "job:" + j.id + ":" + (j.total || 0) + ":" + LANG;
   if (S.view !== key) {
     S.view = key;
-    S.liveShown = 0;
+    S.jobN = j.total || 0;
+    S.liveShown = S.rawShown = 0;
     const n = j.total || 8;
     let frames = "";
     for (let i = 1; i <= n; i++) frames += `<div class="frame" data-i="${i - 1}"><span class="no">${i}</span></div>`;
@@ -184,32 +210,36 @@ function drawJob(j) {
       </div>
       <div class="queue" id="jQueue"></div>`;
     enter(w.querySelector(".tray"), ".frame");
-    $("#jCancel").onclick = async () => {
-      if (!confirm(t("cancel_confirm"))) return;
-      try { await api("/api/cancel", { id: j.id }); toast(t("stopping")); } catch (e) { toast(e.message, true); }
-    };
+    $("#jCancel").onclick = () => jobCancel(j.id, "/api/cancel", t("job_stopped"));
   }
   $("#jTitle").textContent = j.name ? nice(j.name).title : (j.status === "queued" ? t("waiting") : (j.kind === "local" ? (j.title || t("own_title")) : t("st_listing")));
   if (j.no_fee) $("#jTitle").insertAdjacentHTML("beforeend", `<span class="nofee-tag">${esc(t("no_fee"))}</span>`);
   $("#jSub").textContent = j.kind === "local" ? t("own_title") : (j.name ? shortUrl(j.url) : j.url);
   $("#jSteps").innerHTML = stepsHtml(j);
   $("#jFacts").innerHTML = factsHtml(j.facts);
-  $("#jCancel").hidden = !(j.status === "running" || j.status === "queued");
+  $("#jCancel").hidden = j.status !== "queued" && (j.status !== "running" || ["saving", "telegram", "done"].includes(j.step));
   const tray = $("#jTray");
-  for (let i = S.liveShown; i < j.thumbs; i++) {
+  // сначала фото ложится как скачалось (приглушённым), потом на его месте проявляется готовое
+  const put = (i, raw) => {
     const fr = tray.querySelector(`.frame[data-i="${i}"]`);
-    if (!fr) continue;
-    fr.classList.add("has");
-    const im = new Image();
+    if (!fr) return;
+    const im = new Image(), old = fr.querySelector("img");
     im.alt = "";
-    im.onload = () => im.classList.add("dev");
-    im.src = live(j.id, i);
-    fr.prepend(im);
-  }
+    if (raw) im.className = "raw";
+    else {
+      fr.classList.add("has");
+      im.onload = () => { im.classList.add(old ? "dev2" : "dev"); if (old) setTimeout(() => old.remove(), 1100); };
+    }
+    im.src = live(j.id, i, raw);
+    if (raw) fr.prepend(im); else fr.insertBefore(im, fr.querySelector(".no"));
+  };
+  for (let i = Math.max(S.rawShown || 0, j.thumbs); i < (j.raw || 0); i++) put(i, true);
+  S.rawShown = Math.max(S.rawShown || 0, j.raw || 0);
+  for (let i = S.liveShown; i < j.thumbs; i++) put(i, false);
   S.liveShown = Math.max(S.liveShown, j.thumbs);
   tray.querySelectorAll(".frame.busy").forEach((f) => f.classList.remove("busy"));
-  if (j.status === "running" && j.step === "photos") {
-    const fr = tray.querySelector(`.frame[data-i="${j.thumbs}"]`);
+  if (j.status === "running" && ((j.step === "photos" && j.k) || j.step === "download")) {
+    const fr = tray.querySelector(`.frame[data-i="${j.step === "photos" ? j.thumbs : j.raw || 0}"]`);
     if (fr) fr.classList.add("busy");
   }
   const queued = (S.st.jobs || []).filter((x) => x.status === "queued" && x.id !== j.id);
@@ -217,12 +247,25 @@ function drawJob(j) {
     ? `<h3>${t("queue_next")}</h3>${queued.map((x) => `<div class="q"><span>${esc(jobName(x))}</span><button class="text-btn" type="button" data-rm="${x.id}">${t("remove")}</button></div>`).join("")}`
     : "";
 }
-$("#work").addEventListener("click", async (e) => {
+$("#work").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]");
-  if (rm) {
-    try { await api("/api/remove", { id: rm.dataset.rm }); toast(t("removed")); } catch (err) { toast(err.message, true); }
-  }
+  if (rm) jobCancel(rm.dataset.rm, "/api/remove", t("removed"));
 });
+// остановить обработку или убрать из очереди: сразу, без вопроса; «Вернуть» ставит квартиру обратно в очередь
+async function jobCancel(id, path, msg) {
+  const j = jobById(id), open = S.sel && S.sel.kind === "job" && S.sel.id === id;
+  let r;
+  try { r = await api(path, { id }); } catch (e) { toast(e.message, true); return tick1(); }
+  if (j) j.status = "cancelled";
+  if (open) { S.sel = null; S.view = ""; }
+  S.listSig = "";
+  renderList(); renderWork();
+  toastUndo(msg, r.undo, async (u) => {
+    S.st = await api("/api/state");
+    if (open) select({ kind: "job", id: u.job.id }); else { S.listSig = ""; renderList(); renderWork(); }
+    setTimeout(tick, 300);
+  });
+}
 
 function drawError(j) {
   const key = "err:" + j.id + ":" + LANG;
@@ -248,14 +291,12 @@ function drawError(j) {
 }
 
 function drawFlat(d) {
-  const key = "flat:" + d.f + ":" + d.photos.length + ":" + JSON.stringify(d.telegram || null) + ":" + LANG;
+  const key = flatKey(d);
   if (S.view === key) return;
   S.view = key;
   S.dirty = false;
   const n = nice(d.name);
-  const frames = d.photos.map((p, i) =>
-    `<button class="frame has" type="button" data-p="${i}" aria-label="${esc(t("photo_n", { n: i + 1 }))}"><img loading="lazy" src="${img(p.f, 520)}" alt=""><span class="no">${i + 1}</span></button>`).join("");
-  const sub = [`<span>${esc(t("photos_n", { n: d.photos.length }))}</span>`];
+  const sub = [`<span id="fCount">${esc(t("photos_n", { n: d.photos.length }))}</span>`];
   if (d.created) sub.push(`<span>${esc(t("created", { when: stampText(d.created) }))}</span>`);
   if (n.manual) sub.push(`<span>${t("manual_done")}</span>`);
   if (d.kind === "local") sub.push(`<span>${t("own_done")}</span>`);
@@ -266,7 +307,7 @@ function drawFlat(d) {
     <div class="work-head"><div><h2 class="work-title">${esc(n.title)}</h2>
       <p class="work-sub">${sub.join("")}</p></div></div>
     <div class="body">
-      <div class="tray" id="fTray">${frames || `<div class="tray-empty"><b>${t("no_photos")}</b></div>`}</div>
+      ${trayHtml(d)}
       <div class="sheet">
         <div class="sheet-top">
           ${d.has_opis ? `<button class="btn ink" type="button" id="fCopy">${ICON.copy} ${t("copy_opis")}</button>` : ""}
@@ -298,10 +339,7 @@ function drawFlat(d) {
   enter($("#work"), ".work-head, .sheet");
   enter($("#fTray"), ".frame");
   countUp($("#work .facts .total dd"));
-  $("#fTray").onclick = (e) => {
-    const b = e.target.closest("[data-p]");
-    if (b) openLb(d.photos, +b.dataset.p, b.querySelector("img"));
-  };
+  trayBind(d);
   $("#fFolder").onclick = () => api("/api/open", { f: d.f }).catch((e) => toast(e.message, true));
   if ($("#fUrl")) $("#fUrl").onclick = () => api("/api/open", { what: "url", f: d.f }).catch((e) => toast(e.message, true));
   if (!d.has_opis) return;
@@ -325,10 +363,16 @@ function drawFlat(d) {
       try { await api("/api/opis", { f: d.f, text: ta.value }); d.opis = ta.value; setDirty(false); }
       catch (err) { return toast(err.message, true); }
     }
-    if (!confirm(t("send_confirm"))) return;
     b.disabled = true; label.textContent = t("sending");
-    try { await api("/api/telegram", { f: d.f }); toast(t("sent")); loadFlat(d.f); }
-    catch (err) { toast(err.message, true); b.disabled = false; label.textContent = t("send_to_tg"); }
+    const free = () => { b.disabled = false; label.textContent = t("send_to_tg"); };
+    // вместо вопроса — пять секунд, чтобы передумать; потом фото уходят
+    toast(t("tg_soon"), false, { label: t("tg_stop"), ms: 5000, undo: () => { free(); toast(t("tg_stopped")); }, end: async () => {
+      try {
+        await api("/api/telegram", { f: d.f }, { keepalive: true });
+        toast(t("sent"));
+        if (S.sel && S.sel.kind === "flat" && S.sel.f === d.f && !S.dirty) loadFlat(d.f);
+      } catch (err) { toast(err.message, true); free(); }
+    } });
   };
 }
 
@@ -402,9 +446,11 @@ function drawSearch(d) {
   if ($("#sShowAll")) $("#sShowAll").onclick = () => { $("#sOwners").checked = false; $("#sOwners").dispatchEvent(new Event("change")); };
   if ($("#sSeen")) $("#sSeen").onclick = async () => { await api("/api/search_seen", { id: d.id }).catch(() => {}); loadSearch(d.id); tick1(); };
   $("#sRemove").onclick = async () => {
-    if (!confirm(t("srch_remove_confirm"))) return;
-    await api("/api/search_remove", { id: d.id }).catch(() => {});
-    S.sel = null; S.view = ""; S.listSig = ""; tick1();
+    try {
+      const r = await api("/api/search_remove", { id: d.id });
+      S.sel = null; S.view = ""; S.listSig = ""; tick1();
+      toastUndo(t("srch_removed"), r.undo, async () => { S.st = await api("/api/state"); select({ kind: "search", id: d.id }); });
+    } catch (e) { toast(e.message, true); }
   };
   $("#sOwners").onchange = (e) => {
     S.ownersOnly = e.target.checked;
@@ -420,7 +466,13 @@ function drawSearch(d) {
     if (!ad) return;
     if (p) { api("/api/search_seen", { id: d.id, ad: ad.id }).catch(() => {}); create(ad.url, false); }
     if (o) { api("/api/search_seen", { id: d.id, ad: ad.id }).catch(() => {}); api("/api/open", { what: "url", url: ad.url }).catch((err) => toast(err.message, true)); }
-    if (h) { await api("/api/search_hide", { id: d.id, ad: ad.id }).catch(() => {}); toast(t("srch_hidden")); loadSearch(d.id); tick1(); }
+    if (h) {
+      try {
+        const r = await api("/api/search_hide", { id: d.id, ad: ad.id }), again = () => { loadSearch(d.id); tick1(); };
+        toastUndo(t("srch_hidden"), r.undo, again);
+        again();
+      } catch (err) { toast(err.message, true); }
+    }
   };
 }
 // карточки поиска выплывают по мере прокрутки; уже показанные больше не мигают
@@ -490,6 +542,7 @@ async function create(text, force) {
       if (!busy || !S.sel || S.sel.kind !== "job") select({ kind: "job", id: r.added[0].id });
       S.listSig = "";
       renderList(); renderWork();
+      setTimeout(tick, 300);
     }
     if (r.dups && r.dups.length) showDups(r.dups);
   } catch (e) {
@@ -606,6 +659,7 @@ async function uploadOwn() {
     toast(t("started"));
     S.st = await api("/api/state");
     select({ kind: "job", id: r.added[0].id });
+    setTimeout(tick, 300);
   } catch (e) {
     toast(e.message, true);
     drawOwn();
@@ -630,8 +684,8 @@ document.addEventListener("drop", (e) => {
 const LB = { list: [], i: 0, pos: 50, drag: false, z: 1, tx: 0, ty: 0, pan: null };
 const stage = $("#lbStage");
 const RMQ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-function openLb(list, i, fromImg) {
-  LB.list = list; LB.i = i;
+function openLb(list, i, fromImg, flat) {
+  LB.list = list; LB.i = i; LB.flat = flat || "";      // flat — квартира, где фото можно убрать или сделать обложкой
   const lb = $("#lb");
   lb.classList.remove("closing");
   lb.hidden = false;
@@ -681,17 +735,17 @@ function showLb(dir, fromImg) {
   setZoom(1, 0, 0);
   const after = $("#lbAfter");
   // сначала уже загруженная превьюшка (мгновенно), потом чёткое фото
-  after.src = img(p.f, 520);
+  after.src = img(p.f, 520, p.v);
   const hi = new Image();
   hi.onload = () => { if (LB.list[LB.i] === p) after.src = hi.src; };
-  hi.src = img(p.f, 2200);
+  hi.src = img(p.f, 2200, p.v);
   $("#lbBefore").hidden = !hasOrig;
   $("#lbHandle").hidden = !hasOrig;
   $("#lbTagL").hidden = !hasOrig;
   $("#lbTagR").hidden = !hasOrig;
   stage.classList.toggle("compare", hasOrig);
   if (hasOrig) $("#lbBeforeImg").src = img(p.orig, 2200);
-  $("#lbCount").textContent = t("i_of_n", { i: LB.i + 1, n: LB.list.length });
+  lbTools();
   hintLb();
   LB.pos = 50; setPos();
   if (RMQ) return;
@@ -711,6 +765,12 @@ function showLb(dir, fromImg) {
       { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
   };
   if (after.decode) after.decode().then(go, go); else go();
+}
+function lbTools() {
+  $("#lbCount").textContent = t("i_of_n", { i: LB.i + 1, n: LB.list.length });
+  const mine = !!(LB.flat && S.flat && S.flat.f === LB.flat);
+  $("#lbCover").hidden = !mine || LB.i === 0;
+  $("#lbRemove").hidden = !mine || LB.list.length < 2;
 }
 function setPos() {
   $("#lbBefore").style.clipPath = `inset(0 ${100 - LB.pos}% 0 0)`;
@@ -756,6 +816,8 @@ $("#lbOut").onclick = () => zoomCenter(1 / 1.6);
 $("#lbClose").onclick = closeLb;
 $("#lbPrev").onclick = () => { LB.i = (LB.i - 1 + LB.list.length) % LB.list.length; showLb(-1); };
 $("#lbNext").onclick = () => { LB.i = (LB.i + 1) % LB.list.length; showLb(1); };
+$("#lbCover").onclick = async () => { if (await trayCover(S.flat, LB.list[LB.i].id)) { LB.i = 0; showLb(-1); } };
+$("#lbRemove").onclick = async () => { if (await trayOut(S.flat, LB.list[LB.i].id)) showLb(1); };
 $("#lbReveal").onclick = () => api("/api/open", { what: "photo", f: LB.list[LB.i].f }).catch((e) => toast(e.message, true));
 $("#lb").addEventListener("click", (e) => { if (e.target.classList.contains("lb-wrap") && LB.z === 1) closeLb(); });
 document.addEventListener("keydown", (e) => {

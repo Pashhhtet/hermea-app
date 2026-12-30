@@ -56,6 +56,7 @@ import app_update
 import app_flats
 import app_browser
 import app_store
+import app_undo
 import app_ipad
 from app_flats import (safe_join, natural_key, flat_photos, read_meta, write_meta, read_opis, tail_value,  # noqa: F401
                        parse_facts, list_flats, flat_detail, find_flat_by_url, today_stats, thumb_bytes, small_jpg)
@@ -273,6 +274,7 @@ class Job:
         self.name = ""
         self.out = None
         self.existed = True
+        self.raw = []                # скачанные, ещё не обработанные (их видно, пока идёт работа)
         self.thumbs = []
         self.facts = []
         self.log = []
@@ -291,7 +293,7 @@ class Job:
                 "f": os.path.basename(self.out) if self.out else None,
                 "facts": self.facts, "error": self.error, "tg": self.tg, "tg_error": self.tg_error,
                 "telegram": self.telegram, "log": self.log[-6:], "started": self.started,
-                "finished": self.finished, "thumbs": len(self.thumbs), "no_fee": self.no_fee}
+                "finished": self.finished, "raw": len(self.raw), "thumbs": len(self.thumbs), "no_fee": self.no_fee}
 
 
 def facts_from_info(i):
@@ -406,7 +408,13 @@ def run_job(job):
             job.name = os.path.basename(job.out)
             job.total = kw["total"]
             job.facts = facts_from_info(kw["info"])
-            job.step = "photos"
+            job.step = "download"
+        elif ev == "download":
+            job.k = kw["k"]
+        elif ev == "downloaded":
+            job.raw.append(app_flats.small_img(kw["img"]))
+        elif ev == "photos":                  # всё скачано: теперь точно известно, сколько фото
+            job.step, job.k, job.total = "photos", 0, kw["total"]
         elif ev == "photo_start":
             job.k = kw["k"]
         elif ev == "photo":
@@ -417,6 +425,9 @@ def run_job(job):
                 job.thumbs.append(kw["jpg"])
             if job.k >= job.total:
                 job.step = "saving"
+        alive()
+
+    def alive():
         if job.cancel:
             raise Cancelled()
 
@@ -433,12 +444,14 @@ def run_job(job):
         else:
             out, n = hermea.process_listing(session(), hermea.clean_url(job.url), progress=progress,
                                            no_fee=job.no_fee, lang=job.lang)
+        with LOCK:                            # с этой минуты квартира готова: отменять уже нечего
+            alive()
+            job.step = "telegram" if job.telegram else "done"
         job.out, job.n, job.name = out, n, os.path.basename(out)
         if job.kind == "url":
             add_to_links(job.url)
         write_meta(out, created=time.strftime("%Y-%m-%d %H:%M"))
         if job.telegram:
-            job.step = "telegram"
             token, chat = tg_ready()
             if token:
                 try:
@@ -460,19 +473,21 @@ def run_job(job):
         log("✓", job.name, n, "фото", "telegram:", job.tg)
         notify(tr("done_title"), tr("done_text", name=job.name, n=n) + (tr("done_tg") if job.tg == "sent" else ""),
                {"kind": "flat", "f": os.path.basename(job.out) if job.out else ""})
-    except Cancelled:
-        job.status, job.step = "cancelled", "cancelled"
-        remove_partial(job, always=True)
-        log("✗ отменено", job.url or job.title)
     except Exception as e:
+        if job.cancel:                        # отменили: ошибку, на которой прервались, не показываем
+            job.status, job.step = "cancelled", "cancelled"
+            remove_partial(job, always=True)
+            log("✗ отменено", job.url or job.title)
+            return
         job.status, job.error = "error", friendly(e)
         log("✗", job.url or job.title, e)
         traceback.print_exc()
         remove_partial(job)
         notify(tr("fail_title"), job.error[:120], {"kind": "job", "id": job.id})
     finally:
-        if job.upload_dir:
+        if job.upload_dir and job.status != "cancelled":      # отменённое можно вернуть: фото сотрём, когда вернуть уже нельзя
             shutil.rmtree(job.upload_dir, ignore_errors=True)
+        job.raw = []
         job.finished = time.time()
         CURRENT = None
         with LOCK:
@@ -524,6 +539,21 @@ WORKER = threading.Thread(target=worker_loop, name="worker", daemon=True)
 
 def busy():
     return CURRENT is not None or any(j.status == "queued" for j in JOBS)
+
+
+def requeue(job, first):
+    """Вернуть отменённую квартиру в очередь: ту, что уже шла, — следующей, остальные — в конец."""
+    j = Job(job.url, job.telegram, kind=job.kind, files=job.files, title=job.title, upload_dir=job.upload_dir,
+            no_fee=job.no_fee, lang=job.lang)
+    j.name = job.name
+    with LOCK:
+        i = next((n for n, x in enumerate(JOBS) if x.status == "queued"), len(JOBS)) if first else len(JOBS)
+        JOBS.insert(i, j)
+        with Q.mutex:                         # у очереди нет «поставить первым» — кладём в начало сами
+            (Q.queue.appendleft if first else Q.queue.append)(j)
+            Q.unfinished_tasks += 1
+            Q.not_empty.notify()
+    return {"job": j.public()}
 
 
 def extract_links(text):
@@ -623,22 +653,32 @@ def safe_name(s):
     return re.sub(r"\s+", " ", s)[:80] or "Клиент"
 
 
+def undo_id(back, forget=None):
+    """Номер для кнопки «Вернуть» (None — возвращать нечего)."""
+    return app_undo.add(back, forget) if back else None
+
+
 def client_op(body):
     op, cid = body.get("op"), body.get("id")
+    undo = None
     if op == "create":
         c, ev = app_clients.create(body.get("data") or {})
     elif op == "update":
         c, ev = app_clients.update(cid, body.get("data") or {})
     elif op == "delete":
-        app_clients.delete(cid)
-        return {"ok": True}
+        back = app_clients.delete(cid)
+        return {"ok": True, "undo": undo_id(back and (lambda: {"client": back()}))}
+    elif op == "viewed" and (body.get("data") or {}).get("remove"):
+        (c, back), ev = app_clients.viewed_remove(cid, body["data"]["remove"]), []
+        undo = undo_id(back and (lambda: {"client": back()}))
     elif op == "viewed":
         c, ev = app_clients.viewed(cid, body.get("data") or {})
     elif op == "contact":                     # лента контактов: написал, ответил, созвонились, показ, заметка
         dd = body.get("data") or {}
         c, ev = app_clients.contact(cid, dd.get("kind"), dd.get("text", ""), dd.get("when", "")), []
     elif op == "contact_del":
-        c, ev = app_clients.contact_remove(cid, (body.get("data") or {}).get("eid")), []
+        (c, back), ev = app_clients.contact_remove(cid, (body.get("data") or {}).get("eid")), []
+        undo = undo_id(back and (lambda: {"client": back()}))
     elif op == "contract":
         c = app_clients.get(cid)
         if not c:
@@ -655,7 +695,7 @@ def client_op(body):
         return {"client": c, "svk": svk_events(ev), "file": os.path.relpath(out, ROOT)}
     else:
         raise ValueError("bad op")
-    return {"client": c, "svk": svk_events(ev)}
+    return dict({"client": c, "svk": svk_events(ev)}, **({"undo": undo} if undo else {}))
 
 
 # ======================================================================= утро и фоновые проверки
@@ -929,11 +969,12 @@ def get_img(r):
 
 
 def get_live(r):
-    """Миниатюра фото, которое прямо сейчас обрабатывается."""
+    """Миниатюра фото, которое прямо сейчас обрабатывается; raw=1 — как скачалось, до обработки."""
     jid, i = _arg(r, "j"), int(_arg(r, "i", "0"))
     job = next((j for j in JOBS if j.id == jid), None)
-    if job and 0 <= i < len(job.thumbs):
-        return 200, job.thumbs[i], "image/jpeg", "max-age=3600"
+    pics = (job.raw if _arg(r, "raw") == "1" else job.thumbs) if job else []
+    if 0 <= i < len(pics) and pics[i]:
+        return 200, pics[i], "image/jpeg", "max-age=3600"
     return 404, {"error": "нет"}
 
 
@@ -1004,16 +1045,22 @@ def post_create_local(r):
 
 
 def post_cancel(r):
-    """И /api/cancel, и /api/remove: остановить задание (если уже идёт — после текущего фото)."""
+    """И /api/cancel, и /api/remove: остановить задание. В окне оно пропадает сразу; если уже шло,
+    работа над ним прервётся на ближайшем шаге. «Вернуть» ставит квартиру в очередь заново."""
     job = next((j for j in JOBS if j.id == r.body.get("id")), None)
     if not job:
         return _err(404, "job_not_found")
-    if job.status == "queued":
-        job.status, job.step = "cancelled", "cancelled"
-        job.finished = time.time()
-    elif job.status == "running":
+    with LOCK:
+        first = job.status == "running"
+        if job.status not in ("queued", "running"):
+            return _ok()
+        if first and job.step in ("saving", "telegram", "done"):
+            return _err(409, "cancel_late")
         job.cancel = True
-    return _ok()
+        job.status, job.finished = "cancelled", time.time()
+    keep = job.upload_dir
+    return 200, {"ok": True, "undo": undo_id(lambda: requeue(job, first),
+                                             (lambda: shutil.rmtree(keep, ignore_errors=True)) if keep else None)}
 
 
 def post_dismiss(r):
@@ -1021,6 +1068,40 @@ def post_dismiss(r):
     if job and job.status not in ("queued", "running"):
         job.hidden = True
     return _ok()
+
+
+def post_undo(r):
+    """Кнопка «Вернуть»: поставить на место то, что убрали последним. Ответ — то, что изменилось."""
+    try:
+        res = app_undo.run(str(r.body.get("id") or ""))
+    except KeyError:
+        return _err(410, "undo_late")
+    except ValueError as e:                   # фото с тех пор менялись ещё раз
+        return _err(409, str(e))
+    except OSError as e:
+        log("вернуть:", e)
+        return _err(409, "photos_locked")
+    return 200, dict({"ok": True}, **(res if isinstance(res, dict) else {}))
+
+
+def post_photos(r):
+    """Порядок фото квартиры: order — id показанных по порядку. Чего в списке нет, то убрано (вернуть можно всегда)."""
+    name = r.body.get("f", "")
+    p = safe_join(KV, name)
+    if hermea.tg_busy() or (CURRENT and CURRENT.out and os.path.realpath(CURRENT.out) == p):
+        return _err(409, "photos_busy")
+    try:
+        was = app_flats.photos_set(name, r.body.get("order") or [])
+    except ValueError as e:
+        return _err(409, str(e))
+    except OSError as e:
+        log("фото:", e)
+        return _err(409, "photos_locked")
+
+    def back():
+        app_flats.photos_set(name, was)
+        return {"flat": flat_detail(name)}
+    return 200, dict(flat_detail(name), undo=undo_id(back))
 
 
 def post_opis(r):
@@ -1114,22 +1195,28 @@ def post_search_seen(r):
 
 
 def post_search_hide(r):
-    app_searches.hide(r.body.get("id"), r.body.get("ad"))
-    return _ok()
+    return 200, {"ok": True, "undo": undo_id(app_searches.hide(r.body.get("id"), r.body.get("ad")))}
 
 
 def post_search_remove(r):
-    app_searches.remove(r.body.get("id"))
-    return _ok()
+    return 200, {"ok": True, "undo": undo_id(app_searches.remove(r.body.get("id")))}
 
 
 # --- POST: клиенты, СВК, рынок
+def post_svk(r):
+    if r.body.get("op") != "undo":
+        return 200, app_svk.apply(r.body)
+    day, back = app_svk.undo_event(str(r.body.get("date") or ""), r.body.get("id"))
+    return 200, dict(day, undo=undo_id(back and (lambda: {"day": back()})))
+
+
 def post_match(r):
+    cid, skip = r.body.get("id"), r.body.get("skip")
     try:
-        app_clients.match_mark(r.body.get("id"), seen=r.body.get("seen"), skip=r.body.get("skip"))
+        app_clients.match_mark(cid, seen=r.body.get("seen"), skip=skip)
     except KeyError:
         return _err(404, "client_not_found")
-    return _ok()
+    return 200, {"ok": True, "undo": undo_id(skip and (lambda: app_clients.match_unskip(cid, skip)))}
 
 
 def post_market_refresh(r):
@@ -1152,7 +1239,8 @@ def post_calls(r):
         elif op == "update":
             app_calls.update(b.get("id"), **{k: b[k] for k in ("phone", "note", "remind", "status") if k in b})
         elif op == "delete":
-            app_calls.delete(b.get("id"))
+            back = app_calls.delete(b.get("id"))
+            return 200, dict(app_calls.public(), undo=undo_id(back and (lambda: back() or app_calls.public())))
         else:
             return 400, {"error": "op"}
     except ValueError:
@@ -1169,11 +1257,15 @@ def post_owners(r):
             threading.Thread(target=app_owners.scan, args=(search_session, log), daemon=True).start()
         return _ok()
     if op == "status":
+        back = None
         try:
-            app_owners.set_status(oid, r.body.get("status"), r.body.get("note"))
+            if r.body.get("status"):
+                back = app_owners.set_status_undo(oid, r.body.get("status"))
+            if r.body.get("note") is not None:
+                app_owners.set_status(oid, None, r.body.get("note"))
         except (KeyError, ValueError):
             return _err(404, "owner_not_found")
-        return _ok()
+        return 200, {"ok": True, "undo": undo_id(back)}
     if op == "copies":                   # та же квартира у агентств (по кнопке)
         if os.environ.get("HERMEA_OFFLINE"):
             return 503, {"error": "offline"}
@@ -1260,6 +1352,8 @@ POST_ROUTES = {
     "/api/remove": post_cancel,
     "/api/dismiss": post_dismiss,
     "/api/opis": post_opis,
+    "/api/photos": post_photos,
+    "/api/undo": post_undo,
     "/api/open": post_open,
     "/api/telegram": post_telegram,
     "/api/flush": post_flush,
@@ -1270,7 +1364,7 @@ POST_ROUTES = {
     "/api/search_hide": post_search_hide,
     "/api/search_remove": post_search_remove,
     "/api/client": lambda r: (200, client_op(r.body)),
-    "/api/svk": lambda r: (200, app_svk.apply(r.body)),
+    "/api/svk": post_svk,
     "/api/match": post_match,
     "/api/market_refresh": post_market_refresh,
     "/api/calls": post_calls,
@@ -1479,6 +1573,7 @@ def lan_apply():
 # ======================================================================= закрытие, подбор, запуск
 def shutdown():
     log("выход")
+    app_undo.sweep(everything=True)
     try:
         if open(PORT_FILE, encoding="utf-8").read().split()[0] == str(PORT):
             os.remove(PORT_FILE)
@@ -1520,7 +1615,7 @@ def today_view():
     mnew = match_new_counts()
     matches = sorted(({"id": cid, "name": names.get(cid, ""), "n": n} for cid, n in mnew.items()), key=lambda x: -x["n"])
     return {"date": d0, "tomorrow": d1, "calls": calls, "silent": silent, "shows": shows, "matches": matches,
-            "svk_done": app_svk.today_touched(), "owners_hot": app_owners.hot_to_call(),
+            "svk_done": app_svk.today_touched(), "goals": app_svk.goals(d0), "owners_hot": app_owners.hot_to_call(),
             "searches_new": sum(app_searches.new_count(s) for s in app_searches.DATA.get("searches") or [])}
 
 
@@ -1553,7 +1648,9 @@ def watchdog():
             log(f"компьютер спал {int(now - prev)} с — жду окно")
             LAST_SEEN = now
         prev = now
-        if busy() or LAN["srv"] is not None:      # включён iPad — программа ждёт его и без окна на Маке
+        app_undo.sweep()
+        # включён iPad — программа ждёт его и без окна на Маке; уходят фото в Telegram — тоже не обрываем
+        if busy() or LAN["srv"] is not None or hermea.tg_busy():
             continue
         closed = CLOSED_AT and LAST_SEEN < CLOSED_AT and now - CLOSED_AT > 4
         if closed or now - LAST_SEEN > IDLE_EXIT:

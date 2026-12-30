@@ -4,6 +4,7 @@
    Грузится перед owners.js: тот в конце вызывает applyStatic(), и подпись вкладки появится сразу. */
 
 Object.assign(L.ru, {
+  gl_svk: "те же цифры, что в СВК",
   m_today: "Сегодня", td_title: "Сегодня", td_shows: "Показы", td_tomorrow: "завтра", td_calls: "Перезвонить собственникам",
   td_silent: "Клиенты не на связи", td_days: "{n} дн.", td_write: "Написать", td_matches: "Новые квартиры для клиентов",
   td_more: "Ещё", td_svk: "СВК за сегодня ещё пустой", td_hot: "Горячих собственников ждут звонка: {n}",
@@ -14,6 +15,7 @@ Object.assign(L.ru, {
   gl_leads: "Новые лиды", gl_shows: "Показы", gl_base: "Квартир внесено в базу", gl_done: "Норма на сегодня выполнена 💪",
 });
 Object.assign(L.uk, {
+  gl_svk: "ті самі цифри, що в СВК",
   m_today: "Сьогодні", td_title: "Сьогодні", td_shows: "Покази", td_tomorrow: "завтра", td_calls: "Передзвонити власникам",
   td_silent: "Клієнти не на зв'язку", td_days: "{n} дн.", td_write: "Написати", td_matches: "Нові квартири для клієнтів",
   td_more: "Ще", td_svk: "СВК за сьогодні ще порожній", td_hot: "Гарячих власників чекають дзвінка: {n}",
@@ -24,6 +26,7 @@ Object.assign(L.uk, {
   gl_leads: "Нові ліди", gl_shows: "Покази", gl_base: "Квартир внесено в базу", gl_done: "Норму на сьогодні виконано 💪",
 });
 Object.assign(L.pl, {
+  gl_svk: "te same liczby co w Raporcie",
   m_today: "Dziś", td_title: "Dziś", td_shows: "Oglądania", td_tomorrow: "jutro", td_calls: "Oddzwonić do właścicieli",
   td_silent: "Klienci bez kontaktu", td_days: "{n} dni", td_write: "Napisz", td_matches: "Nowe mieszkania dla klientów",
   td_more: "Więcej", td_svk: "SVK na dziś jest jeszcze puste", td_hot: "Gorący właściciele czekają na telefon: {n}",
@@ -59,15 +62,12 @@ function tdSection(title, n, rows) {
   return `<section class="cl-card td-sec"><h3>${esc(title)}${n ? ` <small>${n}</small>` : ""}</h3><ul class="td-list">${rows}</ul></section>`;
 }
 
-// личные цели на день: включаются галочкой в настройках, хранятся только на этом компьютере
-const GOALS = [["pub", 15], ["own", 1], ["leads", 3], ["shows", 2], ["base", 5]];
+// личные цели на день: включаются галочкой в настройках. Цифры те же, что в СВК: записал лид там — он виден здесь, и наоборот
+const GOALS = [["pub", 15, "ads"], ["own", 1, "open"], ["leads", 3, "leads"], ["shows", 2, "shows"], ["base", 5, "base"]];
 function goalsOn() { try { return localStorage.getItem("hermea_goals_on") === "1"; } catch (e) { return false; } }
-function goalsKey(day) { return "hermea_goals_" + day; }
-function goalsGet(day) { try { return JSON.parse(localStorage.getItem(goalsKey(day)) || "{}"); } catch (e) { return {}; } }
-function goalsHtml(day) {
-  const g = goalsGet(day);
+function goalsHtml(g) {
   const all = GOALS.every(([k, n]) => (g[k] || 0) >= n);
-  return `<section class="cl-card td-sec gl-card${all ? " gl-all" : ""}"><h3>${t("gl_title")}</h3><ul class="gl-list">${GOALS.map(([k, n]) => {
+  return `<section class="cl-card td-sec gl-card${all ? " gl-all" : ""}"><h3>${t("gl_title")} <button class="link gl-svk" type="button" data-go="svk">${t("gl_svk")}</button></h3><ul class="gl-list">${GOALS.map(([k, n]) => {
     const v = g[k] || 0;
     return `<li class="${v >= n ? "gl-ok" : ""}"><span class="gl-name">${t("gl_" + k)}</span>
       <button class="btn sm" type="button" data-gl="${k}" data-d="-1" aria-label="−">−</button>
@@ -103,21 +103,31 @@ function drawToday(first) {
   if (d.owners_hot) extra.push(`<li><button class="td-row" type="button" data-go="owners"><b class="td-when">${d.owners_hot}</b><span class="td-main">${t("td_hot", { n: d.owners_hot })}</span><span class="td-sub"></span></button></li>`);
   if (d.searches_new) extra.push(`<li><button class="td-row" type="button" data-go="photo"><b class="td-when">${d.searches_new}</b><span class="td-main">${t("td_search", { n: d.searches_new })}</span><span class="td-sub"></span></button></li>`);
   if (extra.length) secs.push(tdSection(t("td_more"), "", extra.join("")));
-  if (goalsOn()) secs.unshift(goalsHtml(d.date));
+  if (goalsOn()) secs.unshift(goalsHtml(d.goals || {}));
   const empty = !d.shows.length && !d.calls.length && !d.silent.length;
   box.innerHTML = `<div class="sv-wrap td-wrap"><div class="cl-head"><div><h1 class="display">${t("td_title")}</h1><p class="sv-sub">${esc(head)}</p></div></div>
     ${empty ? `<section class="cl-card td-done"><h3>${t("td_done_t")}</h3><p>${t("td_done")}</p></section>` : ""}
     <div class="td-grid">${secs.join("")}</div></div>`;
   box.onclick = (e) => {
     const gb = e.target.closest("[data-gl]");
-    if (gb) {
-      const g = goalsGet(d.date); g[gb.dataset.gl] = Math.max(0, (g[gb.dataset.gl] || 0) + Number(gb.dataset.d));
-      try { localStorage.setItem(goalsKey(d.date), JSON.stringify(g)); } catch (err) {}
-      drawToday(); return;
-    }
+    if (gb) return goalStep(gb.dataset.gl, Number(gb.dataset.d));
     const b = e.target.closest("[data-go]"); if (b) tdGo(b.dataset.go, b.dataset.id);
   };
   if (first) { enter(box, ".td-sec, .td-done"); countAll(box, ".td-sec h3 small"); }
+}
+
+async function goalStep(k, by) {
+  const d = TD.data, g = d.goals || (d.goals = {});
+  if (by < 0 && !(g[k] > 0)) return;
+  g[k] = Math.max(0, (g[k] || 0) + by);          // цифра меняется сразу, запись в СВК идёт следом
+  if (k !== "base" && by > 0) d.svk_done = true;
+  drawToday();
+  try {
+    const v = (await api("/api/svk", { date: d.date, op: "add", m: GOALS.find((x) => x[0] === k)[2], d: by })).v;
+    for (const [name, , m] of GOALS) g[name] = v[m] || 0;
+    if (S.st) S.st.svk_touched = S.st.svk_touched || k !== "base";
+  } catch (e) { toast(e.message, true); g[k] = Math.max(0, g[k] - by); }
+  if (TD.data === d) drawToday();
 }
 
 // счётчик на вкладке: показы сегодня + перезвоны + клиенты без связи

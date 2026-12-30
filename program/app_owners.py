@@ -580,6 +580,35 @@ def set_status(ad_id, status=None, note=None):
         return prev, a.get("status")
 
 
+def set_status_undo(ad_id, status):
+    """Сменить статус -> функция «вернуть»: прежний статус и журнал звонков без этой записи."""
+    with LOCK:
+        a = DATA["ads"].get(str(ad_id))
+        if not a:
+            raise KeyError(ad_id)
+        was, n = {k: a.get(k) for k in ("status", "status_at")}, len(DATA.get("log") or [])
+        set_status(ad_id, status)
+        rec = DATA["log"][-1] if len(DATA.get("log") or []) > n else None
+
+    def back():
+        with LOCK:
+            x = DATA["ads"].get(str(ad_id))
+            if not x or x.get("status") != status:
+                return                         # статус уже сменили ещё раз — не вмешиваемся
+            for k, v in was.items():
+                if v is None:
+                    x.pop(k, None)
+                else:
+                    x[k] = v
+            log = DATA.get("log") or []
+            for i in range(len(log) - 1, -1, -1):
+                if rec is not None and log[i] is rec:
+                    log.pop(i)
+                    break
+            _save()
+    return back
+
+
 def stats(days=7):
     """Звонки собственникам за последние дни: по дням, итоги, районы. Одно объявление = один итог
     (последний статус за период), чтобы «не дозвонился → согласен» не считался дважды."""

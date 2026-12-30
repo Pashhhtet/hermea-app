@@ -123,9 +123,21 @@ def add(url):
 
 
 def remove(sid):
+    """-> функция «вернуть» (поиск вместе с просмотренными и скрытыми) или None."""
     with LOCK:
+        i = next((n for n, s in enumerate(DATA["searches"]) if s["id"] == sid), None)
+        if i is None:
+            return None
+        gone = DATA["searches"][i]
         DATA["searches"] = [s for s in DATA["searches"] if s["id"] != sid]
         save()
+
+    def back():
+        with LOCK:
+            if not find(sid):
+                DATA["searches"].insert(i, gone)
+                save()
+    return back
 
 
 def _fp(i):
@@ -233,11 +245,21 @@ def mark_seen(sid, ad=None):
 
 
 def hide(sid, ad):
+    """-> функция «вернуть» или None."""
     with LOCK:
         s = find(sid)
-        if s and ad not in s["hidden"]:
-            s["hidden"] = (s["hidden"] + [ad])[-3000:]
-            save()
+        if not s or ad in s["hidden"]:
+            return None
+        s["hidden"] = (s["hidden"] + [ad])[-3000:]
+        save()
+
+    def back():
+        with LOCK:
+            s = find(sid)
+            if s:
+                s["hidden"] = [x for x in s["hidden"] if x != ad]
+                save()
+    return back
 
 
 def summary():

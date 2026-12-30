@@ -179,6 +179,11 @@ button { cursor: pointer; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.bad { background: var(--bad); color: #fff; }
+/* с кнопкой «Вернуть»: полоска снизу показывает, сколько ещё можно передумать */
+.toast.act { display: flex; align-items: center; gap: 14px; padding: 7px 8px 7px 18px; overflow: hidden; pointer-events: auto; box-shadow: 0 12px 34px rgba(0, 0, 0, .28); }
+.toast.act button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--accent); color: var(--on-accent); font-weight: 650; font-size: 14px; }
+.toast.act button:hover { background: var(--accent-hover); }
+.toast.act i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform-origin: left; opacity: .8; }
 
 .gone { position: fixed; inset: 0; z-index: 40; background: var(--overlay); display: grid; place-content: center; text-align: center; }
 .gone b { font-family: var(--serif); font-size: 30px; font-weight: 600; }

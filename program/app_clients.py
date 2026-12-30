@@ -124,37 +124,76 @@ def update(cid, body):
     raise KeyError(cid)
 
 
-def delete(cid):
+def _put_back(cid, key, i, item, **was):
+    """Вернуть запись item в список key карточки клиента на место i; was — поля карточки, какими они были."""
     with LOCK:
         d = _load()
-        d["clients"] = [c for c in d["clients"] if c.get("id") != cid]
+        for c in d["clients"]:
+            if c.get("id") == cid:
+                lst = c.setdefault(key, [])
+                if not any(x.get("id") == item.get("id") for x in lst):
+                    lst.insert(i, item)
+                    c.update(was)
+                    _save(d)
+                return c
+    raise KeyError(cid)
+
+
+def delete(cid):
+    """-> функция «вернуть» (карточка целиком, на то же место) или None."""
+    with LOCK:
+        d = _load()
+        i = next((n for n, c in enumerate(d["clients"]) if c.get("id") == cid), None)
+        if i is None:
+            return None
+        gone = d["clients"].pop(i)
         _save(d)
+
+    def back():
+        with LOCK:
+            d = _load()
+            if not any(c.get("id") == cid for c in d["clients"]):
+                d["clients"].insert(i, gone)
+                _save(d)
+            return gone
+    return back
+
+
+def viewed_remove(cid, oid):
+    """-> (клиент, функция «вернуть»)"""
+    with LOCK:
+        d = _load()
+        for c in d["clients"]:
+            if c.get("id") == cid:
+                lst = c.get("viewed") or []
+                i = next((n for n, o in enumerate(lst) if o.get("id") == oid), None)
+                if i is None:
+                    return c, None
+                o = lst.pop(i)
+                c["updated"] = time.time()
+                _save(d)
+                return c, lambda: _put_back(cid, "viewed", i, o)
+    raise KeyError(cid)
 
 
 def viewed(cid, body):
-    """Добавить/удалить просмотренный объект. Новый просмотр = «показ проведён» в СВК."""
+    """Добавить просмотренный объект. Новый просмотр = «показ проведён» в СВК."""
     with LOCK:
         d = _load()
         for c in d["clients"]:
             if c.get("id") != cid:
                 continue
-            lst = c.setdefault("viewed", [])
-            ev = []
-            if body.get("remove"):
-                c["viewed"] = [o for o in lst if o.get("id") != body["remove"]]
-            else:
-                o = {"id": secrets.token_hex(4),
-                     "date": str(body.get("date") or dt.date.today().strftime("%d.%m.%Y"))[:20],
-                     "address": str(body.get("address") or "")[:160], "rooms": str(body.get("rooms") or "")[:4],
-                     "rent": str(body.get("rent") or "")[:10], "admin": str(body.get("admin") or "")[:10],
-                     "link": str(body.get("link") or "")[:1000]}
-                lst.append(o)
-                if c.get("status") in ("new", "search"):
-                    c["status"] = "shows"
-                ev.append({"op": "add", "m": "shows", "d": 1, "note": f"{c.get('name', '')}: {o['address']}".strip(": ")})
+            o = {"id": secrets.token_hex(4),
+                 "date": str(body.get("date") or dt.date.today().strftime("%d.%m.%Y"))[:20],
+                 "address": str(body.get("address") or "")[:160], "rooms": str(body.get("rooms") or "")[:4],
+                 "rent": str(body.get("rent") or "")[:10], "admin": str(body.get("admin") or "")[:10],
+                 "link": str(body.get("link") or "")[:1000]}
+            c.setdefault("viewed", []).append(o)
+            if c.get("status") in ("new", "search"):
+                c["status"] = "shows"
             c["updated"] = time.time()
             _save(d)
-            return c, ev
+            return c, [{"op": "add", "m": "shows", "d": 1, "note": f"{c.get('name', '')}: {o['address']}".strip(": ")}]
     raise KeyError(cid)
 
 
@@ -203,15 +242,20 @@ def contact(cid, kind, text="", when=""):
 
 
 def contact_remove(cid, eid):
+    """-> (клиент, функция «вернуть»)"""
     with LOCK:
         d = _load()
         for c in d["clients"]:
             if c.get("id") == cid:
-                c["log"] = [e for e in c.get("log") or [] if e.get("id") != eid]
-                kept = [e["at"] for e in c["log"] if e.get("kind") != "note"]
+                lst, was = c.get("log") or [], c.get("last_contact")
+                i = next((n for n, e in enumerate(lst) if e.get("id") == eid), None)
+                if i is None:
+                    return c, None
+                e = lst.pop(i)
+                kept = [x["at"] for x in lst if x.get("kind") != "note"]
                 c["last_contact"] = max(kept) if kept else None
                 _save(d)
-                return c
+                return c, lambda: _put_back(cid, "log", i, e, last_contact=was)
     raise KeyError(cid)
 
 
@@ -246,3 +290,12 @@ def match_mark(cid, seen=None, skip=None):
             _save(d)
             return c
     raise KeyError(cid)
+
+
+def match_unskip(cid, ad):
+    with LOCK:
+        d = _load()
+        for c in d["clients"]:
+            if c.get("id") == cid:
+                c["match_skip"] = [x for x in c.get("match_skip") or [] if x != str(ad)]
+                _save(d)

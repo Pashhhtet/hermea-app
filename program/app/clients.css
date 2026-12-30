@@ -24,7 +24,7 @@
 .st-lost { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
 .cl-empty { color: var(--muted); font-size: 14px; margin: 18px 6px; }
 
-.cl-main { padding: 26px 34px 60px; min-width: 0; max-width: 1180px; }
+.cl-main { padding: 26px 34px 60px; min-width: 0; max-width: 1460px; }
 .cl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .cl-head .display { margin: 0 0 10px; font-size: 32px; }
 .cl-status { display: inline-grid; }
@@ -64,8 +64,8 @@
 .cl-vt { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
 .cl-vt th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .cl-vt td { padding: 8px; border-bottom: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
-.cl-vt .x { width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--muted); }
-.cl-vt .x:hover { background: var(--bad-bg); color: var(--bad); }
+.cl-vt .x, .lg-row .x { width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+.cl-vt .x:hover, .lg-row .x:hover { background: var(--bad-bg); color: var(--bad); }
 .cl-vt tr.row-in td { animation: jin .5s cubic-bezier(.2, .8, .2, 1) both; }
 .cl-vt td:nth-child(3) { width: 45%; }
 .cl-vadd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

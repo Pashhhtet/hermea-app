@@ -199,9 +199,20 @@ def update(cid, **kw):
 
 
 def delete(cid):
+    """-> функция «вернуть» (на то же место) или None, если такой записи нет."""
     with LOCK:
-        DATA["items"] = [x for x in DATA["items"] if x["id"] != cid]
+        i = next((n for n, x in enumerate(DATA["items"]) if x["id"] == cid), None)
+        if i is None:
+            return None
+        it = DATA["items"].pop(i)
         _save()
+
+    def back():
+        with LOCK:
+            if not any(x["id"] == cid for x in DATA["items"]):
+                DATA["items"].insert(i, it)
+                _save()
+    return back
 
 
 def due(day=None):

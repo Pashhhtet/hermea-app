@@ -4,6 +4,7 @@
 // ================================================================ тексты
 const CL = {
 ru: {
+  c_deleted: "Карточка удалена: {n}", lg_deleted: "Запись удалена", v_deleted: "Показ удалён", mt_skipped: "Вариант убран",
   m_clients: "Клиенты", m_market: "Рынок",
   c_new: "Новый клиент", c_search: "Найти клиента", c_noname: "Без имени", c_empty: "Клиентов пока нет. Добавьте первого — его лид сразу попадёт в СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новый", st_search: "Подбор", st_shows: "Показы", st_contract: "Договор", st_deal: "Сделка", st_lost: "Отказ",
@@ -20,7 +21,7 @@ ru: {
   v_date: "Дата", v_address: "Адрес", v_rooms: "Комн.", v_rent: "Аренда", v_admin: "Czynsz", v_link: "Ссылка", v_add: "Добавить просмотр",
   v_none: "Пока нет просмотров. Каждый добавленный просмотр засчитывается в СВК как проведённый показ и попадает в приложение к договору.",
   contract_btn: "Сформировать договор (PDF)", contract_done: "Договор готов: {f}", contract_need: "Для договора заполните: {f}",
-  delete: "Удалить клиента", delete_confirm: "Удалить карточку клиента {n}? Это нельзя отменить.", saved: "Сохранено", saving: "Сохраняю…", c_limit: "Больше {n} знаков сюда не помещается",
+  delete: "Удалить клиента", saved: "Сохранено", saving: "Сохраняю…", c_limit: "Больше {n} знаков сюда не помещается",
   svk_added: "В СВК: {w}", svk_w: { direct: "+1 лид", agents: "+1 лид", duty: "+1 лид", shows: "+1 показ", coop: "+1 договор", lost: "+1 отказ", main: "+1 основной договор" },
   msg_lang: "Язык сообщения", msg_copy: "Копировать", msg_copied: "Сообщение скопировано", msg_missing: "Не заполнено: {n}. В тексте стоит «___».",
   msg_fields: "Данные для этого сообщения", msg_calc_hint: "Суммы берутся из калькулятора этого клиента.",
@@ -39,10 +40,11 @@ ru: {
   mk_district: "Район", mk_n: "Объявл.", mk_median: "Медиана/мес", mk_trend: "Тренд zł/м²", mk_wait: "нужна неделя истории",
   mk_up: "Цены растут", mk_down: "Цены снижаются", mk_flat: "Цены стабильны",
   srch_mkt_up: "+{p}% к рынку", srch_mkt_down: "{p}% к рынку", srch_drop: "−{d} zł",
-  set_goals: "Мои цели на день (только на этом компьютере)", set_chrome: "Открывать объявления в профиле Chrome", set_chrome_def: "Как решит Chrome", set_agent: "Имя в сообщениях клиентам", set_agent_ph: "например, Павло", set_level: "Мой уровень (доля от комиссии)",
+  set_goals: "Показывать «Мои цели на день»", set_chrome: "Открывать объявления в профиле Chrome", set_chrome_def: "Как решит Chrome", set_agent: "Имя в сообщениях клиентам", set_agent_ph: "например, Павло", set_level: "Мой уровень (доля от комиссии)",
   set_tpl: "Шаблон договора", set_tpl_ok: "Загружен", set_tpl_no: "Не загружен", set_tpl_btn: "Загрузить PDF", set_tpl_done: "Шаблон договора загружен",
 },
 uk: {
+  c_deleted: "Картку видалено: {n}", lg_deleted: "Запис видалено", v_deleted: "Показ видалено", mt_skipped: "Варіант прибрано",
   m_clients: "Клієнти", m_market: "Ринок",
   c_new: "Новий клієнт", c_search: "Знайти клієнта", c_noname: "Без імені", c_empty: "Клієнтів поки немає. Додайте першого — його лід одразу потрапить у СВК.",
   c_calc_btn: "Калькулятор", st_new: "Новий", st_search: "Підбір", st_shows: "Покази", st_contract: "Договір", st_deal: "Угода", st_lost: "Відмова",
@@ -59,7 +61,7 @@ uk: {
   v_date: "Дата", v_address: "Адреса", v_rooms: "Кімн.", v_rent: "Оренда", v_admin: "Czynsz", v_link: "Посилання", v_add: "Додати перегляд",
   v_none: "Поки немає переглядів. Кожен доданий перегляд зараховується в СВК як проведений показ і потрапляє в додаток до договору.",
   contract_btn: "Сформувати договір (PDF)", contract_done: "Договір готовий: {f}", contract_need: "Для договору заповніть: {f}",
-  delete: "Видалити клієнта", delete_confirm: "Видалити картку клієнта {n}? Це не можна скасувати.", saved: "Збережено", saving: "Зберігаю…", c_limit: "Більше {n} знаків сюди не вміщується",
+  delete: "Видалити клієнта", saved: "Збережено", saving: "Зберігаю…", c_limit: "Більше {n} знаків сюди не вміщується",
   svk_added: "У СВК: {w}", svk_w: { direct: "+1 лід", agents: "+1 лід", duty: "+1 лід", shows: "+1 показ", coop: "+1 договір", lost: "+1 відмова", main: "+1 основний договір" },
   msg_lang: "Мова повідомлення", msg_copy: "Копіювати", msg_copied: "Повідомлення скопійовано", msg_missing: "Не заповнено: {n}. У тексті стоїть «___».",
   msg_fields: "Дані для цього повідомлення", msg_calc_hint: "Суми беруться з калькулятора цього клієнта.",
@@ -78,10 +80,11 @@ uk: {
   mk_district: "Район", mk_n: "Огол.", mk_median: "Медіана/міс", mk_trend: "Тренд zł/м²", mk_wait: "потрібен тиждень історії",
   mk_up: "Ціни ростуть", mk_down: "Ціни знижуються", mk_flat: "Ціни стабільні",
   srch_mkt_up: "+{p}% до ринку", srch_mkt_down: "{p}% до ринку", srch_drop: "−{d} zł",
-  set_goals: "Мої цілі на день (лише на цьому комп'ютері)", set_chrome: "Відкривати оголошення в профілі Chrome", set_chrome_def: "Як вирішить Chrome", set_agent: "Ім'я в повідомленнях клієнтам", set_agent_ph: "наприклад, Павло", set_level: "Мій рівень (частка від комісії)",
+  set_goals: "Показувати «Мої цілі на день»", set_chrome: "Відкривати оголошення в профілі Chrome", set_chrome_def: "Як вирішить Chrome", set_agent: "Ім'я в повідомленнях клієнтам", set_agent_ph: "наприклад, Павло", set_level: "Мій рівень (частка від комісії)",
   set_tpl: "Шаблон договору", set_tpl_ok: "Завантажено", set_tpl_no: "Не завантажено", set_tpl_btn: "Завантажити PDF", set_tpl_done: "Шаблон договору завантажено",
 },
 pl: {
+  c_deleted: "Karta usunięta: {n}", lg_deleted: "Wpis usunięty", v_deleted: "Prezentacja usunięta", mt_skipped: "Oferta ukryta",
   m_clients: "Klienci", m_market: "Rynek",
   c_new: "Nowy klient", c_search: "Szukaj klienta", c_noname: "Bez nazwiska", c_empty: "Nie ma jeszcze klientów. Dodaj pierwszego — jego lead od razu trafi do raportu.",
   c_calc_btn: "Kalkulator", st_new: "Nowy", st_search: "Dobór", st_shows: "Prezentacje", st_contract: "Umowa", st_deal: "Transakcja", st_lost: "Odmowa",
@@ -98,7 +101,7 @@ pl: {
   v_date: "Data", v_address: "Adres", v_rooms: "Pok.", v_rent: "Najem", v_admin: "Czynsz", v_link: "Link", v_add: "Dodaj prezentację",
   v_none: "Brak prezentacji. Każda dodana prezentacja liczy się w raporcie i trafia do załącznika umowy.",
   contract_btn: "Utwórz umowę (PDF)", contract_done: "Umowa gotowa: {f}", contract_need: "Do umowy uzupełnij: {f}",
-  delete: "Usuń klienta", delete_confirm: "Usunąć kartę klienta {n}? Tego nie można cofnąć.", saved: "Zapisano", saving: "Zapisuję…", c_limit: "Więcej niż {n} znaków się tu nie zmieści",
+  delete: "Usuń klienta", saved: "Zapisano", saving: "Zapisuję…", c_limit: "Więcej niż {n} znaków się tu nie zmieści",
   svk_added: "W raporcie: {w}", svk_w: { direct: "+1 lead", agents: "+1 lead", duty: "+1 lead", shows: "+1 prezentacja", coop: "+1 umowa", lost: "+1 odmowa", main: "+1 umowa najmu" },
   msg_lang: "Język wiadomości", msg_copy: "Kopiuj", msg_copied: "Wiadomość skopiowana", msg_missing: "Brakuje: {n}. W tekście jest „___”.",
   msg_fields: "Dane do tej wiadomości", msg_calc_hint: "Kwoty pochodzą z kalkulatora tego klienta.",
@@ -117,7 +120,7 @@ pl: {
   mk_district: "Dzielnica", mk_n: "Ogł.", mk_median: "Mediana/mies", mk_trend: "Trend zł/m²", mk_wait: "potrzeba tygodnia historii",
   mk_up: "Ceny rosną", mk_down: "Ceny spadają", mk_flat: "Ceny stabilne",
   srch_mkt_up: "+{p}% do rynku", srch_mkt_down: "{p}% do rynku", srch_drop: "−{d} zł",
-  set_goals: "Moje cele na dzień (tylko na tym komputerze)", set_chrome: "Otwieraj ogłoszenia w profilu Chrome", set_chrome_def: "Jak zdecyduje Chrome", set_agent: "Imię w wiadomościach do klientów", set_agent_ph: "np. Paweł", set_level: "Mój poziom (udział w prowizji)",
+  set_goals: "Pokazuj „Moje cele na dzień”", set_chrome: "Otwieraj ogłoszenia w profilu Chrome", set_chrome_def: "Jak zdecyduje Chrome", set_agent: "Imię w wiadomościach do klientów", set_agent_ph: "np. Paweł", set_level: "Mój poziom (udział w prowizji)",
   set_tpl: "Szablon umowy", set_tpl_ok: "Wgrany", set_tpl_no: "Nie wgrany", set_tpl_btn: "Wgraj PDF", set_tpl_done: "Szablon umowy wgrany",
 },
 };
@@ -407,9 +410,14 @@ function drawCard(body) {
   }));
   $("#clContract").onclick = makeContract;
   $("#clDelete").onclick = async () => {
-    if (!confirm(t("delete_confirm", { n: c.name || "" }))) return;
-    await api("/api/client", { op: "delete", id: c.id }).catch(() => {});
-    CLS.id = null; CLS.c = null; clientsOpen();
+    try {
+      await flushSave();                       // несохранённые правки уходят в эту же карточку: вернётся она целиком
+      const r = await api("/api/client", { op: "delete", id: c.id });
+      CLS.id = null; CLS.c = null; CLS.pend = {};
+      const top = () => $("#clients").scrollTo({ top: 0, behavior: "instant" });
+      await clientsOpen(); top();
+      toastUndo(t("c_deleted", { n: c.name || t("c_noname") }), r.undo, async () => { CLS.id = c.id; CLS.calcOnly = false; CLS.tab = "card"; await clientsOpen(); top(); }, 12000);
+    } catch (e) { toast(e.message, true); }
   };
 }
 // ---------------------------------------------------------------- лента контактов
@@ -456,7 +464,7 @@ function drawClLog() {
     if (e.target.id === "lgMore") { CLS.logAll = true; return drawClLog(); }
     if (del) {
       const r = await api("/api/client", { op: "contact_del", id: c.id, data: { eid: del.dataset.ldel } }).catch((err) => toast(err.message, true));
-      if (r) { CLS.c = r.client; drawClLog(); }
+      if (r) { CLS.c = r.client; drawClLog(); toastUndo(t("lg_deleted"), r.undo, clientBack); }
       return;
     }
     if (!b) return;
@@ -495,8 +503,22 @@ function drawViewed() {
   box.onclick = async (e) => {
     const d = e.target.closest("[data-vdel]"), l = e.target.closest("[data-vlink]");
     if (l) api("/api/open", { what: "url", url: l.dataset.vlink }).catch((err) => toast(err.message, true));
-    if (d) { const r = await api("/api/client", { op: "viewed", id: c.id, data: { remove: d.dataset.vdel } }); CLS.c = r.client; drawViewed(); refreshListItem(); }
+    if (d) {
+      try {
+        const r = await api("/api/client", { op: "viewed", id: c.id, data: { remove: d.dataset.vdel } });
+        CLS.c = r.client; drawViewed(); refreshListItem();
+        toastUndo(t("v_deleted"), r.undo, clientBack);
+      } catch (err) { toast(err.message, true); }
+    }
   };
+}
+// вернули запись в карточку: обновляем её, если эта карточка ещё открыта
+function clientBack(r) {
+  if (!r.client || !CLS.c || CLS.c.id !== r.client.id) return;
+  CLS.c = Object.assign(r.client, CLS.pend);
+  if ($("#clLog")) drawClLog();
+  if ($("#clViewed")) drawViewed();
+  refreshListItem();
 }
 function setField(f, v, now) {
   if (!CLS.c) return;
@@ -873,8 +895,9 @@ function drawMatch() {
     if (b.dataset.mact === "skip") {
       const li = b.closest(".mt-row"); li.classList.add("out");
       CLS.mpick.delete(id);
-      await api("/api/match", { id: CLS.c.id, skip: id }).catch(() => {});
+      const r = await api("/api/match", { id: CLS.c.id, skip: id }).catch((err) => toast(err.message, true));
       setTimeout(loadMatch, 250);
+      if (r) toastUndo(t("mt_skipped"), r.undo, loadMatch);
     }
   };
   const cp = $("#mtCopy");

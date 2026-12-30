@@ -52,12 +52,16 @@ html.ipad .jrow .note-btn, html.ipad .jrow .x { opacity: 1; }
 html.ipad .jrow .x { width: 34px; height: 34px; }
 html.ipad .icon-x { width: 42px; height: 42px; }
 html.ipad .text-btn { padding: 10px 4px; }
+html.ipad .fr-acts { opacity: 1; }
+html.ipad .fr-acts button { width: 38px; height: 38px; }
+html.ipad .toast.act button { height: 40px; }
 
 /* наведения на iPad «залипают» после касания — убираем подъём карточек */
 @media (hover: none) {
   html.ipad .card:hover, html.ipad .sv-card:hover, html.ipad .td-row:hover { transform: none; }
-  html.ipad .card:hover .pic img, html.ipad .item:hover .thumb, html.ipad button.frame:hover img { transform: none; }
-  html.ipad button.frame:hover { transform: none; box-shadow: none; }
+  html.ipad .card:hover .pic img, html.ipad .item:hover .thumb, html.ipad .tray:not(.sorting) .frame[data-id]:hover img { transform: none; }
+  html.ipad .tray .frame[data-id]:not(.lift):hover { box-shadow: none; }
+  html.ipad .tray:not(.sorting) .frame[data-id]:hover { transform: none; }
   html.ipad .btn-primary:hover:not(:disabled) { box-shadow: none; }
 }
 

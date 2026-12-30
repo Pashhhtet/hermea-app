@@ -7,11 +7,12 @@ const morphish = (fn) => (window.morph ? window.morph(fn) : fn());
 // ================================================================ помощники
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const img = (f, w) => `/img?f=${encodeURIComponent(f)}&w=${w || 0}&t=${T}`;
-const live = (j, i) => `/live?j=${j}&i=${i}&t=${T}`;
+// v — метка содержимого: после смены порядка под именем p1 лежит другое фото
+const img = (f, w, v) => `/img?f=${encodeURIComponent(f)}&w=${w || 0}${v ? "&v=" + v : ""}&t=${T}`;
+const live = (j, i, raw) => `/live?j=${j}&i=${i}${raw ? "&raw=1" : ""}&t=${T}`;
 
-async function api(path, body) {
-  const opt = { headers: { "X-Hermea": T } };
+async function api(path, body, more) {
+  const opt = Object.assign({ headers: { "X-Hermea": T } }, more);
   if (body !== undefined) {
     opt.method = "POST";
     opt.headers["Content-Type"] = "application/json";
@@ -54,15 +55,68 @@ function shortUrl(u) {
     return x.hostname.replace(/^www\./, "") + "/…/" + last;
   } catch (e) { return u || ""; }
 }
-let toastTimer = 0;
-function toast(msg, bad) {
-  const el = $("#toast");
-  el.textContent = msg;
+// сообщение внизу окна. act — с кнопкой: {label, ms, undo — нажали, end — не нажали: вышло время или пришло другое}
+const TOAST = { act: null, timer: 0, till: 0, bar: null };
+function toast(msg, bad, act) {
+  const el = $("#toast"), was = TOAST.act, ms = act ? act.ms || 8000 : bad ? 5200 : 2600;
+  TOAST.act = act || null;
+  TOAST.bar = null;
+  if (act) {
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button" id="toastAct">${esc(act.label || t("undo"))}</button><i></i>`;
+    TOAST.bar = el.querySelector("i").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: ms, fill: "forwards" });
+  } else el.textContent = msg;
   el.classList.toggle("bad", !!bad);
+  el.classList.toggle("act", !!act);
   el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), bad ? 5200 : 2600);
+  toastWait(ms);
+  if (was && was.end) was.end();
 }
+function toastWait(ms) {
+  clearTimeout(TOAST.timer);
+  TOAST.till = Date.now() + ms;
+  TOAST.timer = setTimeout(toastOver, ms);
+}
+function toastOver() {
+  const a = TOAST.act;
+  TOAST.act = null;
+  $("#toast").classList.remove("show", "act");
+  if (a && a.end) a.end();
+}
+function toastAct() {
+  const a = TOAST.act; if (!a) return;
+  TOAST.act = null;
+  clearTimeout(TOAST.timer);
+  $("#toast").classList.remove("show", "act");
+  a.undo();
+}
+// убрали что-то: id — номер от программы, по нему она вернёт это на место; after(ответ) обновляет экран
+function toastUndo(msg, id, after, ms) {
+  if (!id) return toast(msg);
+  toast(msg, false, { ms, undo: async () => {
+    try { const r = await api("/api/undo", { id }); if (after) await after(r); toast(t("undone")); }
+    catch (e) { toast(e.message, true); }
+  } });
+}
+$("#toast").addEventListener("click", (e) => { if (e.target.closest("#toastAct")) toastAct(); });
+// мышь над сообщением — время стоит
+$("#toast").addEventListener("mouseenter", () => {
+  if (!TOAST.act) return;
+  clearTimeout(TOAST.timer); TOAST.left = Math.max(1200, TOAST.till - Date.now());
+  if (TOAST.bar) TOAST.bar.pause();
+});
+$("#toast").addEventListener("mouseleave", () => {
+  if (!TOAST.act) return;
+  if (TOAST.bar) TOAST.bar.play();
+  toastWait(TOAST.left || 1200);
+});
+// ⌘Z / Ctrl+Z нажимает эту же кнопку (в поле с текстом остаётся обычная отмена набора)
+document.addEventListener("keydown", (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.code !== "KeyZ" || !TOAST.act) return;
+  const f = e.target.closest("input, textarea");
+  if (f && f.value) return;
+  e.preventDefault(); toastAct();
+});
+window.addEventListener("pagehide", () => { if (TOAST.act) toastOver(); });      // окно закрыли — отложенное выполняем
 // плавное появление экрана: элементы поднимаются по очереди (один раз при открытии)
 // числа внутри root плавно набегают (countUp на каждое найденное)
 function countAll(root, sel) { if (root) root.querySelectorAll(sel).forEach((el) => countUp(el)); }
@@ -189,10 +243,13 @@ async function tick1() {
     setOnline(false);
   }
 }
-async function tick() {
+let tickT = 0;
+async function tick() {               // зовём и сами, когда началась работа: иначе первые шаги видно только через 3 секунды
+  clearTimeout(tickT);
   await tick1();
   const fast = S.st && (S.st.busy || ["installing", "restarting", "checking"].includes((S.st.update || {}).state));
-  setTimeout(tick, fast ? 700 : 3000);
+  clearTimeout(tickT);
+  tickT = setTimeout(tick, fast ? 700 : 3000);
 }
 let offlineSince = 0;
 function setOnline(ok) {

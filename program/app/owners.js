@@ -4,6 +4,7 @@
 
 const OW_L = {
 ru: {
+  ow_m: "Теперь в «{s}»", cl_deleted: "Перезвон удалён", cl_marked: "Отмечено: позвонил",
   m_owners: "Собственники",
   ow_f_calls: "Перезвоны", cl_sub: "Вставь ссылку с Otodom, можно сразу с телефоном и «в пятницу перезвонить». Утром в нужный день придёт напоминание.",
   cl_ph: "Ссылка на объявление, телефон и заметка, например: https://www.otodom.pl/… tel 535 016 721 в пятницу перезвонить",
@@ -11,7 +12,7 @@ ru: {
   cl_sec_today: "Сегодня", cl_sec_later: "Позже", cl_sec_nodate: "Без даты", cl_sec_done: "Сделано",
   cl_today: "сегодня", cl_tomorrow: "завтра", cl_overdue: "с {d}", cl_no_phone: "нет телефона", cl_no_title: "Без названия",
   cl_phone: "Телефон", cl_note: "Заметка", cl_when: "Перезвонить:", cl_w_today: "Сегодня", cl_w_tomorrow: "Завтра", cl_w_fri: "Пятница", cl_w_week: "Через неделю", cl_w_none: "Без даты",
-  cl_done: "Позвонил ✓", cl_reopen: "Вернуть", cl_copy_phone: "Копировать номер", cl_delete: "Удалить", cl_to_calls: "В перезвоны", cl_added: "Добавлено в «Перезвоны»",
+  cl_done: "Позвонил ✓", cl_reopen: "Вернуть", cl_copy_phone: "Копировать номер", cb_delete: "Удалить", cl_to_calls: "В перезвоны", cl_added: "Добавлено в «Перезвоны»",
   ow_title: "Собственники", ow_sub: "Частные объявления Otodom по 18 районам и OLX по всей Варшаве. Сверху те, кому агент нужнее всего. Обновляется раз в день, пока программа открыта.",
   ow_last: "проверено {d}", ow_refresh: "Обновить сейчас", ow_running: "Собираю районы: {n} из {t}…", ow_reading: "Читаю объявления: {n} из {t}…", ow_olx_run: "Собираю OLX: {n} из {t}…", sms_title: "SMS собственнику", st_calls: "звонков за неделю", st_agreed: "согласились", st_refused: "отказ", st_nocall: "не дозвонился", st_best: "Лучше всего идут:", st_of: "{a} из {n}", sms_k_miss: "Не дозвонился", sms_k_after: "После разговора", sms_k_photo: "Прислать фото", sms_copy: "Скопировать SMS", sms_hint: "С адресом и ценой, на языке из списка «Язык текстов». Скопируй и отправь со своего телефона.", ow_open_olx: "Открыть на OLX", ow_src_all: "Otodom и OLX", ow_src_oto: "Только Otodom", ow_src_olx: "Только OLX",
   ow_empty_t: "Список ещё не собран", ow_empty: "Программа пройдёт по частным объявлениям во всех районах Варшавы (5–10 минут) и отсортирует собственников по шансу на сотрудничество.",
@@ -39,6 +40,7 @@ ru: {
   w_neg: "пишет «без посредников»", w_pos: "агенты приветствуются", w_empty: "давно пустует", w_short: "короткое описание", w_others: "{n} объявл. у владельца", w_many: "{n} объявлений: похоже на компанию",
 },
 uk: {
+  ow_m: "Тепер у «{s}»", cl_deleted: "Передзвін видалено", cl_marked: "Позначено: подзвонив",
   m_owners: "Власники",
   ow_f_calls: "Передзвони", cl_sub: "Встав посилання з Otodom, можна одразу з телефоном і «в п'ятницю передзвонити». Зранку в потрібний день прийде нагадування.",
   cl_ph: "Посилання на оголошення, телефон і нотатка, наприклад: https://www.otodom.pl/… tel 535 016 721 в п'ятницю передзвонити",
@@ -46,7 +48,7 @@ uk: {
   cl_sec_today: "Сьогодні", cl_sec_later: "Пізніше", cl_sec_nodate: "Без дати", cl_sec_done: "Зроблено",
   cl_today: "сьогодні", cl_tomorrow: "завтра", cl_overdue: "з {d}", cl_no_phone: "немає телефону", cl_no_title: "Без назви",
   cl_phone: "Телефон", cl_note: "Нотатка", cl_when: "Передзвонити:", cl_w_today: "Сьогодні", cl_w_tomorrow: "Завтра", cl_w_fri: "П'ятниця", cl_w_week: "Через тиждень", cl_w_none: "Без дати",
-  cl_done: "Подзвонив ✓", cl_reopen: "Повернути", cl_copy_phone: "Копіювати номер", cl_delete: "Видалити", cl_to_calls: "У передзвони", cl_added: "Додано в «Передзвони»",
+  cl_done: "Подзвонив ✓", cl_reopen: "Повернути", cl_copy_phone: "Копіювати номер", cb_delete: "Видалити", cl_to_calls: "У передзвони", cl_added: "Додано в «Передзвони»",
   ow_title: "Власники", ow_sub: "Приватні оголошення Otodom по 18 районах і OLX по всій Варшаві. Зверху ті, кому агент потрібен найбільше. Оновлюється раз на день, поки програма відкрита.",
   ow_last: "перевірено {d}", ow_refresh: "Оновити зараз", ow_running: "Збираю райони: {n} з {t}…", ow_reading: "Читаю оголошення: {n} з {t}…", ow_olx_run: "Збираю OLX: {n} з {t}…", sms_title: "SMS власнику", st_calls: "дзвінків за тиждень", st_agreed: "погодились", st_refused: "відмова", st_nocall: "не додзвонився", st_best: "Найкраще йдуть:", st_of: "{a} з {n}", sms_k_miss: "Не додзвонився", sms_k_after: "Після розмови", sms_k_photo: "Попросити фото", sms_copy: "Скопіювати SMS", sms_hint: "З адресою і ціною, мовою зі списку «Мова текстів». Скопіюй і надішли зі свого телефону.", ow_open_olx: "Відкрити на OLX", ow_src_all: "Otodom і OLX", ow_src_oto: "Лише Otodom", ow_src_olx: "Лише OLX",
   ow_empty_t: "Список ще не зібраний", ow_empty: "Програма пройде по приватних оголошеннях у всіх районах Варшави (5–10 хвилин) і відсортує власників за шансом на співпрацю.",
@@ -74,6 +76,7 @@ uk: {
   w_neg: "пише «без посередників»", w_pos: "агентів запрошують", w_empty: "давно пустує", w_short: "короткий опис", w_others: "{n} оголош. у власника", w_many: "{n} оголошень: схоже на компанію",
 },
 pl: {
+  ow_m: "Teraz w „{s}”", cl_deleted: "Usunięto z listy", cl_marked: "Oznaczono: zadzwonione",
   m_owners: "Właściciele",
   ow_f_calls: "Oddzwonić", cl_sub: "Wklej link z Otodom, od razu z telefonem i np. „w piątek oddzwonić”. Rano w dany dzień przyjdzie przypomnienie.",
   cl_ph: "Link do ogłoszenia, telefon i notatka, np.: https://www.otodom.pl/… tel 535 016 721 w piątek oddzwonić",
@@ -81,7 +84,7 @@ pl: {
   cl_sec_today: "Dziś", cl_sec_later: "Później", cl_sec_nodate: "Bez daty", cl_sec_done: "Zrobione",
   cl_today: "dziś", cl_tomorrow: "jutro", cl_overdue: "od {d}", cl_no_phone: "brak telefonu", cl_no_title: "Bez tytułu",
   cl_phone: "Telefon", cl_note: "Notatka", cl_when: "Oddzwonić:", cl_w_today: "Dziś", cl_w_tomorrow: "Jutro", cl_w_fri: "Piątek", cl_w_week: "Za tydzień", cl_w_none: "Bez daty",
-  cl_done: "Zadzwoniłem ✓", cl_reopen: "Przywróć", cl_copy_phone: "Kopiuj numer", cl_delete: "Usuń", cl_to_calls: "Do oddzwonienia", cl_added: "Dodano do „Oddzwonić”",
+  cl_done: "Zadzwoniłem ✓", cl_reopen: "Przywróć", cl_copy_phone: "Kopiuj numer", cb_delete: "Usuń", cl_to_calls: "Do oddzwonienia", cl_added: "Dodano do „Oddzwonić”",
   ow_title: "Właściciele", ow_sub: "Prywatne ogłoszenia z Otodom w 18 dzielnicach i z OLX w całej Warszawie. Na górze ci, którym agent jest najbardziej potrzebny. Odświeżane raz dziennie, gdy program jest otwarty.",
   ow_last: "sprawdzono {d}", ow_refresh: "Odśwież teraz", ow_running: "Zbieram dzielnice: {n} z {t}…", ow_reading: "Czytam ogłoszenia: {n} z {t}…", ow_olx_run: "Zbieram OLX: {n} z {t}…", sms_title: "SMS do właściciela", st_calls: "telefonów w tygodniu", st_agreed: "zgoda", st_refused: "odmowa", st_nocall: "nie odebrał", st_best: "Najlepiej idą:", st_of: "{a} z {n}", sms_k_miss: "Nie odebrał", sms_k_after: "Po rozmowie", sms_k_photo: "Poproś o zdjęcia", sms_copy: "Kopiuj SMS", sms_hint: "Z adresem i ceną, w języku z listy „Język tekstów”. Skopiuj i wyślij ze swojego telefonu.", ow_open_olx: "Otwórz na OLX", ow_src_all: "Otodom i OLX", ow_src_oto: "Tylko Otodom", ow_src_olx: "Tylko OLX",
   ow_empty_t: "Lista nie jest jeszcze zebrana", ow_empty: "Program przejdzie przez prywatne ogłoszenia we wszystkich dzielnicach Warszawy (5–10 minut) i ułoży właścicieli według szansy na współpracę.",
@@ -406,7 +409,8 @@ async function owClick(e) {
   if (stb) {
     const st = stb.dataset.st;
     try {
-      await api("/api/owners", { op: "status", id, status: st });
+      const done = await api("/api/owners", { op: "status", id, status: st });
+      toastUndo(t("ow_m", { s: t("ow_f_" + (st === "nocall" ? "called" : st)) }), done.undo, () => owReload(false));
       const prev = a.status || "new";
       a.status = st;
       OW.data.counts[prev] = Math.max(0, (OW.data.counts[prev] || 0) - 1);
@@ -505,7 +509,7 @@ function clRow(c) {
         ${c.status === "open" ? `<button class="btn ow-yes" type="button" data-cl="done">${t("cl_done")}</button>` : `<button class="btn" type="button" data-cl="open">${t("cl_reopen")}</button>`}
         ${c.url ? `<button class="btn" type="button" data-cl="url">${ICON.web} Otodom</button>` : ""}
         ${c.phone ? `<button class="btn" type="button" data-cl="copy">${t("cl_copy_phone")}</button>` : ""}
-        <button class="text-btn ow-no" type="button" data-cl="del">${t("cl_delete")}</button>
+        <button class="text-btn ow-no" type="button" data-cl="del">${t("cb_delete")}</button>
       </div>
       ${smsBox(c, c.id)}</div>` : ""}
   </li>`;
@@ -577,11 +581,25 @@ async function clClick(e) {
     const k = b.dataset.cl;
     if (k === "url") return api("/api/open", { what: "url", url: c.url }).catch((err) => toast(err.message, true));
     if (k === "copy") { try { await navigator.clipboard.writeText(c.phone_pretty); toast(t("copied")); } catch (err) {} return; }
-    if (k === "del") { try { OW.calls = await api("/api/calls", { op: "delete", id }); } catch (err) { toast(err.message, true); } return drawCalls(); }
-    if (k === "done" || k === "open") { await clSave(id, { status: k }); OW.callOpen = ""; return drawCalls(); }
+    if (k === "del") {
+      try {
+        OW.calls = await api("/api/calls", { op: "delete", id }); OW.callOpen = "";
+        toastUndo(t("cl_deleted"), OW.calls.undo, clBack);
+      } catch (err) { toast(err.message, true); }
+      return drawCalls();
+    }
+    if (k === "done" || k === "open") {
+      await clSave(id, { status: k }); OW.callOpen = ""; drawCalls();
+      if (k === "done") toast(t("cl_marked"), false, { undo: async () => { await clSave(id, { status: "open" }); clBack(OW.calls); toast(t("undone")); } });
+      return;
+    }
   }
   if (e.target.closest("input, textarea, button, a, label")) return;
   OW.callOpen = OW.callOpen === id ? "" : id; drawCalls();
+}
+function clBack(r) {                     // вернули удалённый или отмеченный перезвон
+  if (r && r.items) OW.calls = { items: r.items, today: r.today, due: r.due };
+  if (SV.mode === "owners" && OW.filter === "calls") drawCalls();
 }
 async function clChange(e) {
   const f = e.target.closest("[data-f]"); if (!f) return;

@@ -35,7 +35,7 @@ from hermea_paths import (DONE, FONT, GOLD, LINKS_NAME, LOGO_PNG, MODEL, PROG, R
 from hermea_texts import NO_FEE_LINE, OPIS_T, TEXT_LANGS, opis, pln  # noqa: E402,F401
 from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, lift_dark, tame_cast, tone,  # noqa: E402,F401
                        vibrance, watermark_mask, white_balance, _merge_boxes)
-from hermea_tg import (PENDING, TG_CAPTION_MAX, TG_CONF, TG_MAX_PHOTOS, _save_chat, tg_call,  # noqa: E402,F401
+from hermea_tg import (PENDING, TG_CAPTION_MAX, TG_CONF, TG_MAX_PHOTOS, _save_chat, tg_busy, tg_call,  # noqa: E402,F401
                        tg_config, tg_find_chat, tg_pending, tg_pending_add, tg_pending_done, tg_pending_flush,
                        tg_send, tg_send_now, tg_setup)
 
@@ -76,7 +76,16 @@ def hi_res(url):
     return url
 
 
-def download(sess, url):
+def pause(sec, alive=None):
+    """Подождать сеть. alive() спрашиваем несколько раз в секунду: отменили обработку — он прервёт ожидание."""
+    end = time.time() + sec
+    while time.time() < end:
+        if alive:
+            alive()
+        time.sleep(max(0, min(.3, end - time.time())))
+
+
+def download(sess, url, alive=None):
     tries = [url]
     if hi_res(url) != url:
         tries.insert(0, hi_res(url))
@@ -87,7 +96,7 @@ def download(sess, url):
         for n, wait in enumerate((0,) + NET_WAITS):
             if wait:
                 print(f"      нет связи, жду {wait} с и пробую ещё раз...", flush=True)
-                time.sleep(wait)
+                pause(wait, alive)
             try:
                 r = sess.get(u, timeout=60)
                 if r.status_code == 200 and len(r.content) > 2000:
@@ -100,12 +109,12 @@ def download(sess, url):
     raise RuntimeError(f"не скачал фото ({last})")
 
 
-def with_retries(fn, what):
+def with_retries(fn, what, alive=None):
     last = None
     for wait in (0,) + NET_WAITS:
         if wait:
             print(f"    нет связи ({what}), жду {wait} с и пробую ещё раз...", flush=True)
-            time.sleep(wait)
+            pause(wait, alive)
         try:
             return fn()
         except Exception as e:
@@ -201,7 +210,11 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
     def emit(ev, **kw):
         if progress:
             progress(ev, **kw)
-    info = with_retries(lambda: sites.get_listing(sess, url), "страница объявления")
+
+    def alive():                  # обработку отменили — progress прервёт её исключением
+        emit("wait")
+    info = with_retries(lambda: sites.get_listing(sess, url), "страница объявления", alive)
+    alive()                       # отменили, пока открывалось объявление: папку не заводим
     out = folder_name(info)
     existed = os.path.exists(out)
     orig, ready = os.path.join(out, "oryginal"), os.path.join(out, "hermea")
@@ -211,9 +224,11 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
 
     def fetch(k, im):
         """Скачать одно фото -> (k, im, img, plan) или None."""
+        emit("download", k=k, total=total)
         try:
-            data = download(sess, im["url"])
+            data = download(sess, im["url"], alive)
         except Exception as e:
+            alive()
             print(f"    ✗ фото {k}: {e}")
             return None
         if data in seen:          # одинаковые фото в объявлении
@@ -224,11 +239,14 @@ def process_listing(sess, url, progress=None, no_fee=False, lang=""):
             return None
         ext = (re.search(r"\.(webp|jpe?g|png)", im["url"].lower()) or [None, "jpg"])[1]
         open(os.path.join(orig, f"{k:02d}.{ext}"), "wb").write(data)
+        emit("downloaded", img=img)
         return k, im, img, bool(im.get("plan")) or is_floor_plan(img), f"{k:02d}.{ext}"
 
     got = [g for g in (fetch(k, im) for k, im in enumerate(info["images"], 1)) if g]
+    total = len(got)
+    emit("photos", total=total)
     masks = _agency_masks([g[2] for g in got], [g[3] for g in got])
-    for (k, im, img, plan, src), extra in zip(got, masks):
+    for k, ((_, im, img, plan, src), extra) in enumerate(zip(got, masks), 1):
         emit("photo_start", k=k, total=total)
         jpg, tags = process_photo(img, plan, info.get("watermark"), extra)
         done.append({"jpg": jpg, "src": src})
@@ -344,6 +362,7 @@ def process_local(name, files, progress=None, no_fee=False, lang=""):
     emit("listing", info={"price": None, "rent": None, "deposit": None}, out=out, total=total, existed=False)
 
     def load(k, path):
+        emit("download", k=k, total=total)
         img = read_photo_file(path)
         if img is None or min(img.shape[:2]) < 200:
             print(f"    ✗ фото {k}: не открывается")
@@ -352,22 +371,25 @@ def process_local(name, files, progress=None, no_fee=False, lang=""):
         if max(h, w) > 2560:                # фото с телефона огромные — уменьшаем до 2560
             s = 2560 / max(h, w)
             img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
+        emit("downloaded", img=img)
         return img
 
     imgs = [load(k, p) for k, p in enumerate(files, 1)]
+    total = sum(im is not None for im in imgs)
+    emit("photos", total=total)
     masks = _agency_masks(imgs, [im is not None and is_floor_plan(im) for im in imgs])
     for k, path in enumerate(files, 1):
-        emit("photo_start", k=k, total=total)
         img = imgs[k - 1]
         if img is None:
             continue
+        emit("photo_start", k=len(done) + 1, total=total)
         ext = os.path.splitext(path)[1].lower() or ".jpg"
         src = f"{k:02d}{ext}"
         shutil.copyfile(path, os.path.join(orig, src))
         plan = is_floor_plan(img)
         jpg, tags = process_photo(img, plan, None, masks[k - 1])
         done.append({"jpg": jpg, "src": src})
-        emit("photo", k=k, n=len(done), total=total, jpg=jpg)
+        emit("photo", k=len(done), n=len(done), total=total, jpg=jpg)
         print(f"    фото {len(done)}/{total}", flush=True)
     if not done:
         shutil.rmtree(out, ignore_errors=True)

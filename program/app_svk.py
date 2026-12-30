@@ -20,8 +20,10 @@ PATH = None
 LOCK = threading.RLock()
 
 # метрики, которые копятся событиями за день
-COUNT = ("direct", "agents", "duty", "ads", "coop", "open", "excl", "shows_plan", "shows",
-         "deposit", "main", "closed", "comm", "lost")
+LEADS = ("direct", "agents", "duty")
+OWN = ("base",)             # только для «Моих целей»: в СВК агентства, таблицу и отчёт не входит
+COUNT = LEADS + ("ads", "coop", "open", "excl", "shows_plan", "shows",
+                 "deposit", "main", "closed", "comm", "lost") + OWN
 # метрики «на сегодня»: переносятся со вчерашнего дня, пока их не поменяли
 SNAP = ("clients", "pending", "expected")
 ALL = COUNT + SNAP
@@ -107,6 +109,10 @@ def since(d):
     return min(first, d.get("since") or first)
 
 
+def _touched(day):
+    return bool(day.get("set")) or any(e.get("m") not in OWN for e in day.get("log") or [])
+
+
 def day_view(d, day_s, defs, start=None):
     day = d["days"].get(day_s) or {}
     v = _values(day)
@@ -123,7 +129,7 @@ def day_view(d, day_s, defs, start=None):
     for m in SNAP:                                       # план «на сегодня» — вчерашний факт
         plan[m] = prev.get(m, 0)
     return {"date": day_s, "v": v, "plan": plan, "log": day.get("log") or [],
-            "touched": bool(day.get("log") or day.get("set")), "set": sorted(own)}
+            "touched": _touched(day), "set": sorted(own)}
 
 
 def get(frm, to):
@@ -166,6 +172,9 @@ def apply(op):
         else:
             day = _day(d, day_s)
             m = op.get("m")
+            if kind == "add" and m == "leads":            # из «Моих целей»: лид без уточнения — прямой клиент
+                last = [e["m"] for e in day.get("log") or [] if e.get("m") in LEADS]
+                m = last[-1] if last and _num(op.get("d", 1)) < 0 else LEADS[0]
             if kind == "add":
                 if m not in COUNT:
                     raise ValueError("bad metric")
@@ -222,8 +231,36 @@ def apply(op):
         return day_view(d, day_s, defs) if _day_ok(day_s) else {"ok": True}
 
 
+def undo_event(day_s, eid):
+    """Убрать запись из журнала дня -> (день, функция «вернуть» на то же место)."""
+    if not _day_ok(day_s):
+        raise ValueError("bad date")
+    with LOCK:
+        log = (_load()["days"].get(day_s) or {}).get("log") or []
+        i = next((n for n, e in enumerate(log) if e.get("id") == eid), None)
+        ev = log[i] if i is not None else None
+        v = apply({"op": "undo", "date": day_s, "id": eid})
+
+    def back():
+        with LOCK:
+            d = _load()
+            lst = _day(d, day_s).setdefault("log", [])
+            if not any(e.get("id") == eid for e in lst):
+                lst.insert(i, ev)
+                _save(d)
+            return day_view(d, day_s, defaults(d))
+    return v, back if ev else None
+
+
+def goals(day_s):
+    """Цифры дня для «Моих целей»: те же, что в СВК."""
+    with LOCK:
+        d = _load()
+    v = day_view(d, day_s, defaults(d))["v"]
+    return {"pub": v["ads"], "own": v["open"], "leads": v["leads"], "shows": v["shows"], "base": v["base"]}
+
+
 def today_touched():
     with LOCK:
         d = _load()
-    day = d["days"].get(dt.date.today().isoformat()) or {}
-    return bool(day.get("log") or day.get("set"))
+    return _touched(d["days"].get(dt.date.today().isoformat()) or {})

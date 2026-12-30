@@ -235,6 +235,11 @@ _QUEUE = threading.RLock()        # файл очереди читаем и пи
 _SEND = threading.Lock()          # отправка из очереди идёт одна: вторая ждёт, а не шлёт то же самое ещё раз
 
 
+def tg_busy():
+    """Прямо сейчас фото уходят в Telegram."""
+    return _SEND.locked()
+
+
 def tg_pending():
     """Папки квартир, которые ещё не ушли в Telegram."""
     with _QUEUE:
