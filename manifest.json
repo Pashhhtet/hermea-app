@@ -1,9 +1,9 @@
 {
- "version": "1.18.7",
+ "version": "1.18.8",
  "notes": {
-  "ru": "Фото в готовой квартире можно перетащить, сделать обложкой или убрать. Удалённое возвращает кнопка «Вернуть». Тёмные комнаты осветляются, цвета с iPhone не блёкнут, знак виден и на светлом фоне. В Telegram можно слать все фото, а не только первые 10 (в настройках). «Мои цели» считаются сами из СВК. Нажатия и удаления стали плавнее. Исправлены ошибки в договоре, у собственников и в отправке в Telegram.",
-  "uk": "Фото в готовій квартирі можна перетягнути, зробити обкладинкою або прибрати. Видалене повертає кнопка «Повернути». Темні кімнати освітлюються, кольори з iPhone не бліднуть, знак видно й на світлому тлі. У Telegram можна надсилати всі фото, а не лише перші 10 (у налаштуваннях). «Мої цілі» рахуються самі із СВК. Натискання й видалення стали плавнішими. Виправлено помилки в договорі, у власників і в надсиланні в Telegram.",
-  "pl": "Zdjęcia w gotowym mieszkaniu można przeciągnąć, ustawić jako okładkę albo ukryć. Usunięte przywraca przycisk „Cofnij”. Ciemne pokoje są rozjaśniane, kolory z iPhone’a nie bledną, a logo widać też na jasnym tle. Do Telegrama można wysyłać wszystkie zdjęcia, nie tylko pierwsze 10 (w ustawieniach). „Moje cele” liczą się same z SVK. Kliknięcia i usuwanie są płynniejsze. Naprawiono błędy w umowie, u właścicieli i w wysyłce do Telegrama."
+  "ru": "Исправлены «Собственники»: объявление, снятое с сайта, больше не закрывает собой всё окно в списках «Звонил», «Согласны», «Отказ» и «Скрытые».",
+  "uk": "Виправлено «Власники»: оголошення, зняте з сайту, більше не закриває собою все вікно у списках «Дзвонив», «Згодні», «Відмова» та «Приховані».",
+  "pl": "Naprawiono kartę „Właściciele”: ogłoszenie zdjęte ze strony nie zasłania już całego okna na listach „Dzwoniłem”, „Zgoda”, „Odmowa” i „Ukryte”."
  },
  "pip": [
   "pypdf>=4",
@@ -43,7 +43,7 @@
   {
    "path": "app/base.css",
    "src": "program/app/base.css",
-   "sha256": "7e92c68e420158a2b08e66accda4f34687cf61e8319227783deb69f4a4ab5d42",
+   "sha256": "ae7ca1ad1dced243d96d4bde1889514f72b57c686b87f723f26c9c547b63a4dd",
    "exec": false
   },
   {
