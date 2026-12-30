@@ -30,7 +30,7 @@ import sites  # noqa: E402
 import quality  # noqa: E402
 
 # Части программы разнесены по модулям; здесь их имена доступны как раньше (hermea.tg_call, hermea.opis…)
-from hermea_paths import (DONE, FONT, GOLD, LINKS_NAME, LOGO_PNG, MODEL, PROG, ROOT, SR_MODEL,  # noqa: E402,F401
+from hermea_paths import (DONE, FONT, GOLD, LINKS_NAME, LOGO_PNG, MODEL, PROG, ROOT,  # noqa: E402,F401
                           _find, read_text)
 from hermea_texts import NO_FEE_LINE, OPIS_T, TEXT_LANGS, opis, pln  # noqa: E402,F401
 from hermea_fx import (CvFill, Lama, add_logo, clarity, enhance, is_floor_plan, lift_dark, tame_cast, tone,  # noqa: E402,F401
@@ -129,21 +129,6 @@ def with_retries(fn, what, alive=None):
 
 
 _LAMA = None
-_SR = False
-
-
-def super_res():
-    global _SR
-    if _SR is False:
-        _SR = None
-        if os.path.exists(SR_MODEL):
-            try:
-                _SR = quality.SuperRes(SR_MODEL)
-            except Exception as e:
-                print(f"  (нейросеть чёткости не загрузилась: {e})")
-        else:
-            print("  (нет нейросети чёткости — запусти установку ещё раз)")
-    return _SR
 
 
 def lama():
@@ -178,7 +163,7 @@ def process_photo(img, plan=False, watermark=None, extra_mask=None):
     # без нейросетевого «увеличения»: оно делало фото мыльными и «нарисованными»
     side = max(img.shape[:2])
     if side < 1280:
-        img, _ = quality.upscale_to(img, 1280, None)
+        img = quality.upscale_to(img, 1280)
     if not plan:
         # «квадратики» сжатия Otodom на стенах и потолке: чистим до и после цветокоррекции
         img, _ = quality.deblock(img)

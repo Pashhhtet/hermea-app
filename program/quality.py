@@ -1,7 +1,6 @@
 """Чёткость и геометрия фото для HERMEA.
 
 straighten(img)        — выпрямляет вертикали (стены, двери, шкафы) и горизонт.
-SuperRes(path).run(img) — нейросетевое увеличение маленьких фото (Real-ESRGAN, лёгкая модель).
 sharpen(img)           — резкость только по яркости, без усиления шума и цветных ореолов.
 Совместимо с Python 3.9.
 """
@@ -322,68 +321,6 @@ def dither(img, w=None, amt=0.9):
 
 
 # =================================================================== чёткость
-class SuperRes:
-    """Real-ESRGAN realesr-general-x4v3 (SRVGGNetCompact), ~5 МБ, работает на процессоре."""
-
-    def __init__(self, path):
-        import torch_once
-        torch = torch_once.get()
-        nn = torch.nn
-        self.torch = torch
-        sd = torch.load(path, map_location="cpu")
-        sd = sd.get("params_ema", sd.get("params", sd))
-        n_conv = (max(int(k.split(".")[1]) for k in sd) - 2) // 2
-
-        class Net(nn.Module):
-            def __init__(self):
-                super().__init__()
-                body = [nn.Conv2d(3, 64, 3, 1, 1), nn.PReLU(64)]
-                for _ in range(n_conv):
-                    body += [nn.Conv2d(64, 64, 3, 1, 1), nn.PReLU(64)]
-                body += [nn.Conv2d(64, 3 * 16, 3, 1, 1)]
-                self.body = nn.ModuleList(body)
-                self.up = nn.PixelShuffle(4)
-
-            def forward(self, x):
-                out = x
-                for m in self.body:
-                    out = m(out)
-                out = self.up(out)
-                return out + nn.functional.interpolate(x, scale_factor=4, mode="nearest")
-
-        self.net = Net()
-        self.net.load_state_dict(sd, strict=True)
-        self.net.eval()
-        self.device = "cpu"
-        try:   # на Mac с процессором Apple считаем на видеочипе — в разы быстрее
-            if torch.backends.mps.is_available():
-                self.net.to("mps")
-                self.net(torch.zeros(1, 3, 16, 16, device="mps"))
-                self.device = "mps"
-        except Exception:
-            self.net.to("cpu")
-            self.device = "cpu"
-
-    def run(self, img, tile=256, pad=12):
-        torch = self.torch
-        h, w = img.shape[:2]
-        x = torch.from_numpy(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)).permute(2, 0, 1).float()[None] / 255
-        out = torch.zeros(1, 3, h * 4, w * 4)
-        with torch.no_grad():
-            for y0 in range(0, h, tile):
-                for x0 in range(0, w, tile):
-                    ya, xa = max(0, y0 - pad), max(0, x0 - pad)
-                    yb, xb = min(h, y0 + tile + pad), min(w, x0 + tile + pad)
-                    try:
-                        o = self.net(x[:, :, ya:yb, xa:xb].to(self.device)).float().cpu()
-                    except Exception:
-                        self.net.to("cpu"); self.device = "cpu"
-                        o = self.net(x[:, :, ya:yb, xa:xb])
-                    ty, tx = (y0 - ya) * 4, (x0 - xa) * 4
-                    th, tw = (min(h, y0 + tile) - y0) * 4, (min(w, x0 + tile) - x0) * 4
-                    out[:, :, y0 * 4:y0 * 4 + th, x0 * 4:x0 * 4 + tw] = o[:, :, ty:ty + th, tx:tx + tw]
-        res = (out[0].clamp(0, 1).permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
-        return cv2.cvtColor(res, cv2.COLOR_RGB2BGR)
 
 
 def sharpen(img, amount=0.55, radius=1.1, threshold=3):
@@ -397,26 +334,8 @@ def sharpen(img, amount=0.55, radius=1.1, threshold=3):
     return bgr_f(lab)
 
 
-def upscale_to(img, target, sr=None):
-    """Довести длинную сторону до target. Маленькие фото — нейросетью, остальные — Lanczos."""
+def upscale_to(img, target):
+    """Довести длинную сторону до target обычным увеличением: нейросетевое делало фото «нарисованными»."""
     h, w = img.shape[:2]
-    used = False
-    if sr is not None and max(h, w) < SR_LIMIT:
-        try:
-            up = sr.run(img)
-            used = True
-        except Exception:
-            up = img
-    else:
-        up = img
-    k = target / max(up.shape[:2])
-    size = (round(up.shape[1] * k), round(up.shape[0] * k))
-    interp = cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4
-    out = cv2.resize(up, size, interpolation=interp)
-    if used:   # чуть смешиваем с обычным увеличением — убирает «нарисованность»
-        base = cv2.resize(img, size, interpolation=cv2.INTER_LANCZOS4)
-        out = cv2.addWeighted(out, 0.85, base, 0.15, 0)
-    return out, used
-
-
-SR_LIMIT = 1500   # фото меньше этого по длинной стороне увеличиваем нейросетью
+    k = target / max(h, w)
+    return cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4)

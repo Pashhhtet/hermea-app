@@ -8,7 +8,6 @@ DONE = os.path.join(PROG, "готово.txt")
 FONT = os.path.join(PROG, "CormorantGaramond-600.woff2")
 LOGO_PNG = os.path.join(PROG, "logo.png")        # если положить свой логотип — будет использован он
 MODEL = os.path.join(PROG, "big-lama.pt")
-SR_MODEL = os.path.join(PROG, "realesr-general-x4v3.pth")
 GOLD = (205, 168, 96)
 
 
