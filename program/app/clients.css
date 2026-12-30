@@ -158,7 +158,6 @@ html[data-theme="dark"] .k-me .num { color: #9A7A35; }
 }
 .mt-row:hover { border-color: var(--line); }
 .mt-row.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
-.mt-row.out { opacity: 0; transform: translateX(24px); }
 .mt-chk { display: grid; place-items: center; cursor: pointer; }
 .mt-chk input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 .mt-img { width: 92px; height: 66px; border-radius: 8px; object-fit: cover; background: var(--surface); display: block; }

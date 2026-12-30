@@ -15,11 +15,19 @@ function jobStatusText(j) {
   if (j.status === "cancelled") return t("st_cancelled");
   return t("st_done");
 }
+// сколько уходит на одно фото: по этому полоса едет ровно, а не прыгает раз в секунду
+const PACE = {};
+function jobPace(j) {
+  const p = PACE[j.id] = PACE[j.id] || { step: "", k: 0, at: 0, ms: 0 }, now = performance.now();
+  if (p.step !== j.step) Object.assign(p, { step: j.step, k: j.k, at: now, ms: j.step === "download" ? 700 : 2600 });
+  else if (j.k > p.k) { p.ms = (p.ms + Math.min(20000, (now - p.at) / (j.k - p.k))) / 2; p.k = j.k; p.at = now; }
+  return p.ms * 1.05;
+}
+const stepPart = (j) => j.total && j.k ? (j.k - .1) / j.total : .02;      // почти до конца текущего фото
 // сколько пройдено целиком: скачивание — первая четверть полоски, обработка — остальное
-function jobPct(j) {
+function jobPart(j) {
   if (j.status !== "running" || !j.total) return 0;
-  if (j.step === "download") return Math.round((j.k / j.total) * 25);
-  return j.step === "photos" ? 25 + Math.round((Math.max(0, j.k - 1) / j.total) * 75) : 100;
+  return j.step === "download" ? stepPart(j) * .25 : j.step === "photos" ? .25 + stepPart(j) * .75 : 1;
 }
 function jobName(j) { return j.name ? nice(j.name).title : (j.kind === "local" ? (j.title || t("own_title")) : shortUrl(j.url)); }
 function renderList() {
@@ -42,7 +50,7 @@ function renderList() {
       <span class="thumb job${err ? " err" : ""}">${err ? "!" : j.thumbs || j.raw ? `<img class="thumb" src="${live(j.id, 0, !j.thumbs)}" alt="">` : ""}</span>
       <span><span class="t">${esc(jobName(j))}</span>
       <span class="s"><span class="${err ? "err" : ""}">${esc(jobStatusText(j))}</span></span>
-      ${j.status === "running" ? `<span class="mini"><i style="width:${jobPct(j)}%"></i></span>` : ""}</span></button>`;
+      ${j.status === "running" ? `<span class="mini"><i data-mini="${j.id}"></i></span>` : ""}</span></button>`;
   };
   if (jobs.length) h += `<div class="group">${t("g_work")}</div>` + jobs.map(jobItem).join("");
   if (failed.length) h += `<div class="group">${t("g_failed")}</div>` + failed.map(jobItem).join("");
@@ -77,7 +85,14 @@ function renderList() {
   });
   if (!jobs.length && !failed.length && !flats.length && q) h += `<p class="empty-list">${t("list_nothing")}</p>`;
   else if (!flats.length && !q) h += `<p class="empty-list">${t("list_empty")}</p>`;
+  const at = Object.fromEntries([...document.querySelectorAll("#list [data-mini]")].map((e) => [e.dataset.mini, barNow(e)]));
   $("#list").innerHTML = h;
+  document.querySelectorAll("#list [data-mini]").forEach((e) => {       // список нарисован заново — полоска едет дальше с того же места
+    const j = jobById(e.dataset.mini);
+    e.style.transform = `scaleX(${at[j.id] || 0})`;
+    void e.offsetWidth;
+    glideBar(e, jobPart(j), jobPace(j));
+  });
 }
 $("#list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-job],[data-flat],[data-search],[data-addsearch]");
@@ -158,20 +173,25 @@ function renderWork() {
 
 const STEPS = ["listing", "download", "photos", "saving", "telegram"];
 const STEP_TEXT = { listing: "step_listing", download: "step_download", photos: "step_photos", saving: "step_saving", telegram: "step_tg" };
-function stepsHtml(j) {
-  const idx = j.status === "queued" ? -1 : STEPS.indexOf(j.step);
-  return STEPS.map((key, i) => {
-    let fill = 0, cls = "";
+// шаги обработки: полосы не рисуем заново, а доводим до нового места
+function paintSteps(j) {
+  const box = $("#jSteps"), idx = j.status === "queued" ? -1 : STEPS.indexOf(j.step), fresh = !box.children.length;
+  if (fresh) box.innerHTML = STEPS.map(() => `<div class="step"><div class="rail"><i></i></div><div class="lbl"></div></div>`).join("");
+  STEPS.forEach((key, i) => {
+    let fill = 0, cls = "", ms = 300;
     let text = t(j.kind === "local" && i < 2 ? (i ? "step_open" : "step_own") : STEP_TEXT[key]);
-    if (i < idx) { fill = 100; cls = "done"; }
+    if (i < idx) { fill = 1; cls = "done"; }
     if (i === idx) {
       cls = "on";
-      fill = j.total && (key === "photos" || key === "download") ? Math.max(4, Math.round((Math.max(0, j.k - 1) / j.total) * 100)) : 40;
-      if (key === "photos" || key === "download") text = jobStatusText(j);
+      if (key === "photos" || key === "download") { text = jobStatusText(j); fill = stepPart(j); ms = jobPace(j); }
+      else { fill = .85; ms = 7000; cls = "on free"; }        // сколько займёт, неизвестно: едет всё медленнее
     }
     if (key === "telegram" && !j.telegram) { text = t("step_tg_off"); fill = 0; cls = ""; }
-    return `<div class="step ${cls}"><div class="rail"><i style="width:${fill}%"></i></div><div class="lbl">${esc(text)}</div></div>`;
-  }).join("");
+    const el = box.children[i], bar = el.querySelector("i"), lbl = el.lastElementChild;
+    el.className = "step " + cls;
+    if (lbl.textContent !== text) lbl.textContent = text;
+    glideBar(bar, fill, fresh && cls === "done" ? 0 : ms);
+  });
 }
 function factsHtml(facts) {
   if (!facts || !facts.length) return "";
@@ -215,7 +235,7 @@ function drawJob(j) {
   $("#jTitle").textContent = j.name ? nice(j.name).title : (j.status === "queued" ? t("waiting") : (j.kind === "local" ? (j.title || t("own_title")) : t("st_listing")));
   if (j.no_fee) $("#jTitle").insertAdjacentHTML("beforeend", `<span class="nofee-tag">${esc(t("no_fee"))}</span>`);
   $("#jSub").textContent = j.kind === "local" ? t("own_title") : (j.name ? shortUrl(j.url) : j.url);
-  $("#jSteps").innerHTML = stepsHtml(j);
+  paintSteps(j);
   $("#jFacts").innerHTML = factsHtml(j.facts);
   $("#jCancel").hidden = j.status !== "queued" && (j.status !== "running" || ["saving", "telegram", "done"].includes(j.step));
   const tray = $("#jTray");
@@ -249,13 +269,13 @@ function drawJob(j) {
 }
 $("#work").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]");
-  if (rm) jobCancel(rm.dataset.rm, "/api/remove", t("removed"));
+  if (rm) jobCancel(rm.dataset.rm, "/api/remove", t("removed"), fold(rm.closest(".q")));
 });
 // остановить обработку или убрать из очереди: сразу, без вопроса; «Вернуть» ставит квартиру обратно в очередь
-async function jobCancel(id, path, msg) {
+async function jobCancel(id, path, msg, gone) {
   const j = jobById(id), open = S.sel && S.sel.kind === "job" && S.sel.id === id;
   let r;
-  try { r = await api(path, { id }); } catch (e) { toast(e.message, true); return tick1(); }
+  try { r = await api(path, { id }); await gone; } catch (e) { toast(e.message, true); return tick1(); }
   if (j) j.status = "cancelled";
   if (open) { S.sel = null; S.view = ""; }
   S.listSig = "";
@@ -330,11 +350,7 @@ function drawFlat(d) {
           <button class="btn ink" type="button" id="fOtoCopy">${ICON.copy} ${t("oto_copy")}</button></details>` : ""}
       </div>
     </div>`;
-  if ($("#fOtoCopy")) $("#fOtoCopy").onclick = async () => {
-    const o = $("#fOto");
-    try { await navigator.clipboard.writeText(o.value); } catch (e) { o.select(); document.execCommand("copy"); }
-    toast(t("copied"));
-  };
+  if ($("#fOtoCopy")) $("#fOtoCopy").onclick = (e) => copyBtn(e.currentTarget, $("#fOto").value);
   if ($("#fOto")) $(".oto").addEventListener("toggle", () => { const o = $("#fOto"); o.style.height = "auto"; o.style.height = Math.min(o.scrollHeight + 4, 640) + "px"; });
   enter($("#work"), ".work-head, .sheet");
   enter($("#fTray"), ".frame");
@@ -348,30 +364,29 @@ function drawFlat(d) {
   fit();
   const setDirty = (v) => { S.dirty = v; $("#fSaveRow").hidden = !v; };
   ta.oninput = () => { setDirty(ta.value !== d.opis); fit(); };
-  $("#fCopy").onclick = async () => {
-    try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
-    toast(t("copied"));
-  };
+  $("#fCopy").onclick = (e) => copyBtn(e.currentTarget, ta.value);
   $("#fSave").onclick = async () => {
     try { await api("/api/opis", { f: d.f, text: ta.value }); d.opis = ta.value; setDirty(false); toast(t("saved")); }
     catch (e) { toast(e.message, true); }
   };
   $("#fUndo").onclick = () => { ta.value = d.opis; setDirty(false); fit(); };
   $("#fTg").onclick = async (e) => {
-    const b = e.currentTarget, label = b.querySelector("span");
+    const b = e.currentTarget;
     if (S.dirty) {
       try { await api("/api/opis", { f: d.f, text: ta.value }); d.opis = ta.value; setDirty(false); }
       catch (err) { return toast(err.message, true); }
     }
-    b.disabled = true; label.textContent = t("sending");
-    const free = () => { b.disabled = false; label.textContent = t("send_to_tg"); };
-    // вместо вопроса — пять секунд, чтобы передумать; потом фото уходят
-    toast(t("tg_soon"), false, { label: t("tg_stop"), ms: 5000, undo: () => { free(); toast(t("tg_stopped")); }, end: async () => {
+    // вместо вопроса — пять секунд, чтобы передумать; потом фото уходят. Отсчёт и ход видно в самой кнопке
+    const st = btnState(b);
+    st.count("tg_in", 5000);
+    toast(t("tg_soon"), false, { label: t("tg_stop"), ms: 5000, undo: () => { st.back(); toast(t("tg_stopped")); }, end: async () => {
+      st.wait(t("sending"));
       try {
         await api("/api/telegram", { f: d.f }, { keepalive: true });
         toast(t("sent"));
+        await st.done(t("sent_b"));
         if (S.sel && S.sel.kind === "flat" && S.sel.f === d.f && !S.dirty) loadFlat(d.f);
-      } catch (err) { toast(err.message, true); free(); }
+      } catch (err) { toast(err.message, true); st.back(); }
     } });
   };
 }
@@ -423,7 +438,7 @@ function drawSearch(d) {
   $("#work").innerHTML = `
     <div class="work-head"><div><h2 class="work-title">${esc(d.title)}</h2><p class="work-sub">${sub.join("")}</p></div>
       <div class="head-actions">
-        <button class="btn" type="button" id="sCheck"${d.checking ? " disabled" : ""}>${ICON.refresh} ${t("srch_check_now")}</button>
+        <button class="btn${d.checking ? " waiting" : ""}" type="button" id="sCheck"${d.checking ? " disabled" : ""}>${d.checking ? spin() : ICON.refresh} ${t(d.checking ? "upd_checking" : "srch_check_now")}</button>
         ${d.new ? `<button class="btn" type="button" id="sSeen">${t("srch_mark_seen")}</button>` : ""}
         <button class="text-btn" type="button" id="sRemove">${t("srch_remove")}</button>
       </div></div>
@@ -438,9 +453,9 @@ function drawSearch(d) {
       })()
       : `<div class="opis-wait">${d.checking ? t("srch_checking") : t("srch_empty")}</div>`}`;
   revealCards(d.id);
-  $("#sCheck").onclick = async () => {
-    $("#sCheck").disabled = true;
-    try { S.srch = await api("/api/search_check", { id: d.id }); S.view = ""; drawSearch(S.srch); } catch (e) { toast(e.message, true); $("#sCheck").disabled = false; }
+  $("#sCheck").onclick = async (e) => {
+    try { S.srch = await during(e.currentTarget, () => api("/api/search_check", { id: d.id }), t("upd_checking")); S.view = ""; drawSearch(S.srch); }
+    catch (err) { toast(err.message, true); }
     tick1();
   };
   if ($("#sShowAll")) $("#sShowAll").onclick = () => { $("#sOwners").checked = false; $("#sOwners").dispatchEvent(new Event("change")); };
@@ -468,8 +483,12 @@ function drawSearch(d) {
     if (o) { api("/api/search_seen", { id: d.id, ad: ad.id }).catch(() => {}); api("/api/open", { what: "url", url: ad.url }).catch((err) => toast(err.message, true)); }
     if (h) {
       try {
-        const r = await api("/api/search_hide", { id: d.id, ad: ad.id }), again = () => { loadSearch(d.id); tick1(); };
+        const c = h.closest(".card"), r = await api("/api/search_hide", { id: d.id, ad: ad.id }), again = () => { loadSearch(d.id); tick1(); };
         toastUndo(t("srch_hidden"), r.undo, again);
+        if (!calm()) {                          // карточка гаснет, остальные съезжаются на её место
+          await c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.94)" }], { duration: 150, fill: "forwards" }).finished.catch(() => {});
+          if (c.isConnected) { flip(cards, () => c.remove(), ".card"); await pause(380); }
+        }
         again();
       } catch (err) { toast(err.message, true); }
     }

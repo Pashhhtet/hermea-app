@@ -25,7 +25,6 @@
 .ow-row:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .ow-row.open { border-color: var(--accent); }
 .ow-row.gone { opacity: .6; }
-.ow-row.leaving { opacity: 0; transform: translateX(18px); }
 .ow-main { display: grid; grid-template-columns: 58px 112px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px 10px 12px; cursor: pointer; }
 
 /* оценка: число + тонкая шкала; цвет говорит «горячий/тёплый/холодный» */

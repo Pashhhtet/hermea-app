@@ -23,7 +23,7 @@ ru: {
   ow_note: "Заметка: когда перезвонить, что сказал…", ow_photo: "Обработать фото", ow_photo_ok: "Квартира добавлена в обработку фото",
   ow_name: "Имя в скрипте", ow_tl: "Язык текстов", ow_filters: "Фильтры", ow_reset: "Сбросить", ow_gone: "снято с сайта",
   ow_hot: "горячий", ow_warm: "тёплый", ow_cold: "холодный",
-  ow_saved: "Сохранено", ow_copy: "Копировать скрипт", ow_copied: "Скрипт скопирован",
+  ow_saved: "Сохранено", ow_copy: "Копировать скрипт",
   ow_obj: "Если возражает",
   ls_title: "Цифры для разговора", ls_days: "На сайте ~{n} дн.: если квартира пустует, это ≈ {x} zł потерянной аренды. Уточни у собственника.", ls_ask: "Срок неизвестен: первым делом спроси, как давно сдаёт.",
   ls_day: "Простой стоит ≈ {d} zł в день и {w} zł в неделю, плюс коммуналка (зимой ~1 000 zł в месяц).", ls_fee: "Комиссия 50% = {f} zł + VAT: это всего {k} дн. простоя.",
@@ -59,7 +59,7 @@ uk: {
   ow_note: "Нотатка: коли передзвонити, що сказав…", ow_photo: "Обробити фото", ow_photo_ok: "Квартиру додано в обробку фото",
   ow_name: "Ім'я в скрипті", ow_tl: "Мова текстів", ow_filters: "Фільтри", ow_reset: "Скинути", ow_gone: "знято з сайту",
   ow_hot: "гарячий", ow_warm: "теплий", ow_cold: "холодний",
-  ow_saved: "Збережено", ow_copy: "Копіювати скрипт", ow_copied: "Скрипт скопійовано",
+  ow_saved: "Збережено", ow_copy: "Копіювати скрипт",
   ow_obj: "Якщо заперечує",
   ls_title: "Цифри для розмови", ls_days: "На сайті ~{n} дн.: якщо квартира порожня, це ≈ {x} zł втраченої оренди. Уточни у власника.", ls_ask: "Термін невідомий: спершу спитай, як давно здає.",
   ls_day: "Простій коштує ≈ {d} zł на день і {w} zł на тиждень, плюс комуналка (взимку ~1 000 zł на місяць).", ls_fee: "Комісія 50% = {f} zł + VAT: це лише {k} дн. простою.",
@@ -95,7 +95,7 @@ pl: {
   ow_note: "Notatka: kiedy oddzwonić, co powiedział…", ow_photo: "Obrób zdjęcia", ow_photo_ok: "Mieszkanie dodane do obróbki zdjęć",
   ow_name: "Imię w skrypcie", ow_tl: "Język tekstów", ow_filters: "Filtry", ow_reset: "Wyczyść", ow_gone: "zdjęte z portalu",
   ow_hot: "gorący", ow_warm: "ciepły", ow_cold: "zimny",
-  ow_saved: "Zapisano", ow_copy: "Kopiuj skrypt", ow_copied: "Skrypt skopiowany",
+  ow_saved: "Zapisano", ow_copy: "Kopiuj skrypt",
   ow_obj: "Jeśli ma obiekcje",
   ls_title: "Liczby do rozmowy", ls_days: "Na portalu ~{n} dni: jeśli mieszkanie stoi puste, to ≈ {x} zł utraconego czynszu. Dopytaj właściciela.", ls_ask: "Nie wiadomo, od kiedy: najpierw zapytaj, od jak dawna wynajmuje.",
   ls_day: "Przestój kosztuje ≈ {d} zł dziennie i {w} zł tygodniowo, plus opłaty (zimą ~1 000 zł miesięcznie).", ls_fee: "Prowizja 50% = {f} zł + VAT: to tylko {k} dni przestoju.",
@@ -213,9 +213,8 @@ document.addEventListener("click", async (e) => {
     box.querySelector(".sms-txt").textContent = owSms(x, OW.smsKind);
     return;
   }
-  if (e.target.closest("[data-smscopy]")) {
-    try { await navigator.clipboard.writeText(owSms(x, OW.smsKind || "miss")); toast(t("ow_copied")); } catch (err) { toast(err.message, true); }
-  }
+  const sc = e.target.closest("[data-smscopy]");
+  if (sc) copyBtn(sc, owSms(x, OW.smsKind || "miss"));
 });
 
 function drawOwners(first) {
@@ -230,7 +229,7 @@ function drawOwners(first) {
     box.innerHTML = `<div class="sv-wrap ow-wrap"><div class="cl-head"><div><h1 class="display">${t("ow_title")}</h1><p class="sv-sub">${t("ow_sub")}</p></div></div>
       <div class="ow-bar">${owSegHtml()}</div>
       <div class="mk-empty rise"><b>${t("ow_empty_t")}</b><p>${t("ow_empty")}</p>
-      <button class="btn-primary" type="button" id="owGo" ${run ? "disabled" : ""}>${esc(runTxt)}</button></div></div>`;
+      <button class="btn-primary${run ? " waiting" : ""}" type="button" id="owGo" ${run ? "disabled" : ""}>${run ? spin() : ""}<span>${esc(runTxt)}</span>${owBar(st)}</button></div></div>`;
     $("#owGo").onclick = owScan;
     $("#owSeg").onclick = owSegClick;
     requestAnimationFrame(() => slideSeg($("#owSeg")));
@@ -244,7 +243,7 @@ function drawOwners(first) {
   box.innerHTML = `<div class="sv-wrap ow-wrap">
     <div class="cl-head"><div><h1 class="display">${t("ow_title")}</h1>
       <p class="sv-sub"><span>${esc(t("ow_sub"))}</span>${d.last_scan ? `<span class="today-pill">${esc(t("ow_last", { d: dd(d.last_scan) }))}</span>` : ""}</p></div>
-      <button class="btn" type="button" id="owGo" ${run ? "disabled" : ""}>${ICON.refresh} ${esc(runTxt)}</button></div>
+      <button class="btn${run ? " waiting" : ""}" type="button" id="owGo" ${run ? "disabled" : ""}>${run ? spin() : ICON.refresh} ${esc(runTxt)}${owBar(st)}</button></div>
     <div class="ow-bar">
       <div class="seg" id="owSeg">${Object.keys(OW_GROUP).map((g) => `<button type="button" data-g="${g}" aria-pressed="${g === OW.filter}">${t("ow_f_" + g)} <small>${cnt(g)}</small></button>`).join("")}</div>
       <input class="pop-in ow-q" id="owQ" type="search" placeholder="${esc(t("ow_find"))}" value="${esc(OW.q)}">
@@ -275,6 +274,18 @@ function drawOwners(first) {
   if ($("#owMore")) $("#owMore").onclick = () => { OW.shown += 40; owReload(); };
   $("#owList").onclick = owClick;
   $("#owList").addEventListener("change", owNote);
+  owRoll();
+}
+// ход сбора в кнопке «Обновить сейчас»: у каждого этапа своя полоска
+function owBar(st) { return st.state === "running" && st.total ? pbar("owners-" + (st.phase || "list"), (st.done || 0) / st.total, 2500) : ""; }
+// числа на вкладках перелистываются, если изменились на немного (кого-то отметили), а не сменился весь список
+const OW_WAS = {};
+function owRoll() {
+  document.querySelectorAll("#owSeg [data-g] small").forEach((el) => {
+    const g = el.parentElement.dataset.g, now = +el.textContent || 0, was = OW_WAS[g];
+    OW_WAS[g] = now;
+    if (was != null && was !== now && Math.abs(now - was) < 10) roll(el, el.textContent, was || "0");
+  });
 }
 
 // статистика звонков за неделю
@@ -318,7 +329,7 @@ function owAgency(a) {
     <h4>${t("ag_title")}${when ? ` <small>${esc(when)}</small>` : ""}</h4>
     <p class="ow-ag-v ${cls}">${esc(v)}</p>
     ${list ? `<ul class="ow-ag-list">${list}</ul><p class="ow-ag-note">${t("ag_note")}</p>` : ""}
-    <button class="btn sm" type="button" data-act="copies" ${busy ? "disabled" : ""}>${esc(busy ? t("ag_checking") : sites ? t("ag_again") : t("ag_check"))}</button>
+    <button class="btn sm${busy ? " waiting" : ""}" type="button" data-act="copies" ${busy ? "disabled" : ""}>${busy ? spin() : ""}${esc(busy ? t("ag_checking") : sites ? t("ag_again") : t("ag_check"))}</button>
   </section>`;
 }
 
@@ -390,10 +401,7 @@ async function owClick(e) {
       } catch (err) { toast(err.message, true); }
       OW.agBusy = ""; return drawOwners();
     }
-    if (k === "copy") {
-      try { await navigator.clipboard.writeText(owScript(a)); toast(t("ow_copied")); } catch (err) { toast(err.message, true); }
-      return;
-    }
+    if (k === "copy") return copyBtn(act, owScript(a));
     if (k === "fuweek") return owFollow(id, "za tydzień", t("ow_fu_week_note"));
     if (k === "tocall") {
       try { OW.calls = await api("/api/calls", { op: "from_owner", id }); OW.filter = "calls"; OW.callOpen = ""; drawOwners(true); toast(t("cl_added")); }
@@ -410,15 +418,14 @@ async function owClick(e) {
     const st = stb.dataset.st;
     try {
       const done = await api("/api/owners", { op: "status", id, status: st });
-      toastUndo(t("ow_m", { s: t("ow_f_" + (st === "nocall" ? "called" : st)) }), done.undo, () => owReload(false));
+      toastUndo(t("ow_m", { s: t("ow_f_" + (st === "nocall" ? "called" : st)) }), done.undo, async () => { await owReload(false); foldBack(`.ow-row[data-id="${id}"]`); });
       const prev = a.status || "new";
       a.status = st;
       OW.data.counts[prev] = Math.max(0, (OW.data.counts[prev] || 0) - 1);
       OW.data.counts[st] = (OW.data.counts[st] || 0) + 1;
       OW.data.found = Math.max(0, OW.data.found - 1);
       if (st !== "agreed") OW.open = "";
-      if (!RM) li.classList.add("leaving");
-      await Promise.all([owLoad().catch(() => {}), new Promise((r) => setTimeout(r, RM ? 0 : 220))]);
+      await Promise.all([owLoad().catch(() => {}), fold(li)]);
       drawOwners();
     } catch (err) { toast(err.message, true); }
     return;
@@ -556,12 +563,15 @@ function drawCalls(first) {
   $("#clAdd").onsubmit = async (e) => {
     e.preventDefault();
     const text = $("#clText").value.trim(); if (!text) return;
-    $("#clGo").disabled = true; $("#clGo").textContent = t("cl_adding");
-    try { OW.calls = await api("/api/calls", { op: "add", text }); OW.callOpen = OW.calls.items[0] && OW.calls.items[0].id; drawCalls(); }
-    catch (err) { toast(err.message, true); $("#clGo").disabled = false; $("#clGo").textContent = t("cl_add"); }
+    try {
+      OW.calls = await during($("#clGo"), () => api("/api/calls", { op: "add", text }), t("cl_adding"));
+      OW.callOpen = (OW.calls.items[0] || {}).id; drawCalls();
+      foldBack(`.cl-row[data-id="${OW.callOpen}"]`);
+    } catch (err) { toast(err.message, true); }
   };
   $("#clList").onclick = clClick;
   $("#clList").addEventListener("change", clChange);
+  owRoll();
 }
 async function clSave(id, patch) {
   try { OW.calls = await api("/api/calls", Object.assign({ op: "update", id }, patch)); } catch (e) { toast(e.message, true); }
@@ -580,17 +590,18 @@ async function clClick(e) {
   if (b) {
     const k = b.dataset.cl;
     if (k === "url") return api("/api/open", { what: "url", url: c.url }).catch((err) => toast(err.message, true));
-    if (k === "copy") { try { await navigator.clipboard.writeText(c.phone_pretty); toast(t("copied")); } catch (err) {} return; }
+    if (k === "copy") return copyBtn(b, c.phone_pretty);
+    const back = (r) => { clBack(r); foldBack(`.cl-row[data-id="${id}"]`); };
     if (k === "del") {
       try {
-        OW.calls = await api("/api/calls", { op: "delete", id }); OW.callOpen = "";
-        toastUndo(t("cl_deleted"), OW.calls.undo, clBack);
+        OW.calls = await foldAway(li, () => api("/api/calls", { op: "delete", id })); OW.callOpen = "";
+        toastUndo(t("cl_deleted"), OW.calls.undo, back);
       } catch (err) { toast(err.message, true); }
       return drawCalls();
     }
     if (k === "done" || k === "open") {
-      await clSave(id, { status: k }); OW.callOpen = ""; drawCalls();
-      if (k === "done") toast(t("cl_marked"), false, { undo: async () => { await clSave(id, { status: "open" }); clBack(OW.calls); toast(t("undone")); } });
+      await Promise.all([clSave(id, { status: k }), fold(li)]); OW.callOpen = ""; drawCalls();
+      if (k === "done") toast(t("cl_marked"), false, { undo: async () => { await clSave(id, { status: "open" }); back(OW.calls); toast(t("undone")); } });
       return;
     }
   }

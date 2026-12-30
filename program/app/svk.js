@@ -31,7 +31,6 @@ Object.assign(L.ru, {
   p_plan: "План на этот день", p_plan_def: "Сделать планом на каждый будний день", p_save: "Записать", p_cancel: "Отмена",
   p_plan_saved: "План сохранён", sv_goal: "План дня выполнен 🎯",
   r_title: "Отчёт", r_day: "За день", r_week: "За неделю", r_copy: "Копировать отчёт", r_copy_tsv: "Копировать для таблицы",
-  r_copied: "Отчёт скопирован", r_tsv_copied: "Скопировано: 17 строк План и Факт",
   r_howto: "<b>Как вставить в таблицу СВК:</b> нажмите «Копировать для таблицы», в Google Таблице кликните ячейку «План» нужного дня в строке «Кол-во полученных лидов» и вставьте (⌘V). Заполнятся все 17 строк сразу, План и Факт.",
   r_name: "Имя в отчёте", r_name_ph: "например, Pashhhtet",
   r_leads: "Лиды", r_direct: "прямые клиенты", r_agents: "риэлторы других агентств", r_duty: "дежурный телефон",
@@ -78,7 +77,6 @@ Object.assign(L.uk, {
   p_plan: "План на цей день", p_plan_def: "Зробити планом на кожен будній день", p_save: "Записати", p_cancel: "Скасувати",
   p_plan_saved: "План збережено", sv_goal: "План дня виконано 🎯",
   r_title: "Звіт", r_day: "За день", r_week: "За тиждень", r_copy: "Копіювати звіт", r_copy_tsv: "Копіювати для таблиці",
-  r_copied: "Звіт скопійовано", r_tsv_copied: "Скопійовано: 17 рядків План і Факт",
   r_howto: "<b>Як вставити в таблицю СВК:</b> натисніть «Копіювати для таблиці», у Google Таблиці клацніть клітинку «План» потрібного дня в рядку «Кол-во полученных лидов» і вставте (⌘V). Заповняться всі 17 рядків одразу, План і Факт.",
   r_name: "Ім'я у звіті", r_name_ph: "наприклад, Pashhhtet",
   r_leads: "Ліди", r_direct: "прямі клієнти", r_agents: "рієлтори інших агенцій", r_duty: "черговий телефон",
@@ -125,7 +123,6 @@ Object.assign(L.pl, {
   p_plan: "Plan na ten dzień", p_plan_def: "Ustaw jako plan na każdy dzień roboczy", p_save: "Zapisz", p_cancel: "Anuluj",
   p_plan_saved: "Plan zapisany", sv_goal: "Plan dnia wykonany 🎯",
   r_title: "Raport", r_day: "Za dzień", r_week: "Za tydzień", r_copy: "Kopiuj raport", r_copy_tsv: "Kopiuj do tabeli",
-  r_copied: "Raport skopiowany", r_tsv_copied: "Skopiowano: 17 wierszy Plan i Fakt",
   r_howto: "<b>Jak wkleić do tabeli:</b> kliknij „Kopiuj do tabeli”, w Arkuszu Google zaznacz komórkę „План” wybranego dnia w wierszu „Кол-во полученных лидов” i wklej (⌘V). Wypełni się wszystkie 17 wierszy naraz, Plan i Fakt.",
   r_name: "Imię w raporcie", r_name_ph: "np. Pashhhtet",
   r_leads: "Leady", r_direct: "klienci bezpośredni", r_agents: "agenci innych agencji", r_duty: "telefon dyżurny",
@@ -187,6 +184,7 @@ function tween(el, to, m, dur) {
   const from = +(el.dataset.v || 0);
   el.dataset.v = to;
   if (RM || from === to || !el.isConnected) { el.textContent = fmt(m, to); return; }
+  if (!dur && !SV_MONEY.has(m) && Math.abs(to - from) < 30) return roll(el, fmt(m, to), fmt(m, from));
   const t0 = performance.now(), d = dur || (SV_MONEY.has(m) ? 900 : 420);
   const step = (now) => {
     const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
@@ -567,7 +565,10 @@ function drawLog(initial) {
       r = document.createElement("div");
       r.className = "jrow";
       r.dataset.id = e.id;
-      if (prev && !initial) r.classList.add("in");
+      if (prev && !initial && !RM) {           // метку снимаем: иначе строка мигала бы при каждой следующей записи
+        r.classList.add("in");
+        r.addEventListener("animationend", (x) => x.currentTarget.classList.remove("in"), { once: true });
+      }
     }
     if (r.dataset.h !== html && !r.querySelector(".note-in")) { r.innerHTML = html; r.dataset.h = html; }
     frag.appendChild(r);
@@ -624,11 +625,14 @@ $("#svk").addEventListener("click", async (e) => {
   if (ds.reason) return askPop(el, "lost");
   if (ds.plan) return askPop(el, "plan", ds.plan);
   if (ds.undo) {
-    const r = el.closest(".jrow");
-    if (r && !RM) { r.classList.add("out"); await new Promise((ok) => setTimeout(ok, 220)); }
     try {
-      const v = await op({ op: "undo", id: ds.undo });
-      toastUndo(t("sv_deleted"), v.undo, (u) => { if (u.day && u.day.date === SV.date) { SV.data = u.day; patchDay(); } });
+      const v = await foldAway(el.closest(".jrow"), () => op({ op: "undo", id: ds.undo }), true);
+      toastUndo(t("sv_deleted"), v.undo, (u) => {
+        if (!u.day || u.day.date !== SV.date) return;
+        SV.data = u.day; patchDay();
+        const r = $(`#svLog .jrow[data-id="${ds.undo}"]`);
+        if (r) { r.classList.remove("in"); fold(r, true); }
+      });
     } catch (err) { toast(err.message, true); }
     return;
   }
@@ -969,8 +973,8 @@ function buildDrawer() {
     slideSeg($("#svRPeriod"));
     drawReport();
   };
-  $("#svRCopy").onclick = async () => { await copyText($("#svRText").textContent); toast(t("r_copied")); };
-  $("#svRTsv").onclick = async () => { if (SV.rd) { await copyText(reportTsv(SV.rd)); toast(t("r_tsv_copied")); } };
+  $("#svRCopy").onclick = (e) => copyBtn(e.currentTarget, $("#svRText").textContent);
+  $("#svRTsv").onclick = (e) => { if (SV.rd) copyBtn(e.currentTarget, reportTsv(SV.rd)); };
   $("#svName").addEventListener("change", async (e) => {
     SV.agent = e.target.value.trim();
     try { await api("/api/svk", { op: "agent", name: SV.agent }); } catch (err) {}

@@ -117,6 +117,11 @@ def split_text(text):
     return url, phone, when, note
 
 
+def _pic(x):
+    """Адрес фото: сайты отдают снимки записями {"url": …}, а окну нужен сам адрес."""
+    return (x.get("url") or "") if isinstance(x, dict) else x or ""
+
+
 def add(text, fetch=None):
     """fetch(url) -> info объявления (или исключение). Возвращает новую запись."""
     url, phone, when, note = split_text(text)
@@ -141,7 +146,7 @@ def add(text, fetch=None):
                     return it
         it = {"id": secrets.token_hex(4), "url": url, "phone": norm_phone(phone), "note": note,
               "remind": when.isoformat() if when else "", "status": "open", "created": time.time(),
-              "title": info.get("title") or "", "img": (info.get("images") or [""])[0] if info.get("images") else info.get("img", ""),
+              "title": info.get("title") or "", "img": _pic((info.get("images") or [info.get("img")])[0]),
               "price": info.get("price"), "rent": info.get("rent"),
               "district": info.get("district") or "", "sub": info.get("sub") or "",
               "street": info.get("street") or "", "rooms": info.get("rooms") or "", "area": info.get("area") or ""}
@@ -227,5 +232,5 @@ def due_count():
 
 def public():
     with LOCK:
-        items = [dict(x, phone_pretty=pretty_phone(x.get("phone", ""))) for x in DATA["items"]]
+        items = [dict(x, img=_pic(x.get("img")), phone_pretty=pretty_phone(x.get("phone", ""))) for x in DATA["items"]]
     return {"items": items, "today": today().isoformat(), "due": due_count()}

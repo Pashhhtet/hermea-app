@@ -4,6 +4,7 @@
 // ================================================================ тексты
 const CL = {
 ru: {
+  contract_wait: "Собираю договор…",
   c_deleted: "Карточка удалена: {n}", lg_deleted: "Запись удалена", v_deleted: "Показ удалён", mt_skipped: "Вариант убран",
   m_clients: "Клиенты", m_market: "Рынок",
   c_new: "Новый клиент", c_search: "Найти клиента", c_noname: "Без имени", c_empty: "Клиентов пока нет. Добавьте первого — его лид сразу попадёт в СВК.",
@@ -23,7 +24,7 @@ ru: {
   contract_btn: "Сформировать договор (PDF)", contract_done: "Договор готов: {f}", contract_need: "Для договора заполните: {f}",
   delete: "Удалить клиента", saved: "Сохранено", saving: "Сохраняю…", c_limit: "Больше {n} знаков сюда не помещается",
   svk_added: "В СВК: {w}", svk_w: { direct: "+1 лид", agents: "+1 лид", duty: "+1 лид", shows: "+1 показ", coop: "+1 договор", lost: "+1 отказ", main: "+1 основной договор" },
-  msg_lang: "Язык сообщения", msg_copy: "Копировать", msg_copied: "Сообщение скопировано", msg_missing: "Не заполнено: {n}. В тексте стоит «___».",
+  msg_lang: "Язык сообщения", msg_copy: "Копировать", msg_missing: "Не заполнено: {n}. В тексте стоит «___».",
   msg_fields: "Данные для этого сообщения", msg_calc_hint: "Суммы берутся из калькулятора этого клиента.",
   k_title: "Калькулятор заселения", k_rent: "Аренда, zł", k_admin: "Czynsz administracyjny, zł", k_deposit: "Кауция, zł",
   k_package: "Кто платит комиссию", k_owner_pays: "Собственник", k_repeat: "Повторный подбор (скидка {p}%)",
@@ -44,6 +45,7 @@ ru: {
   set_tpl: "Шаблон договора", set_tpl_ok: "Загружен", set_tpl_no: "Не загружен", set_tpl_btn: "Загрузить PDF", set_tpl_done: "Шаблон договора загружен",
 },
 uk: {
+  contract_wait: "Складаю договір…",
   c_deleted: "Картку видалено: {n}", lg_deleted: "Запис видалено", v_deleted: "Показ видалено", mt_skipped: "Варіант прибрано",
   m_clients: "Клієнти", m_market: "Ринок",
   c_new: "Новий клієнт", c_search: "Знайти клієнта", c_noname: "Без імені", c_empty: "Клієнтів поки немає. Додайте першого — його лід одразу потрапить у СВК.",
@@ -63,7 +65,7 @@ uk: {
   contract_btn: "Сформувати договір (PDF)", contract_done: "Договір готовий: {f}", contract_need: "Для договору заповніть: {f}",
   delete: "Видалити клієнта", saved: "Збережено", saving: "Зберігаю…", c_limit: "Більше {n} знаків сюди не вміщується",
   svk_added: "У СВК: {w}", svk_w: { direct: "+1 лід", agents: "+1 лід", duty: "+1 лід", shows: "+1 показ", coop: "+1 договір", lost: "+1 відмова", main: "+1 основний договір" },
-  msg_lang: "Мова повідомлення", msg_copy: "Копіювати", msg_copied: "Повідомлення скопійовано", msg_missing: "Не заповнено: {n}. У тексті стоїть «___».",
+  msg_lang: "Мова повідомлення", msg_copy: "Копіювати", msg_missing: "Не заповнено: {n}. У тексті стоїть «___».",
   msg_fields: "Дані для цього повідомлення", msg_calc_hint: "Суми беруться з калькулятора цього клієнта.",
   k_title: "Калькулятор заселення", k_rent: "Оренда, zł", k_admin: "Czynsz administracyjny, zł", k_deposit: "Кауція, zł",
   k_package: "Хто платить комісію", k_owner_pays: "Власник", k_repeat: "Повторний підбір (знижка {p}%)",
@@ -84,6 +86,7 @@ uk: {
   set_tpl: "Шаблон договору", set_tpl_ok: "Завантажено", set_tpl_no: "Не завантажено", set_tpl_btn: "Завантажити PDF", set_tpl_done: "Шаблон договору завантажено",
 },
 pl: {
+  contract_wait: "Przygotowuję umowę…",
   c_deleted: "Karta usunięta: {n}", lg_deleted: "Wpis usunięty", v_deleted: "Prezentacja usunięta", mt_skipped: "Oferta ukryta",
   m_clients: "Klienci", m_market: "Rynek",
   c_new: "Nowy klient", c_search: "Szukaj klienta", c_noname: "Bez nazwiska", c_empty: "Nie ma jeszcze klientów. Dodaj pierwszego — jego lead od razu trafi do raportu.",
@@ -103,7 +106,7 @@ pl: {
   contract_btn: "Utwórz umowę (PDF)", contract_done: "Umowa gotowa: {f}", contract_need: "Do umowy uzupełnij: {f}",
   delete: "Usuń klienta", saved: "Zapisano", saving: "Zapisuję…", c_limit: "Więcej niż {n} znaków się tu nie zmieści",
   svk_added: "W raporcie: {w}", svk_w: { direct: "+1 lead", agents: "+1 lead", duty: "+1 lead", shows: "+1 prezentacja", coop: "+1 umowa", lost: "+1 odmowa", main: "+1 umowa najmu" },
-  msg_lang: "Język wiadomości", msg_copy: "Kopiuj", msg_copied: "Wiadomość skopiowana", msg_missing: "Brakuje: {n}. W tekście jest „___”.",
+  msg_lang: "Język wiadomości", msg_copy: "Kopiuj", msg_missing: "Brakuje: {n}. W tekście jest „___”.",
   msg_fields: "Dane do tej wiadomości", msg_calc_hint: "Kwoty pochodzą z kalkulatora tego klienta.",
   k_title: "Kalkulator wprowadzenia", k_rent: "Najem, zł", k_admin: "Czynsz administracyjny, zł", k_deposit: "Kaucja, zł",
   k_package: "Kto płaci prowizję", k_owner_pays: "Właściciel", k_repeat: "Ponowny dobór (rabat {p}%)",
@@ -160,7 +163,7 @@ Object.assign(L.ru, {
   mt_need: "Заполни в запросе бюджет, районы или комнаты, и здесь появятся квартиры из того, что Hermea уже собрала: собственники Otodom и OLX, свежие объявления всех районов и твои поиски.",
   mt_none: "Сейчас ничего не подходит. Можно поднять бюджет или добавить районы. Объявления обновляются каждый день.",
   mt_copy: "Скопировать подборку ({n})", mt_links: "со ссылками", mt_pick: "Отметь квартиры галочками, текст будет на языке клиента.",
-  mt_copied: "Подборка скопирована", mt_photo_ok: "Фото обрабатываются, смотри «Обработка фото»", mt_upto: "до {b} zł", mt_from: "от {a} м²", mt_rooms: "{r} комн.",
+  mt_photo_ok: "Фото обрабатываются, смотри «Обработка фото»", mt_upto: "до {b} zł", mt_from: "от {a} м²", mt_rooms: "{r} комн.",
   mt_parking: "паркинг", mt_pets: "с животными", mt_loading: "Подбираю…",
 });
 Object.assign(L.uk, {
@@ -169,7 +172,7 @@ Object.assign(L.uk, {
   mt_need: "Заповни в запиті бюджет, райони або кімнати, і тут з'являться квартири з того, що Hermea вже зібрала: власники Otodom і OLX, свіжі оголошення всіх районів і твої пошуки.",
   mt_none: "Зараз нічого не підходить. Можна підняти бюджет або додати райони. Оголошення оновлюються щодня.",
   mt_copy: "Скопіювати добірку ({n})", mt_links: "з посиланнями", mt_pick: "Відміть квартири галочками, текст буде мовою клієнта.",
-  mt_copied: "Добірку скопійовано", mt_photo_ok: "Фото обробляються, дивись «Обробка фото»", mt_upto: "до {b} zł", mt_from: "від {a} м²", mt_rooms: "{r} кімн.",
+  mt_photo_ok: "Фото обробляються, дивись «Обробка фото»", mt_upto: "до {b} zł", mt_from: "від {a} м²", mt_rooms: "{r} кімн.",
   mt_parking: "паркінг", mt_pets: "з тваринами", mt_loading: "Підбираю…",
 });
 Object.assign(L.pl, {
@@ -178,7 +181,7 @@ Object.assign(L.pl, {
   mt_need: "Uzupełnij w zapytaniu budżet, dzielnice lub liczbę pokoi, a pojawią się tu mieszkania z tego, co Hermea już zebrała: właściciele z Otodom i OLX, świeże ogłoszenia ze wszystkich dzielnic i Twoje wyszukiwania.",
   mt_none: "Teraz nic nie pasuje. Można podnieść budżet lub dodać dzielnice. Ogłoszenia odświeżają się codziennie.",
   mt_copy: "Kopiuj wybór ({n})", mt_links: "z linkami", mt_pick: "Zaznacz mieszkania, tekst będzie w języku klienta.",
-  mt_copied: "Skopiowano", mt_photo_ok: "Zdjęcia w obróbce, zobacz «Obróbka zdjęć»", mt_upto: "do {b} zł", mt_from: "od {a} m²", mt_rooms: "{r} pok.",
+  mt_photo_ok: "Zdjęcia w obróbce, zobacz «Obróbka zdjęć»", mt_upto: "do {b} zł", mt_from: "od {a} m²", mt_rooms: "{r} pok.",
   mt_parking: "parking", mt_pets: "ze zwierzętami", mt_loading: "Szukam…",
 });
 
@@ -412,7 +415,7 @@ function drawCard(body) {
   $("#clDelete").onclick = async () => {
     try {
       await flushSave();                       // несохранённые правки уходят в эту же карточку: вернётся она целиком
-      const r = await api("/api/client", { op: "delete", id: c.id });
+      const r = await foldAway($(`#clItems [data-cid="${c.id}"]`), () => api("/api/client", { op: "delete", id: c.id }));
       CLS.id = null; CLS.c = null; CLS.pend = {};
       const top = () => $("#clients").scrollTo({ top: 0, behavior: "instant" });
       await clientsOpen(); top();
@@ -463,8 +466,12 @@ function drawClLog() {
     const b = e.target.closest("[data-lk]"), del = e.target.closest("[data-ldel]");
     if (e.target.id === "lgMore") { CLS.logAll = true; return drawClLog(); }
     if (del) {
-      const r = await api("/api/client", { op: "contact_del", id: c.id, data: { eid: del.dataset.ldel } }).catch((err) => toast(err.message, true));
-      if (r) { CLS.c = r.client; drawClLog(); toastUndo(t("lg_deleted"), r.undo, clientBack); }
+      const eid = del.dataset.ldel;
+      try {
+        const r = await foldAway(del.closest(".lg-row"), () => api("/api/client", { op: "contact_del", id: c.id, data: { eid } }));
+        CLS.c = r.client; drawClLog();
+        toastUndo(t("lg_deleted"), r.undo, (u) => { clientBack(u); foldBack(`[data-ldel="${eid}"]`, ".lg-row"); });
+      } catch (err) { toast(err.message, true); }
       return;
     }
     if (!b) return;
@@ -505,9 +512,9 @@ function drawViewed() {
     if (l) api("/api/open", { what: "url", url: l.dataset.vlink }).catch((err) => toast(err.message, true));
     if (d) {
       try {
-        const r = await api("/api/client", { op: "viewed", id: c.id, data: { remove: d.dataset.vdel } });
+        const vid = d.dataset.vdel, r = await foldAway(d.closest("tr"), () => api("/api/client", { op: "viewed", id: c.id, data: { remove: vid } }));
         CLS.c = r.client; drawViewed(); refreshListItem();
-        toastUndo(t("v_deleted"), r.undo, clientBack);
+        toastUndo(t("v_deleted"), r.undo, (u) => { clientBack(u); foldBack(`[data-vdel="${vid}"]`, "tr"); });
       } catch (err) { toast(err.message, true); }
     }
   };
@@ -556,15 +563,15 @@ async function makeContract() {
   if (!c.id_doc) need.push(t("f_id"));
   if (!c.package) need.push(t("f_package"));
   if (need.length) return toast(t("contract_need", { f: need.join(", ") }), true);
-  const b = $("#clContract"); b.disabled = true;
   try {
-    const r = await api("/api/client", { op: "contract", id: c.id });
-    if (r.error) throw new Error(r.error);
-    CLS.c = r.client; svkToast(r.svk);
-    toast(t("contract_done", { f: r.file.split("/").pop() }));
-    refreshListItem();
+    await during($("#clContract"), async () => {
+      const r = await api("/api/client", { op: "contract", id: c.id });
+      if (r.error) throw new Error(r.error);
+      CLS.c = r.client; svkToast(r.svk);
+      toast(t("contract_done", { f: r.file.split("/").pop() }));
+      refreshListItem();
+    }, t("contract_wait"), t("ready_b"));
   } catch (e) { toast(e.message, true); }
-  b.disabled = false;
 }
 
 // ================================================================ сообщения
@@ -620,8 +627,8 @@ function drawMessages(body) {
   body.querySelector(".msg-list").onclick = (e) => { const b = e.target.closest("[data-tpl]"); if (b) { CLS.tpl = b.dataset.tpl; drawMessages(body); } };
   $("#msgLang").onclick = (e) => { const b = e.target.closest("[data-l]"); if (b) { CLS.tplLang = b.dataset.l; drawMessages(body); } };
   body.querySelectorAll("[data-var]").forEach((el) => el.addEventListener("input", () => { CLS.vars[el.dataset.var] = el.value; paint(); }));
-  $("#msgCopy").onclick = async () => {
-    await copyText(paint()); toast(t("msg_copied"));
+  $("#msgCopy").onclick = async (e) => {
+    await copyBtn(e.currentTarget, paint());
     if (CLS.c && CLS.c.id) lgAdd("sent", t("lg_auto_tpl", { t: list[cur][0] }), "", true);
   };
 }
@@ -669,10 +676,9 @@ function drawCalc(body, c) {
       ${k.notary ? line(t("k_at_notary"), k.notary, "muted") : ""}
       <div class="k-me"><div><span>${t("k_you")}</span><small>${esc(t("k_level", { p: k.level }))} · ${t("k_company")} ${zl(k.company)} zł</small></div><b class="num">${zl(k.mine)} zł</b></div>
       <div class="row-btns"><button class="btn ink" type="button" id="kCopy">${ICON.copy} ${t("k_copy")}</button></div>`;
-    $("#kCopy").onclick = async () => {
+    $("#kCopy").onclick = (e) => {
       const lang = (c && c.lang) || (LANG === "uk" ? "ua" : LANG);
-      const r = fillTpl(TPL[lang].s6[2], Object.assign(tplVals(lang), id ? {} : {}));
-      await copyText(r.out); toast(t("msg_copied"));
+      copyBtn(e.currentTarget, fillTpl(TPL[lang].s6[2], tplVals(lang)).out);
     };
   };
   out();
@@ -719,7 +725,7 @@ function drawMarket(first) {
   if (!d.districts.length) {
     box.innerHTML = `<div class="sv-wrap"><div class="cl-head"><div><h1 class="display">${t("mk_title")}</h1><p class="sv-sub">${t("mk_sub")}</p></div></div>
       <div class="mk-empty rise"><b>${t("mk_empty_t")}</b><p>${t("mk_empty")}</p>
-      <button class="btn-primary" type="button" id="mkGo" ${run ? "disabled" : ""}>${run ? esc(t("mk_running", { n: d.state.done })) : t("mk_refresh")}</button></div></div>`;
+      <button class="btn-primary${run ? " waiting" : ""}" type="button" id="mkGo" ${run ? "disabled" : ""}>${run ? spin() + `<span>${esc(t("mk_running", { n: d.state.done }))}</span>` + pbar("market", (d.state.done || 0) / 18, 3000) : t("mk_refresh")}</button></div></div>`;
     $("#mkGo").onclick = refreshMarket;
     return;
   }
@@ -730,7 +736,7 @@ function drawMarket(first) {
   box.innerHTML = `<div class="sv-wrap">
     <div class="cl-head"><div><h1 class="display">${t("mk_title")}</h1>
       <p class="sv-sub"><span>${esc(t("mk_last", { d: dd(d.last) }))}</span><span>${esc(t("mk_since", { d: dd(d.since) }))}</span>${trendWord ? `<span class="today-pill">${esc(trendWord)}</span>` : ""}</p></div>
-      <button class="btn" type="button" id="mkGo" ${run ? "disabled" : ""}>${ICON.refresh} ${run ? esc(t("mk_running", { n: d.state.done })) : t("mk_refresh")}</button></div>
+      <button class="btn${run ? " waiting" : ""}" type="button" id="mkGo" ${run ? "disabled" : ""}>${run ? spin() : ICON.refresh} ${run ? esc(t("mk_running", { n: d.state.done })) + pbar("market", (d.state.done || 0) / 18, 3000) : t("mk_refresh")}</button></div>
     <div class="sv-summary">
       <div class="sv-stat rise" style="--i:0"><dt>${t("mk_m2")}</dt><dd><span data-tw="${c.m2 || 0}">${c.m2 || "—"}</span></dd><div class="mk-chg">${pctHtml(c.w)} <small>${t("mk_week")}</small> ${pctHtml(c.m)} <small>${t("mk_month")}</small></div></div>
       ${["1", "2", "3"].map((k, i) => `<div class="sv-stat rise" style="--i:${i + 1}"><dt>${t("mk_r" + k)}</dt><dd>${c.rooms[k] ? zl(c.rooms[k]) + "<small>zł</small>" : "—"}</dd></div>`).join("")}
@@ -893,17 +899,18 @@ function drawMatch() {
       return;
     }
     if (b.dataset.mact === "skip") {
-      const li = b.closest(".mt-row"); li.classList.add("out");
       CLS.mpick.delete(id);
-      const r = await api("/api/match", { id: CLS.c.id, skip: id }).catch((err) => toast(err.message, true));
-      setTimeout(loadMatch, 250);
-      if (r) toastUndo(t("mt_skipped"), r.undo, loadMatch);
+      try {
+        const r = await foldAway(b.closest(".mt-row"), () => api("/api/match", { id: CLS.c.id, skip: id }));
+        toastUndo(t("mt_skipped"), r.undo, async () => { await loadMatch(); foldBack(`[data-mid="${id}"]`); });
+        loadMatch();
+      } catch (err) { toast(err.message, true); }
     }
   };
   const cp = $("#mtCopy");
   if (cp) cp.onclick = async () => {
     const picked = m.items.filter((x) => CLS.mpick.has(x.id));
-    try { await navigator.clipboard.writeText(mtText(picked)); toast(t("mt_copied")); } catch (err) { return toast(err.message, true); }
+    await copyBtn(cp, mtText(picked));
     // скопировал, чтобы отправить: в ленту контактов и в «показанные», чтобы не предлагать их снова
     lgAdd("sent", t("lg_auto_match", { n: picked.length }) + ": " + picked.map((x) => [x.district, x.street].filter(Boolean).join(", ")).join("; "), "", true);
     api("/api/match", { id: CLS.c.id, seen: picked.map((x) => x.id) }).catch(() => {});

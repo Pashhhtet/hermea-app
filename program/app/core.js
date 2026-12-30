@@ -370,9 +370,13 @@ $("#segLang").addEventListener("click", async (e) => {
   await tick1();
   renderPop();
 });
-$("#updCheck").addEventListener("click", async () => {
-  try { await api("/api/update_check", {}); } catch (e) { toast(e.message, true); }
-  tick1();
+$("#updCheck").addEventListener("click", async (e) => {
+  try {                                        // программа проверяет у себя: ждём, пока она закончит
+    await during(e.currentTarget, async () => {
+      await api("/api/update_check", {});
+      for (let i = 0; i < 40; i++) { await pause(400); await tick1(); if (!S.st || (S.st.update || {}).state !== "checking") break; }
+    }, t("upd_checking"));
+  } catch (err) { toast(err.message, true); }
 });
 async function startUpdate() {
   try { await api("/api/update_apply", {}); toast(t("upd_installing")); } catch (e) { toast(e.message, true); }
@@ -382,12 +386,10 @@ $("#updApply").addEventListener("click", startUpdate);
 $("#updBtn").addEventListener("click", startUpdate);
 $("#tg").addEventListener("click", () => { api("/api/tgcheck", {}).then(() => toast(t("tg_checking_toast"))).catch(() => {}); });
 $("#flushBtn").addEventListener("click", async (e) => {
-  e.target.disabled = true;
   try {
-    const r = await api("/api/flush", {});
+    const r = await during(e.currentTarget, () => api("/api/flush", {}), t("sending"));
     toast(r.left && r.left.length ? t("flush_part") : t("flush_ok"), !!(r.left && r.left.length));
     if (S.sel && S.sel.kind === "flat" && !S.dirty) loadFlat(S.sel.f);      // в открытой карточке стояло «не отправлено»
   } catch (err) { toast(err.message, true); }
-  e.target.disabled = false;
 });
 $("#openRoot").addEventListener("click", () => api("/api/open", { what: "root" }).catch((e) => toast(e.message, true)));

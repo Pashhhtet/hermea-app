@@ -69,9 +69,9 @@ function goalsHtml(g) {
   const all = GOALS.every(([k, n]) => (g[k] || 0) >= n);
   return `<section class="cl-card td-sec gl-card${all ? " gl-all" : ""}"><h3>${t("gl_title")} <button class="link gl-svk" type="button" data-go="svk">${t("gl_svk")}</button></h3><ul class="gl-list">${GOALS.map(([k, n]) => {
     const v = g[k] || 0;
-    return `<li class="${v >= n ? "gl-ok" : ""}"><span class="gl-name">${t("gl_" + k)}</span>
+    return `<li class="${v >= n ? "gl-ok" : ""}" data-goal="${k}"><span class="gl-name">${t("gl_" + k)}</span>
       <button class="btn sm" type="button" data-gl="${k}" data-d="-1" aria-label="−">−</button>
-      <b class="gl-v">${v}<small> / ${n}</small></b>
+      <b class="gl-v"><span>${v}</span><small> / ${n}</small></b>
       <button class="btn sm" type="button" data-gl="${k}" data-d="1" aria-label="+">+</button>
       <i class="gl-bar"><i style="width:${Math.min(100, Math.round(v / n * 100))}%"></i></i></li>`;
   }).join("")}</ul>${all ? `<p class="gl-done">${t("gl_done")}</p>` : ""}</section>`;
@@ -119,13 +119,19 @@ function drawToday(first) {
 async function goalStep(k, by) {
   const d = TD.data, g = d.goals || (d.goals = {});
   if (by < 0 && !(g[k] > 0)) return;
-  g[k] = Math.max(0, (g[k] || 0) + by);          // цифра меняется сразу, запись в СВК идёт следом
+  const was = g[k] || 0, bar = () => $(`[data-goal="${k}"] .gl-bar i`), wide = bar().style.width;
+  g[k] = Math.max(0, was + by);                  // цифра меняется сразу, запись в СВК идёт следом
   if (k !== "base" && by > 0) d.svk_done = true;
   drawToday();
+  roll($(`[data-goal="${k}"] .gl-v span`), g[k], was);
+  const b = bar(), to = b.style.width;            // полоса едет от прежнего места, а не встаёт сразу
+  b.style.width = wide; void b.offsetWidth; b.style.width = to;
+  const turn = d.turn = (d.turn || 0) + 1;       // нажали несколько раз подряд — верим последнему ответу
   try {
     const v = (await api("/api/svk", { date: d.date, op: "add", m: GOALS.find((x) => x[0] === k)[2], d: by })).v;
-    for (const [name, , m] of GOALS) g[name] = v[m] || 0;
     if (S.st) S.st.svk_touched = S.st.svk_touched || k !== "base";
+    if (turn !== d.turn || GOALS.every(([name, , m]) => (v[m] || 0) === (g[name] || 0))) return;      // то же, что на экране
+    for (const [name, , m] of GOALS) g[name] = v[m] || 0;
   } catch (e) { toast(e.message, true); g[k] = Math.max(0, g[k] - by); }
   if (TD.data === d) drawToday();
 }

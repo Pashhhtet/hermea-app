@@ -5,7 +5,6 @@
 const TR = { drag: null, block: 0 };
 const ICON_STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.8 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 const ICON_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const calm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const flatKey = (d) => "flat:" + d.f + ":" + d.photos.length + ":" + JSON.stringify(d.telegram || null) + ":" + LANG;
 
 function frameHtml(d, p, i) {
@@ -28,7 +27,7 @@ function trayNote(d) {
     + (gone.length ? `<details class="aside"${open ? " open" : ""}><summary>${t("ph_aside")} <small>${gone.length}</small></summary><div class="aside-row">${gone.map((p) =>
       `<button class="aside-ph" type="button" data-back="${esc(p.id)}"><img loading="lazy" draggable="false" src="${img(p.f, 320, p.v)}" alt=""><span>${t("ph_back_btn")}</span></button>`).join("")}</div></details>` : "");
   $("#fTray").classList.toggle("one", d.photos.length < 2);
-  const n = $("#fCount"); if (n) n.textContent = t("photos_n", { n: d.photos.length });
+  roll($("#fCount"), t("photos_n", { n: d.photos.length }));
 }
 function trayNumbers(box) {
   box.querySelectorAll(".frame").forEach((f, i) => {
@@ -36,16 +35,16 @@ function trayNumbers(box) {
     f.querySelector(".fr-open").setAttribute("aria-label", t("photo_n", { n: i + 1 }));
   });
 }
-// поменять что-то в сетке так, чтобы остальные фото плавно переехали на новые места
-function flip(box, change) {
-  const Z = window.ZOOM || 1, was = new Map([...box.querySelectorAll(".frame")].map((f) => [f, f.getBoundingClientRect()]));
+// поменять что-то в сетке так, чтобы остальные фото (или карточки sel) плавно переехали на новые места
+function flip(box, change, sel) {
+  const Z = window.ZOOM || 1, all = () => [...box.querySelectorAll(sel || ".frame")], was = new Map(all().map((f) => [f, f.getBoundingClientRect()]));
   change();
   if (calm()) return;
-  box.querySelectorAll(".frame").forEach((f) => {
-    const a = was.get(f), b = f.getBoundingClientRect(), ease = "cubic-bezier(.2, .8, .2, 1)";
-    if (!a) return f.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: ease });
+  all().forEach((f) => {
+    const a = was.get(f), b = f.getBoundingClientRect();
+    if (!a) return f.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE });
     const dx = (a.left - b.left) / Z, dy = (a.top - b.top) / Z;
-    if (Math.abs(dx) + Math.abs(dy) > 1) f.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: ease });
+    if (Math.abs(dx) + Math.abs(dy) > 1) f.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: EASE });
   });
 }
 // сетка под новый список фото: те же кадры переезжают, вернувшиеся появляются, убранные исчезают

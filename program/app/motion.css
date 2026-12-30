@@ -1,0 +1,72 @@
+/* Hermea — отклики на нажатие и движение. Подключается последним: дополняет стили вкладок, не меняя их вида. */
+
+/* ---------- нажатие: чувствуется у всего, что нажимается. Вниз быстро, обратно мягко с лёгкой пружиной */
+.btn, .btn-primary, .bar-btn, .banner button, .seg button, .modes button, .text-btn, .link, .add-link, .x, .icon-x, .note-btn, .sv-arrow, .lb-nav,
+.chip-add, .chip-sub, .stepper button, .btn-add, .cl-chip, .of button, .auto-hint button, .msg-list button, .aside-ph {
+  transition: background-color .16s, border-color .16s, color .16s, opacity .16s, box-shadow .2s, transform .24s cubic-bezier(.3, 1.5, .5, 1);
+}
+.btn:active:not(:disabled), .btn-primary:active:not(:disabled), .banner button:active, .btn-add:active, .cl-chip:active, .seg button:active, .bar-btn:active,
+.modes button:active, .sv-arrow:active:not(:disabled), .lb-nav:active { transform: scale(.94); transition-duration: .06s; }
+.btn-primary:not(.sm):active:not(:disabled), .sheet-top .btn:active, .actions .btn:active { transform: scale(.975); }
+.text-btn:active, .link:active, .note-btn:active, .add-link:active, .of button:active, .auto-hint button:active { transform: scale(.95); opacity: .75; transition-duration: .06s; }
+.x:active, .chip-sub:active, .stepper button:active { transform: scale(.82); transition-duration: .06s; }
+.icon-x:active { transform: rotate(90deg) scale(.82); transition-duration: .06s; }
+.chip-add:active { transform: scale(.98); transition-duration: .06s; }
+.chip-add:active .plus { transform: rotate(90deg) scale(.86); transition-duration: .06s; }
+summary { transition: opacity .16s, color .16s; }
+summary:active { opacity: .6; }
+
+/* строки и карточки, которые открываются нажатием; кнопка внутри строки нажимается сама по себе */
+.td-row, .cl-item, .ow-main, .cb-main, .item, .chk-row, .aside-ph { transition: background-color .16s, transform .24s cubic-bezier(.3, 1.4, .5, 1); }
+.td-row:active, .cl-item:active, .item:active, .msg-list button:active, .aside-ph:active,
+.ow-main:active:not(:has(button:active)), .cb-main:active:not(:has(button:active, a:active)) { transform: scale(.985); transition-duration: .06s; }
+.ow-main:active:not(:has(button:active)), .cb-main:active:not(:has(button:active, a:active)), .td-row:active, .cl-item:active { background-color: var(--hover); }
+.td-row:active { transform: translateX(3px) scale(.985); }
+.ow-main, .cb-main { border-radius: 11px; }
+.chk-row:active { transform: scale(.99); transition-duration: .06s; }
+.sv-table th[data-jump]:active, .sv-table th[data-sort]:active { opacity: .55; }
+@media (hover: none) { html.ipad .td-row:active, html.ipad .item:active, html.ipad .cl-item:active { transform: scale(.985); } }
+
+/* ---------- кнопка ждёт и готово */
+.spin { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-primary:has(> .spin), .btn-primary.did { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.waiting, .btn.counting, .btn.did, .btn-primary.waiting, .btn-primary.did { opacity: 1; cursor: default; }
+.btn.did, .btn.counting, .btn.waiting { justify-content: center; }
+.actions .btn.did, .actions .btn.counting, .actions .btn.waiting { justify-content: flex-start; }
+.btn.counting, .btn:has(> .pb), .btn-primary:has(> .pb) { position: relative; overflow: hidden; }
+.btn.counting .fill { position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 26%, transparent); transform-origin: 0 50%; }
+.btn.counting span { position: relative; font-variant-numeric: tabular-nums; }
+.pb { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform-origin: 0 50%; transition: transform 2.4s linear; }
+.btn-primary .pb { background: var(--on-accent); }
+.ok-ic { flex: none; color: var(--ok); animation: okPop .36s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ok-ic path { stroke-dasharray: 22; animation: okDraw .3s .06s ease-out both; }
+.btn-primary .ok-ic { color: inherit; }
+.btn.ink .ok-ic { color: color-mix(in srgb, var(--ok) 55%, var(--ink-fg)); }
+@keyframes okPop { from { transform: scale(.4); } }
+@keyframes okDraw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+.text-btn.did { text-decoration: none; color: var(--ok); display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- полосы хода: ровно едут к следующему фото */
+.step .rail i, .mini i { width: 100%; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s linear; }
+
+/* ---------- переключатель: мягкая пружина, под пальцем вытягивается */
+.switch .track { transition: background-color .22s; }
+.switch .track::after { border-radius: 10px; transition: transform .32s cubic-bezier(.3, 1.45, .5, 1), width .16s ease-out; }
+.switch:active .track::after { width: 20px; }
+.switch:active input:checked + .track::after { transform: translateX(10px); }
+html.ipad .switch:active .track::after { width: 25px; }
+html.ipad .switch:active input:checked + .track::after { transform: translateX(11px); }
+
+/* ---------- цифры перелистываются */
+.dg { display: inline-block; position: relative; clip-path: inset(-.04em -.2em); }
+.dg b, .dg i { display: block; font: inherit; color: inherit; margin: 0; }
+.dg i { position: absolute; inset: 0; text-align: center; }
+.dg.up b { animation: dgUpIn .32s cubic-bezier(.2, .8, .2, 1) both; }
+.dg.up i { animation: dgUpOut .32s cubic-bezier(.2, .8, .2, 1) both; }
+.dg.dn b { animation: dgDnIn .32s cubic-bezier(.2, .8, .2, 1) both; }
+.dg.dn i { animation: dgDnOut .32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dgUpIn { from { transform: translateY(90%); opacity: 0; } }
+@keyframes dgUpOut { to { transform: translateY(-90%); opacity: 0; } }
+@keyframes dgDnIn { from { transform: translateY(-90%); opacity: 0; } }
+@keyframes dgDnOut { to { transform: translateY(90%); opacity: 0; } }
